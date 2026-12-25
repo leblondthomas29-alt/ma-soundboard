@@ -1,0 +1,66 @@
+MA SOUNDBOARD 2.2
+
+INSTALLER
+1. Fermez l'ancienne version si elle est ouverte.
+2. Double-cliquez sur "Installer Ma soundboard.exe".
+   Si Windows affiche un avertissement : Informations complémentaires > Exécuter quand même.
+   C'est normal : l'application n'est pas signée.
+3. Au premier lancement, restez connecté à Internet quelques minutes :
+   les répliques se téléchargent (environ 15 Mo). Les musiques et les bruitages sont déjà dedans.
+4. Vos sons, vos favoris et vos touches des anciennes versions sont gardés.
+   Vous pouvez supprimer les dossiers des anciennes versions.
+
+BRANCHER SUR DISCORD (une seule fois)
+1. Dans l'application, cliquez sur "Discord : il manque VB-CABLE", puis sur Télécharger VB-CABLE.
+   Installez-le, puis redémarrez le PC. (Site officiel : https://vb-audio.com/Cable/)
+2. Discord > Paramètres > Voix et vidéo :
+   - Périphérique d'entrée : CABLE Output
+   - Périphérique de sortie : votre casque Logitech
+   - Si Discord propose un profil d'entrée, choisissez Studio. Sinon, désactivez : suppression
+     du bruit, annulation d'écho, contrôle automatique du gain, sensibilité automatique du micro.
+3. Vous n'entendez plus vos jeux ou vos vidéos ? Windows envoie leur son dans le câble :
+   Paramètres de Windows > Système > Son > Sortie, puis choisissez votre casque.
+4. Gardez l'application ouverte (vous pouvez la réduire) : votre voix passe par elle.
+   Quand vous ne l'utilisez pas, remettez votre micro Logitech dans Discord.
+
+VÉRIFIER QUE TOUT MARCHE
+1. Réglages > Tout vérifier > Commencer. Faites-le en dehors d'un appel.
+2. Un robot appuie sur chaque bouton à votre place, en une minute environ, puis remet tout comme avant.
+3. À la fin, trois notes se jouent : dites si vous les avez entendues.
+4. S'il trouve un problème, cliquez sur "Copier le rapport" et envoyez-le dans la conversation avec Claude.
+Le robot contrôle l'application, votre micro, votre casque et VB-CABLE. Il ne peut pas entrer dans Discord :
+faites toujours un essai avec un ami.
+
+LES DEUX PARTIES
+- Soundboard : les bruitages et les répliques, un clic = un son.
+- Musique de fond : des scènes, des musiques et des ambiances qui tournent toutes seules.
+  Les deux marchent en même temps. La musique baisse quand un son se joue.
+
+LES BOUTONS DE LA MUSIQUE (en bas)
+- Bouton jaune : pause, puis lecture au même endroit.
+- Flèche : morceau suivant.
+- Bouton rouge : tout arrêter, sons et musique. Le bouton jaune relance la musique.
+
+VOS PROPRES SONS ET LEUR LOGO
+- Cliquez sur "Ajouter un son". La fenêtre des logos s'ouvre toute seule, avec un logo déjà proposé.
+  Gardez-le, ou choisissez-en un autre par catégorie ou avec la recherche (loup, épée, voiture...).
+- Vous pouvez aussi changer la couleur et le nom, puis cliquez sur "C'est bon".
+- Pour changer plus tard : les 3 petits points du son > Changer le logo.
+  Cela marche aussi pour vos musiques et vos scènes.
+
+TOUCHES DE DÉPART (modifiables)
+Ctrl + F1 à Ctrl + F11 : les sons les plus connus
+Ctrl + F12 : tout arrêter
+Ctrl + Alt + P : pause ou reprise de la musique de fond
+Pour choisir une touche : les 3 petits points d'un son ou d'une scène.
+
+DÉSINSTALLER
+Paramètres de Windows > Applications > Ma soundboard > Désinstaller.
+
+DROITS
+Musiques : Kevin MacLeod (incompetech.com), licence Creative Commons Attribution 4.0 ;
+RandomMind et d'autres auteurs, domaine public (CC0).
+Bruitages et ambiances : Sonniss, Meta (CC BY 4.0), Moodist, MattJ99 (CC BY 3.0) et d'autres.
+Icônes : game-icons.net (CC BY 3.0). La liste complète est dans Réglages > Auteurs et licences.
+Les extraits de Kaamelott et de MyInstants appartiennent à leurs auteurs :
+gardez-les entre amis, pas en vidéo publique ni en stream.

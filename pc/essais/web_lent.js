@@ -1,0 +1,21 @@
+// Musique de fond comme dans l'application Claude sur Android : connexion lente, le navigateur exige un geste pour chaque lecteur
+const {chromium,devices}=require('playwright'),srv=require('./serveur.js');let ko=0;const v=(n,ok,x='')=>{if(!ok)ko++;console.log((ok?'OK    ':'ÉCHEC ')+n+'  '+JSON.stringify(x))};
+const TAP=()=>{window.taps=[];const C=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d,...a){if(d===this.context.destination&&this.context instanceof AudioContext){const n=this.context.createAnalyser();n.fftSize=4096;C.call(this,n);taps.push(n)}return C.call(this,d,...a)};
+ window.force=async(ms=600)=>{let m=0;for(let t=0;t<ms;t+=40){await new Promise(r=>setTimeout(r,40));for(const t of taps){const b=new Float32Array(4096);t.getFloatTimeDomainData(b);m=Math.max(m,Math.sqrt(b.reduce((s,x)=>s+x*x,0)/4096))}}return +m.toFixed(4)}};
+const MUET=()=>{const c=AudioContext.prototype.createMediaElementSource;AudioContext.prototype.createMediaElementSource=function(e){c.call(this,e);return this.createGain()}};   // le lecteur avance, mais aucun son ne sort
+const FIGE=()=>{const P=HTMLMediaElement.prototype,o=P.play;P.play=function(){return new Promise(()=>{})}};   // le lecteur ne répond jamais
+const ERREUR=()=>{const d=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');Object.defineProperty(HTMLMediaElement.prototype,'src',{get:d.get,set(v){d.set.call(this,v.startsWith('blob:')&&v!==window.vide0?'blob:nul':v)}})};   // le lecteur refuse les fichiers
+const JAMAIS=()=>{HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('non','NotAllowedError'))};
+const etat=p=>p.evaluate(async()=>({f:await force(),joue:F.joue,charge:F.charge,amb:F.amb.size,t:$('ft2').textContent,msg:$('msg').hidden?'':$('mt').textContent}));
+const essai=async(b,u,nom,delai,init,plus=0)=>{const c=await b.newContext({...devices['Pixel 7']}),p=await c.newPage();p.on('pageerror',e=>v(nom+' erreur',false,e.message));await p.addInitScript(TAP);if(init)await p.addInitScript(init);
+ await p.route(/fond\/.*mp3|ambiances\//,async r=>{await new Promise(k=>setTimeout(k,delai));r.continue().catch(()=>{})});await p.goto(u);await p.waitForTimeout(400);const att=delai+plus+3500;
+ await p.tap('#t-fond');await p.tap('.tuile >> nth=0');await p.waitForTimeout(att);let e=await etat(p);const M=()=>p.evaluate(()=>F.joue&&!F.pl[F.act].a.paused&&F.pl[F.act].a.currentTime>.3);v(nom+' : la scène joue',e.f>.01&&await M(),e);
+ await p.tap('#f-pp');await p.waitForTimeout(1900);e=await etat(p);v(nom+' : pause = silence',e.f<.001&&!e.joue,e);await p.tap('#f-pp');await p.waitForTimeout(2500);e=await etat(p);v(nom+' : lecture reprend',e.f>.01&&await M(),e);
+ await p.tap('#stop');await p.waitForTimeout(1900);e=await etat(p);v(nom+' : Stop = silence',e.f<.001&&!e.joue&&!e.charge,e);
+ await p.tap('#f-ong button:text-is("Musiques")');await p.tap('.tuile:has-text("Combat")');await p.waitForTimeout(att);e=await etat(p);v(nom+' : une musique joue',e.f>.01&&await M(),e);
+ await p.tap('.tuile:has-text("Calme")');if(delai){await p.waitForTimeout(delai/2);const c=await p.evaluate(()=>[document.querySelector('.tuile.ld')?.textContent,$('ft2').textContent]);await p.tap('.tuile:has-text("Calme")');v(nom+' : chargement visible',c[0]==='Calme'&&/Chargement/.test(c[1]),c);v(nom+' : 2e appui sans effet',await p.evaluate(()=>F.joue&&F.charge&&/démarrer/.test($('mt').textContent)));await p.waitForTimeout(att-delai/2)}else await p.waitForTimeout(att);e=await etat(p);v(nom+' : puis une autre',e.f>.005&&await M(),e);
+ await p.tap('.tuile:has-text("Royal")');await p.waitForTimeout(300);await p.tap('#f-pp');await p.waitForTimeout(att);e=await etat(p);v(nom+' : pause pendant le chargement',e.f<.001&&!e.joue&&!e.charge,e);await p.tap('#f-pp');await p.waitForTimeout(att);e=await etat(p);v(nom+' : puis lecture',e.f>.005&&await M(),e);
+ await c.close()};
+(async()=>{const {s,u}=await srv('/home/user/soundboard'),b=await chromium.launch({args:['--autoplay-policy=user-gesture-required']});
+ const T={rapide:[0],lent:[6500],refuse:[500,JAMAIS],muet:[0,MUET,4500],fige:[0,FIGE,3500],erreur:[0,ERREUR]},q=process.argv.slice(2);
+ await Promise.all((q.length?q:Object.keys(T)).map(k=>essai(b,u,k,...T[k])));console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON');await b.close();s.close()})()

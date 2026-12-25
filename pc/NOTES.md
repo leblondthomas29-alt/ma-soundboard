@@ -1,0 +1,69 @@
+# Ma soundboard : notes de travail (version 2.2)
+
+## Demande de l'utilisateur (24/12/2026)
+- Deux modes SÉPARÉS : « Soundboard » et « Musique de fond » (musique arrière-fond), utilisables ensemble.
+- Trier tout. Kaamelott : retirer les phrases longues / inutiles, garder ce qui est logique pour le « Buffet du roi » (royal, banquet).
+- Améliorer tout ce qui est « pourri », copier le meilleur des autres applications. Feu vert, prendre le temps.
+- Style jaune et noir apprécié. Français simple. Windows 11 + Discord + casque Logitech. Touches commençant par Ctrl.
+- Garder seulement 2 versions (actuelle + précédente).
+
+## À ne jamais casser
+- localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
+- Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
+
+## Livré le 25/12/2026 (13 h UTC) : 2.2, boutons rapides et « Tout vérifier »
+- Demande : chaque bouton au moins 2 fois plus rapide et plus fluide, un moyen de vérifier tous les boutons un par un, version finale. Les corrections suivantes restent en version 2 (2.2.1, etc.), jamais de version 3.
+- **Vraie cause de la musique muette** : les vrais appareils jouent à 48 000 Hz ; la réverbération était fabriquée à 44 100 Hz, ce qui arrêtait le programme au premier appui. La 2.1.1 pour PC a aussi ce défaut : ne pas l'utiliser. Essayer toujours avec `HZ=48000` (`scratchpad/hz.js`, `app.sh`).
+- Vitesse : le bouton s'enfonce à l'image suivante (`.ap`, `pointerdown` dans app.js), les boutons hors des listes agissent dès que le doigt se pose (`VIFS`, même liste dans style.css avec `touch-action:none`), à la souris TOUS les boutons agissent à l'appui sauf ceux qui effacent et ceux qui exigent un clic entier (`AU_CLIC`), le son se prépare avant que le doigt se relève (`chauffer`, `preparerFond`), listes remplies par morceaux (`ranger`/`poser`), musique lue au fil du téléchargement (`couler`), ambiances tournées pour commencer au bon endroit (`outils/tourner.py`), 64 petits lots au lieu de 25.
+- Appuis (app.js) : `agir()` lance le bouton à l'appui ; le clic qui suit est avalé, où qu'il tombe (`dejaFait` = objet neuf à chaque appui, `avale` = jusqu'à quelle heure). Double appui au même endroit en moins de 420 ms alors qu'une fenêtre vient de s'ouvrir ou de se fermer : ignoré (`dernier`, `couche`). « Arrêter » du robot : pris à l'appui, d'après l'endroit touché.
+- Mesures à la souris (ordinateur ralenti 2 fois, `SOURIS=1 mesure_doigt.js`) : effet d'un bouton 97-220 ms -> 14-33 ms.
+- Mesures (téléphone ralenti 4 fois) : réaction visible 131-420 ms -> 30-48 ms ; musique à 8 Mbit/s : 2,7 s -> 0,1 s. `essais/mesure_doigt.js`, `essais/mesure_reseau.js`.
+- « Tout vérifier » : `src/verif.js` (Réglages > Vérification). Étapes dans `ETAPES`, partie Discord dans `PC.verifier` (`src/pc.js`), télécommande dans `tele.essai()`. Tout est muet (`B.fin`, `D.fin`), l'état est remis à la fin, les sons d'essai sont notés dans `sb1v` et nettoyés au lancement suivant. Un nouveau bouton doit être ajouté au robot : `aucun bouton oublié` le signale.
+- `essais/serveur.js` remplace les `click()`/`tap()` de Playwright par de vrais appuis (les siens refusent un bouton qui ouvre une fenêtre dès l'appui). Tout d'un coup : `scratchpad/tout_web.sh` et `tout_app.sh`.
+- Essais : `web_verif.js telephone|ordinateur`, `web_boutons.js` (vrais appuis, `LARGE=1` pour la souris), `web_pannes.js` (12 pannes exprès), `web_verif_dur.js [cas,cas]` (à lancer seul : la machine chargée le fait échouer), `web_appui.js` (appuis tenus, répétés, doubles, glissés, au doigt et à la souris), `app_verif.js` (`MODE=ok|sanscable|cablemuet|horsligne`), `tele_boutons.js` (`PART=0|1|2|fond`).
+- Page : artifact version 1798204281-ebd4 (précédentes 1798201510-4b57 = 2.2 de 12 h, 1798195248-6262 = 2.1.2). Les lots portent maintenant un nom tiré de leur contenu (`lots/00-6dc86d.mp3`). 206 fichiers en ligne. `sons/lot00` à `lot18` servent aux 482 répliques archivées : à garder.
+- PC : `dist/Ma-soundboard-Windows-v2.2.zip`. Version précédente gardée : 2.1.1 (défaut à 48 000 Hz, source dans scratchpad/src211).
+- Openverse et Wikimedia répondent 429 depuis ce poste (adresse partagée) : recherche jamais essayée en vrai sur ces deux sites. MyInstants et VB-CABLE : essayés.
+
+## Livré le 25/12/2026 (10 h UTC) : 2.1.1, musique de fond réparée
+- Panne signalée sur le téléphone (Android) : aucun son au clic, pause et Stop sans effet. Cause : le navigateur refuse `play()` quand il arrive plus de 5 s après l'appui (fin du téléchargement) ; les ambiances continuaient, donc pause semblait inversée ; Stop ne coupait que les sons.
+- Réparation (`src/fond.js`) : lecteurs débloqués au premier geste (`debloquer`), relais par le moteur des sons (`Tampon`, `F.secours`) si le lecteur refuse, se fige, reste muet ou refuse le fichier (`surveiller`), progression visible, deuxième appui sans effet pendant le chargement (`patience`), ancien téléchargement coupé, échec réseau : la musique d'avant continue. Stop = `toutArreter()` (sons + musique).
+- PC : `dist/Ma-soundboard-Windows-v2.1.1.zip`. Version précédente gardée : 2.1 (source dans scratchpad/src21). Page : artifact 1798193893-2b90 (précédente 1798156792-0010).
+- Guide : `python3 outils/guide.py` -> `dist/Guide-Ma-soundboard.pdf` (réduit ensuite avec pikepdf). Envoyé par mail à l'adresse Gmail connectée de l'utilisateur (celle dictée avait une faute).
+- Essais ajoutés : `web_lent.js [rapide lent refuse muet fige erreur]` et `web_coupe.js` (appel, perte d'Internet, enchaînement).
+- Piège : ne jamais lancer `asar extract-file` dans ce dossier (écrase `package.json`).
+
+## Livré le 25/12/2026 (0 h UTC) : 2.1, un logo partout
+- Demande : le même style de logo que la Musique de fond sur chaque son de la Soundboard, et choisir un logo (grande bibliothèque par catégorie) quand on ajoute un son.
+- PC : `dist/Ma-soundboard-Windows-v2.1.zip` (installateur NSIS + LISEZ-MOI). Version précédente gardée : 2.0 (source dans scratchpad/v20).
+- Page : artifact version 1798156792-0010 (privée). 166 fichiers. Précédente : 1798152914-d3fe (2.0).
+- Bibliothèque : `outils/logos.py` (1287 logos, 17 catégories, noms et mots français) -> `src/icones.js` (503 au départ) et `src/logos.json` (tout, lu à la demande). Logos des répliques : `outils/logos_sons.json`. Fenêtre : `src/logos.js`.
+- Choix gardés dans `sb1` (`icos`, `cols`) ; dessins absents du départ dans `sb1l`.
+
+## Construire
+1. `python3 outils/catalogue.py` (choix des sons, musiques, ambiances, scènes, crédits) → `src/donnees_pc.js`, `src/donnees_web.js`, `archives.json`.
+2. `python3 outils/construire.py` → `app/` (PC, Opus) et `/home/user/soundboard/` (page, MP3 ; sons réunis dans `lots/`). Ajoute les espaces insécables.
+3. `outils/paquet.sh` (5 min, à lancer en arrière-plan) → dossier Windows, installateur, zip. `outils/paquet.sh dossier` pour le dossier seul.
+4. Page : `list_files`, puis publier d'abord l'audio (64 Mio au plus par envoi), `index.html` en dernier. `v2/` ne se publie pas.
+
+## Essais (dossier `essais/`)
+- Page : `node essais/web_fonctions.js`, `web_fond.js`, `web_recherche.js`, `web_logos.js`, `web_vues.js 0` et `1`, `web_csp.js`, `web_lent.js`, `web_coupe.js`, `web_sons.js <sons|mus|amb|scenes> i n`.
+- Application (Linux) : `xvfb-run -a npx electron --no-sandbox essais/app_*.js` (APP = chemin de main.js dans le paquet) ; `app_sons.js` avec QUOI, I, N ; `app_internet.js` = vrais sites ; `ancien.js` puis `app_migration.js` (1.9), `ancien20.js` puis `app_de20.js` (2.0) avec PROFIL ; `app_doux.js` avec NOMS pour les sons qui commencent doucement. Sous Wine, créer d'abord l'ancien profil sous Linux.
+- Moteur Windows : `essais/wine.sh <essai>` (Wine 9, fenêtre cachée : Wine ne sait pas l'afficher). Un seul à la fois si l'essai touche aux raccourcis. « fenêtre au-dessus » y échoue toujours (fenêtre cachée).
+- Jamais testé : vrai Windows 11, Discord, casque Logitech, vrai téléphone.
+
+## Outils
+- scratchpad/mod : reconnaissance vocale (parakeet v3), détecteur de sons (CED), voix de synthèse (piper, kokoro), DNSMOS.
+
+## Décisions v2 (24/12)
+- Bruitages : Sonniss GDC (utilisation libre, pas de revente telle quelle) via FoundryVTT-Game-Audio-Bundle-1..4 (commits dans scratchpad/bib/bund.txt), mesures bib/me_son?.json, étiquettes oreilles/o_son?.json ; voir avec `python3 bib/vue.py son 0 130`.
+- Ambiances : bib/amb.json (Moodist = licence Pixabay/CC0, Blanket, RPGSoundscape), mesures bib/me_amb?.json, étiquettes oreilles/o_amb?.json (`vue.py amb 0 90`).
+- MyInstants : bib/mic.json, étiquettes o_mic?.json (`vmic.py`).
+- Boucles : MP3 avec bourrage circulaire (P/2 de chaque côté), loopStart=P/2, loopEnd=P/2+longueur.
+- Musique : fondu entre morceaux, humeur = liste ; Kevin MacLeod CC BY 4.0 => crédits obligatoires dans la page et l'appli.
+
+## Outils (25/12, après la livraison de la 2.2 ; rien n'a changé dans src/ depuis)
+- Passés sur la 2.2 : ESLint, TypeScript, npm audit, Electronegativity (aucun vrai défaut), Lighthouse (accessibilité 100), ffmpeg ebur128 (254 sons sur 256 à -14 LUFS ; plus faibles : Pièces d'or -19,9, Sabots -17,4), `essais/app_conso.js` (0,5 % du processeur au repos, 2 % avec une scène).
+- À faire en 2.2.x : `icones.js` = 174 Ko sur 252 Ko compressés avant le premier affichage ; le couper en deux (premier écran, puis le reste). `essais/mesure_ouverture.js` : pads à 1,9 s à 1,6 Mbit/s, 0,7 s à 8 Mbit/s.
+- Écrits, arrêtés par l'utilisateur avant la fin, donc sans résultat : `essais/web_endurance.js`, `essais/app_endurance.js`.
+- L'utilisateur veut me brancher des outils : GitHub (Windows loué, dépôt privé ; gratuit 12 $/mois soit 1200 min Windows, bloqué sans carte bancaire), extensions Design et frontend-design (carte montrée), Claude sur son PC au retour.

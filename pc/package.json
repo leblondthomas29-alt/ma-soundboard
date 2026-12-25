@@ -1,0 +1,11 @@
+{
+  "name": "soundboard-pc",
+  "version": "1.0.0",
+  "license": "ISC",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "electron": "^45.8.2",
+    "svgpath": "^2.6.0"
+  }
+}

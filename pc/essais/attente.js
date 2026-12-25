@@ -1,0 +1,2 @@
+// Garde l'application ouverte (fenêtre cachée) pour voir si l'installateur la ferme proprement
+const {lancer,z}=require('./commun.js'),{app}=require('electron');lancer('attente',async({w,J})=>{console.log('ouverte',w.getTitle());const t=Date.now();w.on('closed',()=>console.log('fermée proprement après',((Date.now()-t)/1000).toFixed(1),'s'));await z(45000);console.log('jamais fermée')},{max:60000,sansNet:true});

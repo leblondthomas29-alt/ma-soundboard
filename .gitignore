@@ -1,0 +1,7 @@
+node_modules/
+dist/
+__pycache__/
+*.log
+# répliques une par une : déjà réunies dans les lots
+web/sons/*
+!web/sons/lot*.mp3

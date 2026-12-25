@@ -1,0 +1,6 @@
+.pad{padding-right:12px}
+.grille .pad>svg{margin-top:4px!important}
+.grille:not(.phrases) .pad{min-height:104px}
+#f-titre{cursor:default}
+#m-fond{display:block}
+.hors{opacity:.45}

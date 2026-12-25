@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Télécommande</title><link rel="icon" href="icon.png"><meta name="theme-color" content="#ffcb1f"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tele.css"></head>
+<body data-mode="sons">
+<header id="tete"><h1>Télécommande</h1><div id="modes" role="tablist" aria-label="Mode"><button role="tab" id="t-sons" aria-controls="m-sons" aria-selected="true">Soundboard</button><button role="tab" id="t-fond" aria-controls="m-fond" aria-selected="false">Musique de fond</button></div><div id="outils"><button id="b-vol"><span>Volumes</span></button></div></header>
+<main><section id="m-sons" role="tabpanel" aria-labelledby="t-sons"><div id="filtres"><div class="puces" id="cats" role="group" aria-label="Catégories"></div></div><div id="pads"></div></section>
+<section id="m-fond" role="tabpanel" aria-labelledby="t-fond" hidden><div id="f-vue"></div></section></main>
+<footer id="barre"><button id="f-pp" class="rond or" aria-label="Lecture ou pause"></button><div id="f-titre"><b id="ft1">Connexion…</b><span id="ft2"></span></div><button id="f-sv" class="rond" aria-label="Morceau suivant" hidden></button><button id="stop" class="rouge">Stop</button></footer>
+<dialog id="d-vol" aria-labelledby="v-t"><div class="hd"><h2 id="v-t">Volumes</h2><button class="rond" id="v-x" aria-label="Fermer"></button></div>
+<label class="cur" for="v0"><span>Sons</span><input id="v0" type="range" min="0" max="100"><output></output></label><label class="cur" for="v1"><span>Musique</span><input id="v1" type="range" min="0" max="100"><output></output></label><label class="cur" for="v2"><span>Ambiances</span><input id="v2" type="range" min="0" max="100"><output></output></label></dialog>
+<script src="icones.js"></script><script src="tele.js"></script></body></html>

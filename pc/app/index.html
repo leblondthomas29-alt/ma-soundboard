@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ma soundboard</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src son:">
+<link rel="stylesheet" href="style.css"></head>
+<body data-mode="sons">
+<header id="tete">
+ <h1>Ma soundboard</h1>
+ <div id="modes" role="tablist" aria-label="Mode">
+  <button role="tab" id="t-sons" aria-controls="m-sons" aria-selected="true">Soundboard</button>
+  <button role="tab" id="t-fond" aria-controls="m-fond" aria-selected="false" tabindex="-1">Musique de fond</button>
+ </div>
+ <div id="outils"><button id="b-vol" data-i="volume"><span>Volumes</span></button><button id="b-reg" data-i="reglages"><span>Réglages</span></button></div>
+</header>
+<div id="pcbar"><button id="b-disc"><i class="led"></i><span id="ds">Recherche des appareils…</span></button><button id="seul" aria-pressed="false">Pour moi seul</button><button id="mute" aria-pressed="false">Couper mon micro</button></div>
+<main>
+<section id="m-sons" role="tabpanel" aria-labelledby="t-sons">
+ <div class="ligne"><input id="q" type="search" placeholder="Chercher un son" aria-label="Chercher un son" autocomplete="off" enterkeyhint="search"><button id="b-has" class="rond" data-i="des" aria-label="Un son au hasard" title="Un son au hasard"></button><button class="or" id="aj">Ajouter un son</button></div>
+ <div id="filtres"><div id="cats" class="puces" role="group" aria-label="Catégories"></div><div id="grps" class="puces fines" role="group" aria-label="Moments"></div></div>
+ <div id="pads"></div>
+</section>
+<section id="m-fond" role="tabpanel" aria-labelledby="t-fond" hidden>
+ <div id="f-gauche"><div id="f-ong" class="puces" role="group" aria-label="Type de fond"></div><div id="f-vue"></div></div>
+ <aside id="f-droite" aria-label="En cours"></aside>
+</section>
+<div id="menu" role="menu" hidden></div>
+</main>
+<footer id="barre"><button id="f-pp" class="rond or" data-i="lecture" aria-label="Lancer la musique de fond"></button>
+ <button id="f-titre" title="Voir la musique de fond en cours"><b id="ft1"></b><span id="ft2"></span></button>
+ <button id="f-sv" class="rond" data-i="suivant" aria-label="Morceau suivant" title="Morceau suivant"></button>
+ <button id="stop" class="rouge"><span class="long">Tout arrêter</span><span class="court">Stop</span></button></footer>
+
+<div id="ecran"><p id="e1"></p><p id="e2"></p>
+ <div id="e-pos"><span id="et">0:00</span><span id="e-b"><input id="es" type="range" min="0" step="0.1" value="0" aria-label="Position dans la musique"><i hidden></i></span><span id="ed">0:00</span></div>
+ <div class="btns egaux"><button id="e-pp">Lecture</button><button id="e-sv">Suivante</button><button id="e-re" aria-pressed="false">Répéter</button></div>
+ <div class="btns" id="e-cut" hidden><button id="e-m">− 10 s</button><button id="e-p">+ 10 s</button><button id="e-a">Début ici</button><button id="e-z">Fin ici</button><button id="e-x">Enlever la découpe</button></div>
+ <div id="e-amb"></div>
+ <label class="cur" for="e-mv"><span>Musique</span><input id="e-mv" type="range" min="0" max="100"><output></output></label>
+ <label class="cur" for="e-av"><span>Ambiances</span><input id="e-av" type="range" min="0" max="100"><output></output></label>
+ <div class="btns"><button id="e-vi" aria-pressed="true">Bruits vivants</button><button id="e-di" aria-pressed="true">Sur Discord</button><button id="e-gs">Garder cette scène</button><button id="e-no">Tout couper</button></div>
+</div>
+
+<dialog id="d-cours" aria-label="Musique de fond en cours"><div class="hd"><h2>En cours</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><div id="cours"></div></dialog>
+
+<dialog id="d-son" aria-labelledby="s-t"><div class="hd"><h2 id="s-t">Régler le son</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <div id="s-haut"><button id="s-lo" aria-label="Changer le logo"><span>Changer</span></button><label class="champ" for="s-nom">Nom<input id="s-nom" maxlength="200" autocomplete="off"></label></div>
+ <div id="s-onde"><canvas id="onde" aria-hidden="true"></canvas><div class="deux"><label for="s-a">Début <output id="s-ao"></output><input id="s-a" type="range" min="0" step="0.05"></label><label for="s-z">Fin <output id="s-zo"></output><input id="s-z" type="range" min="0" step="0.05"></label></div></div>
+ <label class="cur" for="s-v"><span>Volume</span><input id="s-v" type="range" min="0" max="200" step="5"><output></output></label>
+ <div class="btns"><button id="s-j" class="or">Écouter</button><button id="s-f">Favori</button><button id="s-l">En boucle</button><button id="s-k">Choisir une touche</button></div>
+ <h3>Mes listes</h3><p class="note">Rangez vos sons par soirée ou par partie. Chaque liste devient une catégorie.</p>
+ <div class="btns" id="s-li"></div><form class="ligne" id="s-nl"><input id="s-nn" maxlength="24" placeholder="Nom de la nouvelle liste" aria-label="Nom de la nouvelle liste" autocomplete="off"><button>Créer</button></form>
+ <div class="btns fin"><button id="s-o">Remettre comme au départ</button><button id="s-d" class="danger">Supprimer</button></div></dialog>
+
+<dialog id="d-vol" aria-labelledby="v-t"><div class="hd"><h2 id="v-t">Volumes et effets</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <label class="cur" for="v-s"><span>Sons</span><input id="v-s" type="range" min="0" max="100"><output></output></label>
+ <label class="cur" for="v-m"><span>Musique</span><input id="v-m" type="range" min="0" max="100"><output></output></label>
+ <label class="cur" for="v-a"><span>Ambiances</span><input id="v-a" type="range" min="0" max="100"><output></output></label>
+ <h3>Où va le son</h3><label class="cur" for="v-c"><span>Mon casque</span><input id="v-c" type="range" min="0" max="100"><output></output></label>
+ <label class="cur" for="v-d"><span>Discord</span><input id="v-d" type="range" min="0" max="150"><output></output></label>
+ <label class="cur" for="v-v"><span>Ma voix</span><input id="v-v" type="range" min="0" max="200"><output></output></label>
+ <h3>Effet sur les sons</h3><div class="btns" id="fx" role="group" aria-label="Effet"></div>
+ <label class="cur" for="v-r"><span>Vitesse</span><input id="v-r" type="range" min="50" max="200" step="5"><output></output></label></dialog>
+
+<dialog id="d-reg" aria-labelledby="r-t"><div class="hd"><h2 id="r-t">Réglages</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <h3>Quand je retouche un son qui joue</h3><div class="btns" id="r-rep" role="group" aria-label="Quand je retouche un son qui joue"></div>
+ <div id="r-op"></div>
+ <div id="r-tou"><h3>Touches</h3><ul class="lignes" id="r-keys"></ul></div>
+ <h3>Télécommande sur le téléphone</h3><p class="note">Votre téléphone lance les sons et la musique de ce PC. Il doit être sur le même Wi-Fi.</p><div class="btns"><button id="tele">Activer la télécommande</button></div><div id="tele-z" hidden></div>
+ <h3>Vérification</h3><p class="note">Un robot appuie sur chaque bouton à votre place et vous dit si tout marche.</p><div class="btns"><button id="r-ver">Tout vérifier</button></div>
+ <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos listes, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
+ <div class="btns"><button id="c-out">Copier mon code</button><button id="c-in">Coller un code</button></div>
+ <form id="c-z" hidden><textarea id="c-t" rows="3" aria-label="Code des réglages" spellcheck="false"></textarea><button class="or" id="c-ok">Utiliser ce code</button></form>
+ <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.2</p></dialog>
+
+<dialog id="d-cred" aria-labelledby="cr-t"><div class="hd"><h2 id="cr-t">Auteurs et licences</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><ul class="lignes" id="cred"></ul><h3>Morceaux</h3><ul class="lignes" id="cred-m"></ul></dialog>
+
+<dialog id="d-nom" aria-labelledby="n-t"><form id="n-f"><div class="hd"><h2 id="n-t">Garder cette scène</h2><button type="button" class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><label class="champ" for="n-n">Nom de la scène<input id="n-n" maxlength="30" autocomplete="off" required></label><div class="btns fin"><button class="or" id="n-ok">Garder</button></div></form></dialog>
+<dialog id="d-tou" aria-labelledby="to-t"><div class="hd"><h2 id="to-t"></h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><p id="to-p"></p><div class="btns"><button id="to-x">Enlever la touche</button></div></dialog>
+
+<dialog id="d-disc" aria-labelledby="dc-t"><div class="hd"><h2 id="dc-t">Discord</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <p id="dc-e"></p>
+ <div class="trois"><label for="dm">Mon micro<select id="dm"></select><span class="niv" id="lv"><i></i></span></label><label for="dh">Mon casque<select id="dh"></select></label><label for="dk">Câble vers Discord<select id="dk"></select><span class="niv" id="lk"><i></i></span></label></div>
+ <div class="btns"><button id="gc">Télécharger VB-CABLE</button><button id="dt">Tester vers Discord</button></div>
+ <div id="dc-d" class="alerte" hidden><p><b>Vous n'entendez plus vos jeux ou vos vidéos ?</b> Windows envoie le son de tout le PC dans le câble. Ouvrez les réglages du son, puis choisissez votre casque dans « Sortie ».</p><div class="btns"><button id="dc-w">Ouvrir les réglages du son</button></div></div>
+ <h3>À faire une seule fois</h3>
+ <ol><li>Installez VB-CABLE (gratuit) : décompressez le fichier, clic droit sur VBCABLE_Setup_x64, « Exécuter en tant qu'administrateur », puis redémarrez le PC.</li><li>Dans Discord, ouvrez Paramètres, puis Voix et vidéo. Périphérique d'entrée : <b>CABLE Output</b>. Périphérique de sortie : votre casque Logitech.</li><li>Au même endroit, si Discord propose un profil d'entrée, choisissez <b>Studio</b>. Sinon, désactivez la suppression du bruit, l'annulation d'écho, le contrôle automatique du gain et la sensibilité automatique du micro. Discord couperait les bruitages et la musique.</li><li>Gardez cette application ouverte : votre voix passe par elle.</li></ol></dialog>
+
+<dialog id="d-add" aria-labelledby="a-t"><div class="hd"><h2 id="a-t">Ajouter un son</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <form class="ligne" id="sf"><input id="sq" placeholder="Nom du son, ou lien de n'importe quel site" aria-label="Nom du son ou lien"><button class="or" id="go">Chercher</button></form>
+ <div class="btns"><label class="bouton">Choisir des fichiers<input id="file" type="file" accept="audio/*,video/*" multiple></label><button id="rec">Enregistrer le son du PC</button><button id="os">Ouvrir MyInstants</button><button id="ow">Ouvrir le lien</button></div>
+ <div id="mm" class="btns" role="group" aria-label="Mèmes connus"></div>
+ <p id="sm" role="status">La recherche se fait sur Kaamelott, MyInstants, Openverse et Wikimedia. « Écouter » ne joue que dans votre casque.</p><ul id="res" class="lignes"></ul>
+ <p class="note">Pour YouTube, TikTok ou un site sans résultat : lancez la vidéo, puis cliquez sur « Enregistrer le son du PC ».</p></dialog>
+
+
+<dialog id="d-logo" aria-labelledby="l-t"><div class="hd"><h2 id="l-t">Choisir un logo</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <div id="l-haut"><button id="l-vue" class="pad"></button><div><label class="champ" for="l-nom">Nom<input id="l-nom" maxlength="200" autocomplete="off"></label><div id="l-col" role="group" aria-label="Couleur"></div></div></div>
+ <div id="l-cher"><input id="l-q" type="search" placeholder="Chercher un logo : loup, épée…" aria-label="Chercher un logo" autocomplete="off" enterkeyhint="search"><div id="l-cats" class="puces" role="group" aria-label="Catégories de logos"></div></div>
+ <div id="l-res" role="group" aria-label="Logos"></div>
+ <div class="btns fin"><button id="l-ok" class="or">C'est bon</button><button id="l-fin">Terminer</button><button id="l-o">Logo de départ</button><span id="l-n" role="status"></span></div></dialog>
+
+<dialog id="d-ver" aria-labelledby="ve-t"><div class="hd"><h2 id="ve-t">Tout vérifier</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <div id="ve-a"><p>Un robot va appuyer sur chaque bouton, un par un, et contrôler ce qui se passe : pads, cœurs, menus, musiques, réglages. Ensuite, il remet tout comme avant.</p><p class="note" id="ve-d"></p><div class="btns"><button id="ve-ok" class="or">Commencer</button></div></div>
+ <div id="ve-r" hidden><p id="ve-h" role="status"></p>
+  <div id="ve-q"><p>Trois notes viennent de jouer. Les avez-vous entendues ?</p><div class="btns"><button id="ve-oui">Oui</button><button id="ve-non">Non</button><button id="ve-re">Rejouer</button></div></div><p id="ve-c" class="alerte" hidden></p>
+  <ul class="lignes" id="ve-l"></ul><p class="note" id="ve-i"></p><div class="btns"><button id="ve-cp">Copier le rapport</button></div><textarea id="ve-x" rows="4" hidden readonly aria-label="Rapport"></textarea></div></dialog>
+
+<div id="robot" hidden role="status"><div><b>Vérification en cours</b><span id="ro-n"></span><button id="ro-s">Arrêter</button></div><p id="ro-t"></p><i><i id="ro-b"></i></i></div>
+<div id="msg" role="status" hidden><span id="mt"></span><button id="undo">Annuler</button></div>
+<script src="donnees.js"></script><script src="icones.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="fond.js"></script><script src="logos.js"></script><script src="qr.js"></script><script src="pc.js"></script>
+<script src="verif.js"></script><script src="depart.js"></script>
+</body></html>

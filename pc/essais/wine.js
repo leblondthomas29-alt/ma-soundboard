@@ -1,0 +1,5 @@
+// Lance un essai avec le moteur Windows (Wine). Wine 9 ne sait pas afficher cette fenêtre : elle reste cachée
+const M=require('module'),e=require('electron'),fs=require('fs'),V=e.BrowserWindow;function F(o){const w=new V({...o,show:false});w.webContents.on('dom-ready',()=>w.webContents.executeJavaScript(`Object.defineProperty(document,'hidden',{get:()=>false});Object.defineProperty(document,'visibilityState',{get:()=>'visible'});window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),16);window.cancelAnimationFrame=clearTimeout;1`));return w}Object.setPrototypeOf(F,V);F.prototype=V.prototype;
+const el=new Proxy(e,{get:(t,k)=>k==='BrowserWindow'?F:t[k]}),L=M._load;M._load=function(r,...a){return r==='electron'?el:L.call(this,r,...a)};
+const J=process.env.JOURNAL;if(J)for(const k of ['log','error']){const v=console[k];console[k]=(...a)=>{fs.appendFileSync(J,a.map(x=>typeof x==='string'?x:x instanceof Error?x.stack:JSON.stringify(x)).join(' ')+'\n');v(...a)}}
+console.log('moteur',process.platform,process.versions.electron);require('./'+process.env.ESSAI);

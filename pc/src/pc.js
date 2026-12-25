@@ -1,0 +1,196 @@
+// Partie propre à l'application Windows : Discord, touches, recherche, enregistrement, télécommande
+const api={...window.pc},CAB=/cable|vb-audio|voicemeeter/i;
+const pourcent=(n,t)=>Math.round(n/1e6)+(t?' sur '+Math.round(t/1e6):'')+' Mo';
+const panne=e=>/HTTP 403|HTTP 503|HTTP 429/.test(e)?'Ce site bloque l\'accès direct. Cliquez sur « Ouvrir le lien », jouez le son, et je proposerai de l\'ajouter.':/ERR_|fetch|abort|timeout/i.test(e)?'Vérifiez votre connexion Internet.':/introuvable/.test(e)?'Ce son n\'existe plus sur le site.':'Impossible : '+e+'.';
+
+// Fichiers de l'application (son://x/?f=) et du web (son://x/?u=)
+async function lirePC(u,suivi){
+ const web=/^https?:/i.test(u),r=await fetch('son://x/?'+(web?'u=':'f=')+encodeURIComponent(u)).catch(()=>null);
+ if(!r)throw Error('Vérifiez votre connexion Internet.');if(!r.ok)throw Error(panne(await r.text()));if(!web||!suivi)return r.blob();
+ const tot=+r.headers.get('x-size'),rd=r.body.getReader();let faits=[],c=[],cn=0,n=0,vu=0;
+ try{for(;;){const {done,value}=await rd.read();if(done)break;c.push(value);cn+=value.length;n+=value.length;if(cn>32e6){faits.push(new Blob(c));c=[];cn=0}if(n-vu>2e6){vu=n;suivi(n,tot)}}}catch(e){throw Error('Le téléchargement a été coupé. Réessayez.')}
+ return new Blob([...faits,...c])
+}
+
+// Appareils : ac joue dans le casque ; dc mélange la voix et les sons vers le câble que Discord écoute
+const D={seul:false,cle:'',premier:true,defaut:false};
+const choisir=(l,v,f)=>l.find(d=>d.label===v)||f(l),vrai=d=>d.deviceId!=='default'&&d.deviceId!=='communications';
+async function appareils(){
+ demarrer();
+ if(!D.dc){
+  const dc=D.dc=new AudioContext({sampleRate:ac.sampleRate}),t=ac.createMediaStreamDestination(),lim=dc.createDynamicsCompressor();
+  lim.threshold.value=-4;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;
+  B.sons.connect(t);B.fondD.connect(t);D.sons=dc.createGain();D.voix=dc.createGain();D.ecoute=dc.createAnalyser();D.sortie=dc.createAnalyser();D.fin=dc.createGain();
+  dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(dc.destination);await dc.setSinkId({type:'none'})}
+ let err='';try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){err='micro refusé ou absent'}
+ const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'),O=tous.filter(d=>d.kind==='audiooutput');
+ const mieux=l=>l.find(d=>/logitech|logi|g ?hub|g\d{3}|pro x/i.test(d.label)&&!CAB.test(d.label))||l.find(d=>!CAB.test(d.label));
+ const mic=choisir(I,st.mic,mieux),casque=choisir(O,st.head,mieux),cable=choisir(O.filter(d=>d!==casque),st.cable,l=>l.find(d=>/cable input/i.test(d.label)));
+ const remplir=(i,l,s)=>$(i).replaceChildren(...(s?[]:[new Option('Aucun','')]),...l.map(d=>new Option(d.label||'Appareil',d.label,false,d===s)));
+ remplir('dm',I,mic);remplir('dh',O,casque);remplir('dk',O.filter(d=>d!==casque),cable);
+ try{await ac.setSinkId(casque?casque.deviceId:'')}catch(e){err='casque indisponible'}
+ try{await D.dc.setSinkId(cable?cable.deviceId:{type:'none'})}catch(e){err='câble indisponible'}
+ if((mic?.deviceId||'')!==D.cle||!D.flux?.active){
+  D.src?.disconnect();D.flux?.getTracks().forEach(t=>t.stop());D.src=D.flux=null;D.cle=mic?.deviceId||'';
+  if(mic)try{D.flux=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:D.cle},echoCancellation:false,noiseSuppression:true,autoGainControl:false}});D.src=D.dc.createMediaStreamSource(D.flux);D.src.connect(D.voix);D.src.connect(D.ecoute)}catch(e){err='micro indisponible'}}
+ ac.resume();D.dc.resume();niveaux();
+ const ok=!!(cable&&D.flux&&!err);$('b-disc').classList.toggle('ok',ok);
+ $('ds').textContent=ok?'Prêt pour Discord':!cable?'Discord : il manque VB-CABLE':'Discord : '+(err||'aucun micro trouvé');
+ $('dc-e').textContent=ok?'Tout est prêt : votre voix, vos sons et votre musique partent dans le câble. Dans Discord, le micro doit être « CABLE Output ».':!cable?'Vos amis n\'entendent pas encore vos sons : il manque VB-CABLE, le petit logiciel gratuit qui relie la soundboard à Discord. Vous, vous entendez déjà tout.':'Un problème bloque l\'envoi vers Discord : '+(err||'aucun micro trouvé')+'.';
+ $('gc').hidden=!!cable;
+ // Après l'installation du câble, Windows y envoie souvent le son de tout le PC : jeux et vidéos deviennent muets et partent sur Discord
+ const mal=!!cable&&CAB.test(toutes.find(d=>d.kind==='audiooutput'&&d.deviceId==='default')?.label||'');$('dc-d').hidden=!mal;if(mal&&!D.defaut){dire('Windows envoie le son de tout le PC dans le câble.',()=>ouvrir('d-disc'),'Corriger')}D.defaut=mal;return ok
+}
+let file=Promise.resolve();
+const relire=()=>file=file.then(appareils).then(ok=>{if(D.premier&&!ok&&!st.vuDisc){st.vuDisc=true;sauver();ouvrir('d-disc')}D.premier=false}).catch(e=>{$('ds').textContent='Erreur audio : '+e.message});
+function niveaux(){
+ if(!D.dc)return;const t=D.dc.currentTime;D.sons.gain.setTargetAtTime(D.seul?0:courbe(st.cv),t,.03);D.voix.gain.setTargetAtTime(st.mute?0:st.mv/100,t,.02);
+ $('mute').setAttribute('aria-pressed',st.mute);$('mute').textContent=st.mute?'Micro coupé : rétablir':'Couper mon micro'
+}
+const couperMicro=()=>{st.mute=!st.mute;sauver();niveaux()};
+$('b-disc').onclick=()=>ouvrir('d-disc');$('mute').onclick=couperMicro;
+$('seul').title='Vos amis n\'entendent plus les sons ni la musique, seulement votre voix';
+$('seul').onclick=()=>{D.seul=!D.seul;$('seul').setAttribute('aria-pressed',D.seul);niveaux();dire(D.seul?'Les sons et la musique ne vont plus sur Discord. Votre voix, si.':'Les sons et la musique vont de nouveau sur Discord.')};
+for(const [i,k] of [['dm','mic'],['dh','head'],['dk','cable']])$(i).onchange=e=>{st[k]=e.target.value;sauver();relire()};
+curseur('v-d','cv',niveaux);curseur('v-v','mv',niveaux);
+$('gc').onclick=()=>api.open('cable');$('dc-w').onclick=()=>api.open('son');$('e-di').onclick=()=>{st.mdis=!st.mdis;sauver();volumes();majEcran();dire(st.mdis?'Vos amis entendent la musique de fond.':'La musique de fond n\'est plus que pour vous.')};
+// Petit son de test envoyé seulement dans le câble
+$('dt').onclick=()=>{if(!D.dc)return;const o=D.dc.createOscillator(),g=D.dc.createGain(),t=D.dc.currentTime;o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+.18);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.setValueAtTime(.25,t+.36);g.gain.linearRampToValueAtTime(0,t+.42);o.connect(g).connect(D.sortie);g.connect(D.fin);o.start(t);o.stop(t+.5);dire('Deux notes envoyées. Dans Discord, le cercle vert doit s\'allumer autour de votre photo.')};
+navigator.mediaDevices.ondevicechange=()=>{clearTimeout(relire.t);relire.t=setTimeout(relire,600)};
+const tamp=new Float32Array(1024),crete1=a=>{a.getFloatTimeDomainData(tamp);let m=0;for(const x of tamp)m=Math.max(m,Math.abs(x));return m};let parole=0;
+setInterval(()=>{
+ if(!D.dc)return;const v=st.mute?0:crete1(D.ecoute);
+ if($('d-disc').open){$('lv').firstChild.style.transform=`scaleX(${Math.min(1,v*1.5)})`;$('lk').firstChild.style.transform=`scaleX(${Math.min(1,crete1(D.sortie)*1.2)})`}
+ if(st.dukv){if(v>.045)parole=Date.now();const p=Date.now()-parole<1100;if(p!==parle){parle=p;baisser()}}else if(parle){parle=false;baisser()}
+},80);
+
+// Touches qui marchent même pendant un jeu
+async function touches(){const r=await api.keys(capt?[]:[...affectations().keys()]);if(r.ok?.length)dire('Déjà prise par un autre logiciel : '+r.ok.map(nomTouche).join(', ')+'. Choisissez une autre touche.')}
+api.onKey(r=>{if(!essai)actionner(r)});
+
+// Recherche : Kaamelott, MyInstants, Openverse, Wikimedia, ou n'importe quel lien
+let avant;const chut=()=>{try{avant?.stop()}catch(e){}avant=null},info=t=>$('sm').textContent=t;
+const fichierDe=async s=>{const t=$('sm').textContent,b=await lirePC(s.url,(n,tot)=>info('Téléchargement : '+pourcent(n,tot)));info(t);const x=(/\.(\w{2,4})$/.exec(new URL(s.url).pathname)||[])[1]||'mp3';return new File([b],s.name.replaceAll('/','-').replace(/\.+$/,'')+'.'+x,{type:b.type})};
+async function prendre(s){try{const f=await fichierDe(s),m=await ajouter([f]);if(m)throw Error(m);return true}catch(e){info(e.message);dire(e.message);return false}}
+async function ecouter(s){chut();try{const f=await fichierDe(s);demarrer();chut();
+ if(f.size>2e7){const a=new Audio(URL.createObjectURL(f));ac.createMediaElementSource(a).connect(B.casque);avant={stop(){a.pause();URL.revokeObjectURL(a.src);a.removeAttribute('src')}};return await a.play()}
+ const b=await decoder(f),n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=dB(await forcer(b));n.connect(g).connect(B.casque);n.start();avant=n}catch(e){info(e.message)}}
+function resultats(l,ajoute){$('res')[ajoute?'append':'replaceChildren'](...l.map(s=>{
+ const plus=el('button',{class:'or',txt:'Ajouter',onclick:async()=>{plus.disabled=true;plus.textContent='…';const ok=await prendre(s);plus.textContent=ok?'Ajouté':'Ajouter';plus.disabled=ok}});
+ return el('li',{},el('span',{},s.name,el('small',{txt:[s.from,s.sec&&sec(s.sec)].filter(Boolean).join(', ')})),el('button',{txt:'Écouter',onclick:()=>ecouter(s)}),el('button',{txt:'Musique de fond',onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{const n=await ajouterMusiques([await fichierDe(s)]);if(n){info('« '+s.name+' » est dans Musique de fond, Mes musiques.')}}catch(x){info(x.message)}b.disabled=false}}),plus)}))}
+$('mm').append(...['Kaamelott','Christ cosmique','Vine boom','Bruh','Metal pipe','Among us','Emotional damage','Oh no','Windows XP','Wilhelm scream','Sad violin','Illuminati','Nani','FBI open up'].map(n=>el('button',{txt:n,onclick:()=>chercher(n)})));
+function chercher(t){ouvrir('d-add');$('sq').value=t||'';if(t)$('sf').requestSubmit();else $('sq').focus()}
+// Noms souvent dictés ou écrits autrement
+const corriger=t=>t.replace(/\b(ch?ri(st|s|t|e)?|crise)\s+cosmique\b/i,'Sylvain Durif').replace(/\b[ck]a+m+elot+e?\b/gi,'Kaamelott');
+let tour=0;const SITES=['Kaamelott','MyInstants','Openverse','Wikimedia'];
+$('sf').onsubmit=async e=>{
+ e.preventDefault();const v=$('sq').value.trim(),n=++tour,la=()=>n===tour;if(!v)return;info('Recherche…');resultats([]);
+ const trouves=l=>l+(l>1?' sons trouvés':' son trouvé');
+ if(!/\s/.test(v)&&/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+(\/|$))/i.test(v)){
+  const r=await api.link(v);if(!la())return;if(r.err)return info(panne(r.err));
+  if(r.ok.stream)return info('Ce site diffuse sans fichier à récupérer. Lancez la vidéo, puis cliquez sur « Enregistrer le son du PC ».');
+  const l=r.ok.list;resultats(l);return info(l.length?trouves(l.length)+'.':'Aucun fichier son dans cette page. Cliquez sur « Ouvrir le lien », ou enregistrez le son du PC.')}
+ // Chaque site répond à son rythme : ses sons s'ajoutent à la suite, sans déplacer ceux qui sont déjà là
+ let total=0,reste=SITES.length;const muets=[];
+ await Promise.all(SITES.map(async s=>{const r=await api.search({q:corriger(v),s});if(!la())return;reste--;
+  if(r.err)muets.push(s);else{total+=r.ok.length;resultats(r.ok,true)}
+  const sans=muets.length?' Sans réponse : '+muets.join(', ')+'.':'';
+  info(reste?total?trouves(total)+'. La recherche continue…':'Recherche…':(total?trouves(total)+'.':muets.length===SITES.length?'Vérifiez votre connexion Internet.':'Aucun son trouvé pour « '+v+' ».')+(muets.length<SITES.length?sans:''))}))
+};
+$('aj').onclick=()=>chercher('');$('d-add').addEventListener('close',()=>{chut();tour++});
+$('os').onclick=()=>api.open('https://www.myinstants.com/en/index/fr/');
+$('ow').onclick=async()=>{const v=$('sq').value.trim(),r=/\.\w/.test(v)&&!/\s/.test(v)?await api.open(/^https?:/i.test(v)?v:'https://'+v):{err:1};if(r.err)info('Collez d\'abord un lien dans la case, par exemple www.exemple.com.')};
+api.onFound(s=>!essai&&dire('Ajouter « '+s.name+' » à la soundboard ?',()=>prendre(s),'Ajouter'));
+
+// Enregistrement de tout ce que le PC joue
+let mr,rt;
+$('rec').onclick=async()=>{
+ if(mr)return mr.stop();
+ let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return dire('Windows a refusé l\'enregistrement du son du PC.')}
+ const pistes=s.getAudioTracks();if(!pistes.length){s.getTracks().forEach(t=>t.stop());return dire('Aucun son du PC à enregistrer.')}
+ const c=[],t0=Date.now(),temps=()=>$('rec').textContent='Arrêter ('+hms((Date.now()-t0)/1000)+')';
+ mr=new MediaRecorder(new MediaStream(pistes),{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:192000});mr.ondataavailable=e=>c.push(e.data);
+ const rec=mr;mr.onstop=async()=>{clearInterval(rt);mr=null;s.getTracks().forEach(t=>t.stop());$('rec').classList.remove('rouge');$('rec').textContent='Enregistrer le son du PC';
+  if(rec.jeter)return api.rec(false);
+  const d=new Date(),m=await ajouter([new File(c,'Extrait '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ')+'.weba',{type:'audio/webm'})]);api.rec(false);if(m)dire(m)};
+ mr.start(500);$('rec').classList.add('rouge');api.rec(true);temps();rt=setInterval(temps,500)
+};
+
+// Télécommande sur le téléphone
+let tele=null,et=0,dern='';
+function listeTele(){const o={
+ cats:[['Favoris',st.fav.map(i=>pads.get(i)).filter(Boolean)],...st.listes.map(l=>[l.n,l.ids.map(i=>pads.get(i)).filter(Boolean)]),...Object.keys(COUL).map(c=>[c,[...pads.values()].filter(p=>p.cat===c&&!p.arch)])].map(([n,l])=>({n,l:l.filter(p=>!st.hid.includes(p.id)).map(p=>[p.id,p.nom,coul(p),logoDe(p),p.qui||'',+phrase(p)])})).filter(c=>c.l.length),
+ scenes:[...st.scenes,...SCENES.values()].map(s=>[s.id,s.n,coulScene(s),logoScene(s)]),mus:mus.map(t=>[t.id,t.name,coulMus(t),logo(t.id)]),
+ hum:[...humeurs.values()].map(h=>['h-'+h.id,h.nom,CH[h.id],h.ico]),amb:[...ambs.values()].map(a=>[a.id,a.nom,'#4b3f52',a.ico])};
+ // Le téléphone a déjà les logos du catalogue : on lui envoie seulement le dessin des autres
+ o.ico=Object.fromEntries([...o.cats.flatMap(c=>c.l),...o.scenes,...o.mus].map(x=>x[3]).filter(n=>!DEPART.has(n)).map(n=>[n,ICO[n]]));return o}
+function envoyer(){et=0;if(!tele)return;const f=fond(),e=JSON.stringify({j:F.joue,n:nomEnCours(),t:piste(f.pis)?.nom||'',s:!!f.hum,on:F.joue?[f.sc,f.hum&&'h-'+f.hum,...Object.keys(f.amb||{})].filter(Boolean):[],v:[...new Set(voix.map(v=>v.p.id))],vol:[st.svol,st.mvol,st.avol]});if(e!==dern){dern=e;api.teleEtat(e)}}
+const etat=()=>{if(tele&&!et)et=setTimeout(envoyer,12)};
+const majListe=()=>{if(tele&&!essai){clearTimeout(majListe.t);majListe.t=setTimeout(()=>api.teleListe(JSON.stringify(listeTele())),300)}};
+api.onTele(m=>{
+ if(essai)return essai.tele?.(m);
+ if(m.a==='son'){const p=pads.get(m.i);if(p)jouer(p)}else if(m.a==='stop')toutArreter();else if(m.a==='pause')pauseFond();else if(m.a==='suite')suivante();
+ else if(m.a==='fond'){if(typeof m.i==='string')fondId(m.i)}else if(m.a==='vol'&&['svol','mvol','avol'].includes(m.i)&&Number.isFinite(m.v)){st[m.i]=Math.round(Math.max(0,Math.min(100,m.v)));sauver();majCurseurs();volumes();etat()}
+});
+async function telecommande(on){
+ const r=await api.tele(on);tele=r.ok||null;dern='';st.tele=!!tele;sauver();$('tele').textContent=tele?'Désactiver la télécommande':'Activer la télécommande';$('tele-z').hidden=!tele;
+ if(r.err)return dire('La télécommande n\'a pas pu démarrer : '+r.err+'.');if(!tele)return;
+ const q=qrcode(0,'M');q.addData(tele.url);q.make();const n=q.getModuleCount(),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+3} ${y+3}h1v1h-1z`;s.setAttribute('viewBox',`0 0 ${n+6} ${n+6}`);s.setAttribute('shape-rendering','crispEdges');s.setAttribute('role','img');s.setAttribute('aria-label','Code à scanner avec le téléphone');p.setAttribute('d',d);p.setAttribute('fill','#000');s.append(p);
+ $('tele-z').replaceChildren(s,el('div',{},el('p',{txt:'Scannez ce code avec l\'appareil photo du téléphone, ou tapez cette adresse :'}),el('p',{},el('b',{txt:tele.url})),el('p',{class:'note',txt:'Si Windows demande une autorisation, acceptez pour les réseaux privés. Ce code donne accès à votre soundboard : ne le partagez pas.'}),tele.autres.length&&el('p',{class:'note',txt:'Si ça ne marche pas, essayez : '+tele.autres.join(' ou ')})));
+ api.teleListe(JSON.stringify(listeTele()));envoyer()
+}
+$('tele').onclick=()=>telecommande(!tele);
+
+// Au premier lancement, télécharge les répliques pour qu'elles marchent ensuite sans Internet
+async function telecharger(){
+ const l=[...pads.values()].filter(p=>/^https/.test(p.src||'')&&!p.raw&&!p.la&&!p.arch&&!st.hid.includes(p.id));if(!l.length)return;let n=0,rate=0;const tot=l.length;
+ await Promise.all([0,1,2,3].map(async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rate++}if(n%20===0&&n)$('mt').textContent='';if(tot>20&&(n+rate)%15===0)dire('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
+ if(tot>20)dire(rate?rate+' sons n\'ont pas pu être téléchargés. Ils le seront au prochain lancement, avec Internet.':'Tous les sons sont prêts, même sans Internet.')
+}
+// « Tout vérifier », partie Windows : appareils, câble de Discord, touches, recherche, enregistrement, télécommande
+async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs}){
+ const ouvert0=api.open,cherche0=api.search,lieu=[],cr=(a,ms,min)=>jusqua(()=>crete1(a)>min,ms);api.open=async w=>{lieu.push(w);return{ok:1}};
+ const oui=(n,ok,pb)=>noter(n,ok?'':pb);
+ try{
+  // Appareils et câble
+  R.groupe='Discord et votre casque';R.dit='';await appui('Fenêtre Discord','b-disc',()=>$('d-disc').open);await relire();
+  oui('Micro trouvé',D.flux?.active,'aucun micro : branchez votre casque, puis recommencez');oui('Casque choisi',$('dh').value,'aucun casque ni haut-parleur trouvé');
+  const cable=!!$('dk').value;oui('VB-CABLE installé',cable,'il manque : cliquez sur « Discord », puis sur « Télécharger VB-CABLE »');oui('Windows garde votre casque comme sortie',$('dc-d').hidden,'Windows envoie le son de tout le PC dans le câble : cliquez sur « Discord » pour corriger');
+  for(const [i,k,n] of [['dm','mic','Choix du micro'],['dh','head','Choix du casque'],['dk','cable','Choix du câble']]){const v=$(i).value;st[k]='';await regle1(n,i,v,()=>st[k]===v,'change');await file}
+  if(!$('gc').hidden){lieu.length=0;await appui('Télécharger VB-CABLE','gc',()=>lieu[0]==='cable')}else R.vus.add('gc');
+  if(D.flux?.active){st.mute=false;niveaux();oui('Votre micro capte du son',await cr(D.ecoute,2500,.0004)>=0,'il ne capte rien : vérifiez l\'interrupteur du micro sur le casque')}
+  await appui('Envoyer un son de test vers Discord','dt',()=>crete1(D.sortie)>.05);await dodo(450);
+  // Le vrai trajet : un son envoyé dans CABLE Input doit ressortir de CABLE Output, là où Discord écoute
+  if(cable){const s=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&/cable output/i.test(d.label));let f=null,pb='« CABLE Output » n\'est pas dans la liste : redémarrez le PC';
+   if(s)try{st.mute=true;niveaux();f=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:s.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const a=D.dc.createAnalyser(),src=D.dc.createMediaStreamSource(f);src.connect(a);D.fin.gain.setValueAtTime(1,D.dc.currentTime);await dodo(200);const bruit=crete1(a);$('dt').click();pb=await jusqua(()=>crete1(a)>Math.max(.02,bruit*2),2500)<0?'rien ne ressort du câble : redémarrez le PC':'';src.disconnect()}catch(e){pb='le câble ne répond pas ('+(e.message||e.name)+')'}finally{f?.getTracks().forEach(t=>t.stop());D.fin.gain.setValueAtTime(0,D.dc.currentTime)}
+   noter('Le son traverse le câble jusqu\'à Discord',pb)}
+  if($('dc-d').hidden)R.vus.add('dc-w');else{lieu.length=0;await appui('Ouvrir les réglages de Windows','dc-w',()=>lieu[0]==='son')}await ferme('d-disc');
+  st.mute=false;niveaux();await appui('Couper mon micro','mute',()=>st.mute&&/rétablir/.test($('mute').textContent)&&D.voix.gain.value<.2);await appui('Rétablir mon micro','mute',()=>!st.mute&&D.voix.gain.value>.1*st.mv/100);
+  D.seul=false;niveaux();await appui('Pour moi seul','seul',()=>D.seul&&D.sons.gain.value<.5);await appui('Pour moi seul (enlever)','seul',()=>!D.seul&&D.sons.gain.value>.1);
+  // Touches
+  R.groupe='Touches';const t=[...affectations().keys()],r=await api.keys(t);oui('Vos '+t.length+' touches sont libres',!r.ok?.length,'déjà prises par un autre logiciel : '+(r.ok||[]).map(nomTouche).join(', '));await api.keys([]);
+  // Recherche et ajout
+  R.groupe='Trouver des sons';mode('sons');await appui('Ajouter un son','aj',()=>$('d-add').open);
+  api.search=async()=>({ok:[]});for(const b of [...$('mm').children])await appui('Idée « '+b.textContent+' »',b,()=>$('sq').value===b.textContent&&/Recherche|Aucun/.test($('sm').textContent));api.search=cherche0;tour++;
+  await regle1('Case de recherche','sq','C\'est pas faux',()=>$('sq').value.length>5);await appui('Chercher','go',()=>/trouvé|Vérifiez|Aucun/.test($('sm').textContent)&&!/continue/.test($('sm').textContent),16000);const muets=/Sans réponse : ([^.]*)/.exec($('sm').textContent)?.[1];
+  const li=()=>[...$('res').querySelectorAll('li')].find(l=>/Kaamelott/.test(l.textContent))||$('res').querySelector('li');
+  if(!li()){R.hors=true;noter('La recherche trouve des sons',$('sm').textContent)}else{
+   if(muets)R.infos.push('N\'ont pas répondu à la recherche : '+muets+'.');const b=i=>li().querySelectorAll('button')[i],n=pads.size,m=mus.length;
+   await appui('Écouter un résultat',()=>b(0),()=>avant,12000);chut();
+   await appui('Ajouter un résultat',()=>b(2),()=>pads.size>n&&$('d-logo').open,15000);essai.marquer([...pads.keys()].slice(n));await ferme('d-logo');
+   await appui('Mettre un résultat en musique de fond',()=>b(1),()=>mus.length>m&&$('d-logo').open,15000);essai.marquer(mus.slice(m).map(t=>t.id));if($('d-logo').open)await ferme('d-logo');if(!$('d-add').open)$('d-add').showModal()}
+  lieu.length=0;await appui('Ouvrir le site MyInstants','os',()=>/myinstants/.test(lieu[0]));lieu.length=0;$('sq').value='www.exemple.com/page';await appui('Ouvrir le lien','ow',()=>lieu[0]==='https://www.exemple.com/page');
+  // Enregistrement : l'application joue une note dans le casque, et doit la retrouver dans ce qu'elle enregistre
+  R.groupe='Enregistrer le son du PC';const o=ac.createOscillator(),g=ac.createGain(),k=pads.size;g.gain.value=.12;o.frequency.value=520;o.connect(g).connect(B.casque);
+  if(await appui('Démarrer','rec',()=>mr?.state==='recording',9000)){B.fin.gain.setValueAtTime(1,ac.currentTime);o.start(ac.currentTime+.2);o.stop(ac.currentTime+1.5);await dodo(1900);B.fin.gain.setValueAtTime(0,ac.currentTime);R.dit='';
+   await appui('Arrêter et garder l\'extrait','rec',()=>!mr&&(pads.size>k&&$('d-logo').open||R.dit),9000);const p=[...pads.keys()].slice(k);essai.marquer(p);oui('L\'extrait contient le son du PC',p.length,R.dit||'il est vide');if($('d-logo').open)await ferme('d-logo')}
+  if($('d-add').open)await ferme('d-add');
+  // Télécommande
+  R.groupe='Télécommande du téléphone';await appui('Réglages','b-reg',()=>$('d-reg').open);const active=!!tele;
+  if(!active)await appui('Activer la télécommande','tele',()=>tele&&!$('tele-z').hidden&&$('tele-z').querySelector('svg path'),6000);else R.vus.add('tele');
+  if(tele){const e=await api.teleEssai();noter('La page du téléphone répond',e.err||'')}
+  if(!active&&tele)await appui('Désactiver la télécommande','tele',()=>!tele&&$('tele-z').hidden);await ferme('d-reg');
+ }finally{api.open=ouvert0;api.search=cherche0;chut();if(mr){mr.jeter=true;mr.stop();await dodo(300)}await file}
+}
+const couper=x=>{if(D.fin)D.fin.gain.setValueAtTime(x?0:1,D.dc.currentTime+(x?0:.15));if(x)api.keys([]);else{niveaux();relire()}};
+Object.assign(PC,{verifier,couper,lire:lirePC,touches:()=>{touches();majListe()},etat,liste:majListe,chercher,haut:v=>api.haut(v),micro:couperMicro,pret(){touches();relire();if(st.haut)api.haut(true);if(st.tele)telecommande(true);telecharger()}});
