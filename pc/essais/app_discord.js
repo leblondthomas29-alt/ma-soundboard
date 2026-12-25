@@ -21,4 +21,4 @@ lancer('discord',async({w,c,J})=>{
  // fermeture pendant un enregistrement
  let n=0;dialog.showMessageBoxSync=()=>{n++;return 0};await J(`pc.rec(true)`);w.close();await z(200);v('fermeture pendant un enregistrement : demande',n===1&&!w.isDestroyed());await J(`pc.rec(false)`);
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON')
-});
+},{moteur:true});
