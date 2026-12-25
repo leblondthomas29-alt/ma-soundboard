@@ -56,4 +56,11 @@ t=t[:m.start(1)]+',\n'.join(json.dumps(e,ensure_ascii=False,separators=(',',':')
 t=re.sub(r'^ambiances:\[\n.*?\n\]',lambda m:re.sub(r'^(\["a-.*"),[\d.]+\]',r'\1]',m.group(0),flags=re.M),t,flags=re.S|re.M)
 open(W+'donnees.js','w').write(t);print('lots',len(lots),max(map(len,lots))//1000,'ko au plus')
 for d in (A,W):t=open(d+'archives.json').read();open(d+'archives.json','w').write(insec(t))
+# Tous les scripts d'une page partagent les mêmes noms : on les lit bout à bout, dans l'ordre, pour attraper un nom déclaré deux fois
+import subprocess,tempfile
+for d in (A,W):
+    l=re.findall(r'<script src="([^"]+)"',open(d+'index.html').read())+(['icones2.js'] if d==W else [])
+    with tempfile.NamedTemporaryFile('w',suffix='.js') as f:
+        f.write('\n;'.join(open(d+x).read() for x in l));f.flush();r=subprocess.run(['node','--check',f.name],capture_output=True,text=True);assert not r.returncode,d+' : '+r.stderr[-400:]
+    print(len(l),'scripts sans nom en double')
 print('ok')

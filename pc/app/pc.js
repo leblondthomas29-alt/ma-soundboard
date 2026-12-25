@@ -16,9 +16,9 @@ async function lirePC(u,suivi){
 const D={seul:false,cle:'',premier:true,defaut:false};
 const choisir=(l,v,f)=>l.find(d=>d.label===v)||f(l),vrai=d=>d.deviceId!=='default'&&d.deviceId!=='communications';
 // VB-CABLE n'a pas le même nom sur tous les PC : « CABLE Input », ou « Haut-parleurs (VB-Audio Virtual Cable) ». Les versions récentes ajoutent « CABLE In 16 Ch »
-const FIL=/vb-audio (virtual |hi-fi )?cable|cable(-[a-d])? (in|out)(put)?\b/i,fil=d=>FIL.test(d.label);
-const entreeFil=l=>l.find(d=>/cable(-[a-d])? input/i.test(d.label))||l.find(d=>fil(d)&&!/16 ?ch/i.test(d.label))||l.find(fil);
-const sortieFil=l=>{const e=l.filter(d=>d.kind==='audioinput'&&vrai(d));return e.find(d=>/cable(-[a-d])? output/i.test(d.label))||e.find(fil)};
+const VB=/vb-audio (virtual |hi-fi )?cable|cable(-[a-d])? (in|out)(put)?\b/i,estFil=d=>VB.test(d.label);
+const entreeFil=l=>l.find(d=>/cable(-[a-d])? input/i.test(d.label))||l.find(d=>estFil(d)&&!/16 ?ch/i.test(d.label))||l.find(estFil);
+const sortieFil=l=>{const e=l.filter(d=>d.kind==='audioinput'&&vrai(d));return e.find(d=>/cable(-[a-d])? output/i.test(d.label))||e.find(estFil)};
 const nomFil=d=>!d||/^cable output/i.test(d.label)?'CABLE Output':d.label;
 async function appareils(){
  demarrer();
@@ -28,7 +28,7 @@ async function appareils(){
   B.sons.connect(t);B.fondD.connect(t);D.sons=dc.createGain();D.voix=dc.createGain();D.ecoute=dc.createAnalyser();D.sortie=dc.createAnalyser();D.fin=dc.createGain();
   dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(dc.destination);await dc.setSinkId({type:'none'})}
  let err='';try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){err='micro refusé ou absent'}
- const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'&&!fil(d)),O=tous.filter(d=>d.kind==='audiooutput'),H=O.filter(d=>!fil(d));   // le câble n'est ni un micro ni un casque
+ const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'&&!estFil(d)),O=tous.filter(d=>d.kind==='audiooutput'),H=O.filter(d=>!estFil(d));   // le câble n'est ni un micro ni un casque
  const mieux=l=>l.find(d=>/logitech|logi|g ?hub|g\d{3}|pro x/i.test(d.label)&&!CAB.test(d.label))||l.find(d=>!CAB.test(d.label));
  const mic=choisir(I,st.mic,mieux),casque=choisir(H,st.head,mieux),cable=choisir(O.filter(d=>d!==casque),st.cable,entreeFil);
  const remplir=(i,l,s)=>$(i).replaceChildren(...(s?[]:[new Option('Aucun','')]),...l.map(d=>new Option(d.label||'Appareil',d.label,false,d===s)));
