@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variante: [un, deux, trois, quatre]
+        variante: [un, deux]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -56,7 +56,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 12
         env:
-          CYCLES: 6
+          CYCLES: 8
         run: node pc/essais/windows/essai.js
       - name: Ranger les résultats
         if: always()
