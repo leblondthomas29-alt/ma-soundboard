@@ -51,6 +51,7 @@ jobs:
         run: git clone -q https://github.com/LABSN/sound-ci-helpers cables && git -C cables checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
       - name: Essai
         shell: pwsh
+        timeout-minutes: 12
         run: node pc/essais/windows/essai.js
       - name: Ranger les résultats
         if: always()
