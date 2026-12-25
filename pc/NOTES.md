@@ -19,8 +19,11 @@
 - **Le gardien du son** (`prendrePouls`, `rebrancher`, `REMEDES` dans src/pc.js) : vu sur un vrai Windows, l'installation du câble peut arrêter le moteur du son (`ac` passe à « suspended », événement `error`), et `resume()` ne répond alors jamais. Seul `setSinkId({type:'none'})` puis `setSinkId(casque)` le relance. Le gardien regarde toutes les 0,7 s si l'horloge avance ; en dernier recours il recharge la fenêtre. `essais/app_pouls.js` (PART=0 et 1), étape « Le son de Windows tombe en panne » de `essais/windows/essai.js`.
 - `cable.js` enlève `PSModulePath` : lancé depuis PowerShell 7, celui de Windows ne trouvait plus `Get-AuthenticodeSignature`.
 - La surveillance (`ecoute`) ne tourne que fenêtre ouverte. Un navigateur qui écoute le câble compte aussi (Discord web).
+- « Contrôle intelligent des applications » (certains Windows 11) : il refuse toute application non signée, sans « Exécuter quand même », et on ne peut pas en autoriser une seule. Le guide et LISEZ-MOI demandent une photo de l'écran avant tout changement. Seules sorties : signer l'application (payant) ou que l'utilisateur coupe cette protection lui-même ; d'après Microsoft, un Windows à jour permet de la remettre sans réinstaller.
 - Si PowerShell est bloqué, tout reste faisable à la main (« Le faire à la main »).
 - Essais : `essais/app_connexion.js` (Windows simulé, 33 points), `essais/windows/cable.ps1` + `cable.yml` (câble seul, 5 min, Windows Server 2025 et vrai Windows 11 ARM ; résultats dans `resultats-cable-*`), étapes « Brancher un casque, puis VB-CABLE » et « Ouvrir Discord depuis l'application » de `essais/windows/essai.js` (faux Discord.exe).
+- `essais/app_repos.js` : 40 s de silence, le gardien ne touche à rien. Dans `essai.js`, l'oreille qui remplace Discord (Chrome) meurt quand on redémarre le service du son : la rouvrir avec `ecouter()`.
+- `pc/app/audio.ps1` et `app.asar` livrés = ceux de l'essai Windows (même empreinte, écrite dans `resultat.txt`).
 - Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`).
 
 ## 2.2.1 (25/12/2026, après-midi UTC) : ce que le vrai Windows a montré

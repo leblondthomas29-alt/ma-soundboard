@@ -64,6 +64,8 @@ handle('haut',v=>{win?.setAlwaysOnTop(!!v);return 1});
 // Connexion à Discord
 const cable=creerCable({get,envoyer:(n,x)=>win?.webContents.send(n,x),fenetre(){try{const h=win.getNativeWindowHandle();return String(h.length>7?h.readBigUInt64LE(0):h.readUInt32LE(0))}catch{return'0'}}});
 handle('cable',o=>cable.installer(o));handle('ecoute',v=>cable.ecoute(!!v));handle('defaut',o=>cable.defaut(o));handle('discord',()=>cable.discord());
+// Le son de l'application passe par un petit programme à part (« Audio Service »). Quand il se trompe d'appareil après un changement dans Windows, l'arrêter suffit : un neuf prend sa place aussitôt
+handle('moteur',()=>{const p=app.getAppMetrics().find(p=>p.type==='Utility'&&/audio/i.test(p.serviceName+' '+p.name));if(p)process.kill(p.pid);return !!p});
 
 // Télécommande sur le téléphone
 let tele;

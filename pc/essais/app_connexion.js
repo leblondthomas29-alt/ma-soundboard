@@ -41,4 +41,4 @@ lancer('connexion',async({w,c,J})=>{
  v('« Corriger » remet le casque et le micro',await J(`$('dc-d').hidden`)&&appels.at(-1).args.join('|')==='-Faire|defaut|-Sortie|Casque (Logitech)|-Entree|Micro (Logitech)',appels.at(-1).args.join(' '));v('et le dit',/corrigé/.test(await T('mt')),await T('mt'));
  rep.defaut={ok:false};await J(`window.__defaut='CABLE Input (VB-Audio Virtual Cable)';navigator.mediaDevices.ondevicechange();1`);await z(1500);await clic('dc-w',700);v('si Windows refuse, ses réglages du son s\'ouvrent',ouverts.at(-1)==='ms-settings:sound',ouverts.at(-1));
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON')
-},{cable:false,autres,max:80000});
+},{cable:false,autres,max:80000,moteur:true});

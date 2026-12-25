@@ -17,4 +17,4 @@ lancer('pouls',async({w,J})=>{
  // Rien ne marche : la fenêtre se recharge, une seule fois
  let n0=0;w.webContents.on('did-finish-load',()=>n0++);await J(`D.patience=1500;__fige(${c},'bloqué')`);for(let i=0;i<400&&!n0;i++)await z(100);await z(3500);v('en dernier recours, la fenêtre se recharge',n0===1);v('et le son repart',await J(`ac.state==='running'`)&&await avance('ac'));
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON')
-},{max:80000});
+},{max:80000,moteur:true});

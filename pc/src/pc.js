@@ -26,7 +26,7 @@ async function appareils(){
   const dc=D.dc=new AudioContext({sampleRate:ac.sampleRate}),t=ac.createMediaStreamDestination(),lim=dc.createDynamicsCompressor();
   lim.threshold.value=-4;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;
   B.sons.connect(t);B.fondD.connect(t);D.sons=dc.createGain();D.voix=dc.createGain();D.ecoute=dc.createAnalyser();D.sortie=dc.createAnalyser();D.fin=dc.createGain();
-  dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(dc.destination);await dc.setSinkId({type:'none'});
+  dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(D.bout=dc.createGain()).connect(dc.destination);await dc.setSinkId({type:'none'});
   for(const [i,c] of [ac,dc].entries())c.addEventListener('error',()=>{Object.assign(POULS[i],{x:c.currentTime,t:-1e9});setTimeout(prendrePouls,80)})}   // le gardien passe tout de suite
  let err='';try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){err='micro refusé ou absent'}
  const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'&&!estFil(d)),O=tous.filter(d=>d.kind==='audiooutput'),H=O.filter(d=>!estFil(d));   // le câble n'est ni un micro ni un casque
@@ -36,16 +36,23 @@ async function appareils(){
  remplir('dm',I,mic);remplir('dh',H,casque);remplir('dk',O.filter(d=>d!==casque),cable);
  D.ids=[casque?casque.deviceId:'',cable?cable.deviceId:{type:'none'}];
  try{await ac.setSinkId(D.ids[0])}catch(e){err='casque indisponible'}
- try{await D.dc.setSinkId(D.ids[1])}catch(e){err='câble indisponible'}
+ try{await D.dc.setSinkId(sortieDe(1))}catch(e){err='câble indisponible'}
  if((mic?.deviceId||'')!==D.cle||!D.flux?.active){
   D.src?.disconnect();D.flux?.getTracks().forEach(t=>t.stop());D.src=D.flux=null;D.cle=mic?.deviceId||'';
-  if(mic)try{D.flux=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:D.cle},echoCancellation:false,noiseSuppression:true,autoGainControl:false}});D.src=D.dc.createMediaStreamSource(D.flux);D.src.connect(D.voix);D.src.connect(D.ecoute)}catch(e){err='micro indisponible'}}
+  if(mic)try{D.flux=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:D.cle},echoCancellation:false,noiseSuppression:true,autoGainControl:false}});D.src=D.dc.createMediaStreamSource(D.flux);D.src.connect(D.voix);D.src.connect(D.ecoute);const f=D.flux,ne=Date.now();f.getAudioTracks()[0].onended=()=>{if(D.flux===f)setTimeout(relire,Date.now()-ne>8000?500:6000)}}catch(e){err='micro indisponible'}}   // un micro qui s'arrête tout seul est rouvert
  ac.resume();D.dc.resume();niveaux();
- const ok=!!(cable&&D.flux&&!err);$('b-disc').classList.toggle('ok',ok);
- $('ds').textContent=ok?'Prêt pour Discord':!cable?'Connecter à Discord':'Discord : '+(err||'aucun micro trouvé');
- Object.assign(D,{ok,err,cable:!!cable,fil:nomFil(sortieFil(toutes))});etapes();
+ Object.assign(D,{err,cable:!!cable,fil:nomFil(sortieFil(toutes))});if(!cable)LIGNE.etat=LIGNE.id='';
+ // Un appareil par défaut a changé, ou un câble arrive : moteur neuf si besoin, puis contrôle du câble
+ const def=toutes.filter(d=>!vrai(d)).map(d=>d.kind+d.deviceId+d.label).join('|');if(LIGNE.defauts!==null&&LIGNE.defauts!==def)LIGNE.change=true;LIGNE.defauts=def;
+ if(!BR.etat&&(LIGNE.change||cable&&LIGNE.id!==cable.deviceId)){LIGNE.id=cable?.deviceId||'';controler(LIGNE.change?150:900)}
+ const ok=pointVert();
  // Après l'installation du câble, Windows y envoie souvent le son de tout le PC : jeux et vidéos deviennent muets et partent sur Discord
  const mal=!!cable&&CAB.test(toutes.find(d=>d.kind==='audiooutput'&&d.deviceId==='default')?.label||'');$('dc-d').hidden=!mal;if(mal&&!D.defaut&&!$('d-disc').open){dire('Windows envoie le son de tout le PC dans le câble.',remettreCasque,'Corriger')}D.defaut=mal;return ok
+}
+// Le point vert et son texte
+function pointVert(){
+ const ok=D.ok=!!(D.cable&&D.flux&&!D.err&&!BR.etat&&!LIGNE.etat);$('b-disc').classList.toggle('ok',ok);
+ $('ds').textContent=ok?'Prêt pour Discord':!D.cable?'Connecter à Discord':'Discord : '+(BR.etat||LIGNE.etat==='reprise'?'branchement en cours':LIGNE.etat==='muet'?'rouvrez l\'application':D.err||'aucun micro trouvé');etapes();return ok
 }
 let file=Promise.resolve();
 const relire=()=>file=file.then(appareils).then(ok=>{if(D.premier&&!ok&&!st.vuDisc){st.vuDisc=true;sauver();ouvrir('d-disc')}D.premier=false}).catch(e=>{$('ds').textContent='Erreur audio : '+e.message});
@@ -53,8 +60,9 @@ const relire=()=>file=file.then(appareils).then(ok=>{if(D.premier&&!ok&&!st.vuDi
 // Vu sur un vrai Windows : le débrancher puis le rebrancher le relance. Son horloge doit toujours avancer, sinon on le soigne
 const POULS=[{},{}];let soin=false;
 const borne=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms,Error('sans réponse')))]).catch(()=>{});
-const rebrancher=async(c,i)=>{await borne(c.setSinkId({type:'none'}),1500);await borne(c.setSinkId(D.ids[i]),2500);await borne(c.resume(),900)};
-const REMEDES=[rebrancher,rebrancher,async(c,i)=>{await borne(c.suspend(),900);await rebrancher(c,i)},()=>borne(relire(),6000)];
+const sortieDe=i=>i&&BR.etat?{type:'none'}:D.ids[i];   // 0 : le casque, 1 : le câble (pas pendant son installation)
+const rebrancher=async(c,i)=>{await borne(c.setSinkId({type:'none'}),1500);await borne(c.setSinkId(sortieDe(i)),2500);await borne(c.resume(),900)};
+const REMEDES=[rebrancher,rebrancher,async(c,i)=>{await borne(c.suspend(),900);await rebrancher(c,i)},async()=>{if(!mr){await borne(api.moteur(),2500);await delai(300)}await Promise.all([rebrancher(ac,0),rebrancher(D.dc,1)]);await borne(relire(),6000)}];
 async function prendrePouls(){
  if(!D.dc||!D.ids||soin)return;const t=performance.now();
  for(const [i,c] of [ac,D.dc].entries()){
@@ -70,6 +78,40 @@ async function prendrePouls(){
  }
 }
 setInterval(prendrePouls,700);
+// Vu sur un vrai Windows : quand la sortie par défaut change (câble installé, casque remis), le moteur du son de l'application se trompe souvent d'appareil. Ce qui part vers le câble
+// arrive dans le casque, et Discord n'entend plus rien, sans aucune erreur. Se rebrancher ou recharger la page n'y change rien : il faut un moteur neuf (une petite coupure d'un tiers de seconde)
+const LIGNE={etat:'',id:'',defauts:null,change:false,encours:false,h:0,n:0},delai=ms=>new Promise(r=>setTimeout(r,ms));
+async function moteurNeuf(){
+ if(mr||!D.dc)return false;soin=true;
+ try{const r=await borne(api.moteur(),2500);if(!r?.ok)return false;LIGNE.n++;await delai(300);await Promise.all([rebrancher(ac,0),rebrancher(D.dc,1)])}finally{soin=false;for(const p of POULS)p.t=performance.now()}
+ D.cle=null;await relire();return true   // le micro s'est arrêté avec l'ancien moteur : on le rouvre
+}
+// Contrôle : un son inaudible (18 000 Hz, très faible) entre dans le câble et doit en ressortir, là où Discord écoute
+async function ressort(){   // true : il ressort ; false : le câble est muet ; null : impossible à savoir
+ const dc=D.dc,s=sortieFil(await navigator.mediaDevices.enumerateDevices());if(!s)return null;
+ const g=dc.createGain(),a=dc.createAnalyser();let f=null,o=null,src=null,tard=false;
+ try{
+  const m=navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:s.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  m.then(x=>{if(tard)x.getTracks().forEach(t=>t.stop())},()=>{});f=await Promise.race([m,delai(4000)]);if(!f){tard=true;return null}
+  a.fftSize=4096;a.smoothingTimeConstant=0;src=dc.createMediaStreamSource(f);src.connect(a);
+  const hz=Math.min(18000,dc.sampleRate*.4),k=Math.round(hz/dc.sampleRate*4096),d=new Float32Array(2048),t=dc.currentTime;
+  o=dc.createOscillator();o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.002,t+.04);o.connect(g).connect(D.bout);o.start();
+  for(let i=0;i<30;i++){await delai(60);a.getFloatFrequencyData(d);if(Math.max(d[k-1],d[k],d[k+1])>Math.max(-115,(d[k-14]+d[k+14]+d[k-22]+d[k+22])/4+15)||crete1(D.sortie)>.01&&crete1(a)>.003)return true}   // ou les sons en cours ressortent
+  return false
+ }catch(e){return null}finally{g.gain.setTargetAtTime(0,dc.currentTime,.01);setTimeout(()=>{try{o?.stop()}catch(e){}g.disconnect();src?.disconnect();f?.getTracks().forEach(t=>t.stop())},90)}
+}
+const verrou=()=>BR.etat||mr||essai;   // installation, enregistrement ou vérification en cours : on attend la fin
+function controler(ms){clearTimeout(LIGNE.h);LIGNE.h=setTimeout(controlerLigne,ms)}
+async function controlerLigne(){
+ if(LIGNE.encours||!D.dc||verrou())return controler(2500);LIGNE.encours=true;let x=null;
+ try{
+  const fois=LIGNE.etat==='muet'&&!LIGNE.change?0:3;   // déjà trouvé muet : on regarde seulement s'il est revenu
+  if(LIGNE.change){LIGNE.change=false;if(D.cable){LIGNE.etat='reprise';pointVert()}await moteurNeuf()}
+  for(let i=0;D.cable;i++){
+   x=await ressort();if(x!==false||i>=fois||verrou())break;
+   LIGNE.etat='reprise';pointVert();await delai(i*1500);if(!await moteurNeuf())break}
+ }finally{LIGNE.encours=false;LIGNE.etat=x===false&&D.cable?'muet':'';pointVert();if(LIGNE.change)controler(300);else if(LIGNE.etat)controler(60000)}
+}
 function niveaux(){
  if(!D.dc)return;const t=D.dc.currentTime;D.sons.gain.setTargetAtTime(D.seul?0:courbe(st.cv),t,.03);D.voix.gain.setTargetAtTime(st.mute?0:st.mv/100,t,.02);
  $('mute').setAttribute('aria-pressed',st.mute);$('mute').textContent=st.mute?'Micro coupé : rétablir':'Couper mon micro'
@@ -91,7 +133,7 @@ function etapes(){
  const ec=(BR.vu?.ecoute||[]).filter(x=>x.actif&&(DIS.test(x.qui)||NAV.test(x.qui))),fil=x=>VB.test(x.micro),bon=ec.find(fil),autre=!bon&&ec.find(x=>DIS.test(x.qui));if(bon&&!st.discord){st.discord=true;sauver()}
  const regle=D.cable&&!autre&&!!(bon||st.discord),fait=[D.cable,regle,D.ok&&!!bon],ici=fait.indexOf(false);
  fait.forEach((f,i)=>{const l=$('et'+(i+1));l.classList.toggle('fait',f);l.classList.toggle('ici',i===ici)});$('od').classList.toggle('or',ici===1);$('dt').classList.toggle('or',ici===2);
- $('dc-e').textContent=!D.cable?'Trois étapes, à faire une seule fois. Vous, vous entendez déjà tous les sons.':!D.ok?'Un problème bloque l\'envoi vers Discord : '+(D.err||'aucun micro trouvé')+'.':bon?'C\'est branché : Discord reçoit votre voix, vos sons et votre musique.':'Votre voix, vos sons et votre musique partent dans le câble.'+(regle?'':' Il reste à régler Discord.');
+ $('dc-e').textContent=!D.cable?'Trois étapes, à faire une seule fois. Vous, vous entendez déjà tous les sons.':!D.ok?'Un problème bloque l\'envoi vers Discord : '+(BR.etat||LIGNE.etat==='reprise'?'l\'application est en train de se brancher au câble':LIGNE.etat==='muet'?'rien ne ressort du câble. Fermez puis rouvrez l\'application, et redémarrez le PC si ça continue':D.err||'aucun micro trouvé')+'.':bon?'C\'est branché : Discord reçoit votre voix, vos sons et votre musique.':'Votre voix, vos sons et votre musique partent dans le câble.'+(regle?'':' Il reste à régler Discord.');
  $('et1-t').textContent=D.cable?'VB-CABLE est installé.':ETAT[BR.etat]||BR.pb||'VB-CABLE relie la soundboard à Discord. Un clic suffit : l\'application s\'occupe de tout.';
  $('gc').hidden=D.cable;$('gc').disabled=!!BR.etat;$('gc').textContent=BR.etat?'Installation…':BR.pb?'Réessayer':'Installer VB-CABLE';$('gm').hidden=D.cable||!BR.main;
  $('et2-e').textContent=D.fil;$('et2-s').textContent=$('dh').selectedOptions[0]?.textContent||'Votre casque';
@@ -101,8 +143,9 @@ function etapes(){
 }
 $('gc').onclick=async()=>{
  if(BR.etat)return;BR.pb='';BR.etat='telecharger';etapes();const r=await api.cable({fenetre:BR.fenetre}),o=r.ok||{};
- if(o.cable){await relire();for(let i=0;i<20&&!D.cable;i++){await new Promise(f=>setTimeout(f,400));await relire()}}
- BR.etat='';
+ // Le câble apparaît avant que Windows ait fini : on ne s'y branche qu'après, avec un moteur neuf
+ if(o.cable){await relire();for(let i=0;i<20&&!D.cable;i++){await delai(400);await relire()}await delai(1500);await moteurNeuf();LIGNE.change=false}
+ BR.etat='';if(o.cable)await relire();
  if(D.cable){st.discord=false;if(!$('d-disc').open)dire('VB-CABLE est installé. Il reste à régler Discord.',()=>ouvrir('d-disc'),'Continuer')}
  else if(o.ok)BR.pb='VB-CABLE est installé, mais Windows ne le montre pas encore. Redémarrez le PC, puis rouvrez cette application.';
  else if(o.err==='refus')BR.pb='Windows n\'a pas eu votre accord. Cliquez sur « Réessayer », puis sur « Oui ».';
@@ -113,11 +156,13 @@ $('gc').onclick=async()=>{
 $('gm').onclick=()=>{api.open('cable');BR.pb='Téléchargez VB-CABLE, décompressez le fichier, puis clic droit sur VBCABLE_Setup_x64 et « Exécuter en tant qu\'administrateur ». Redémarrez ensuite le PC.';etapes()};
 $('od').onclick=async()=>{const avant=BR.absent,r=await api.discord();BR.absent=!!r.ok?.absent;if(BR.absent&&avant)api.open('discord');etapes()};
 // Remet le casque et le micro par défaut dans Windows ; si Windows refuse, ouvre ses réglages du son
-async function remettreCasque(){const r=await api.defaut({sortie:$('dh').value,micro:$('dm').value});if(r.err){api.open('son');return dire('Dans la fenêtre de Windows, choisissez votre casque dans « Sortie ».')}await relire();if($('dc-d').hidden)dire('C\'est corrigé : le son du PC revient dans votre casque.')}
+async function remettreCasque(){const r=await api.defaut({sortie:$('dh').value,micro:$('dm').value});if(r.err){api.open('son');return dire('Dans la fenêtre de Windows, choisissez votre casque dans « Sortie ».')}if(await moteurNeuf())LIGNE.change=false;else await relire();if($('dc-d').hidden)dire('C\'est corrigé : le son du PC revient dans votre casque.')}
 $('dc-w').onclick=remettreCasque;
 api.onEtape(e=>{if(BR.etat){BR.etat=e;etapes()}});api.onEcoute(x=>{BR.vu=x;etapes()});
 new MutationObserver(()=>{const o=$('d-disc').open;if(!o)BR.vu=null;api.ecoute(o);etapes()}).observe($('d-disc'),{attributeFilter:['open']});
 navigator.mediaDevices.ondevicechange=()=>{clearTimeout(relire.t);relire.t=setTimeout(relire,600)};
+// Le PC sort de veille : on relit les appareils, puis on contrôle le câble
+let reveil=Date.now();setInterval(()=>{const t=Date.now();if(t-reveil>15000){LIGNE.id='';relire()}reveil=t},3000);
 const tamp=new Float32Array(1024),crete1=a=>{a.getFloatTimeDomainData(tamp);let m=0;for(const x of tamp)m=Math.max(m,Math.abs(x));return m};let parole=0;
 setInterval(()=>{
  if(!D.dc)return;const v=st.mute?0:crete1(D.ecoute);
@@ -229,7 +274,8 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
   await appui('Envoyer un son de test vers Discord','dt',()=>crete1(D.sortie)>.05);await dodo(450);
   // Le vrai trajet : un son envoyé dans CABLE Input doit ressortir de CABLE Output, là où Discord écoute
   if(cable){const s=sortieFil(await navigator.mediaDevices.enumerateDevices());let f=null,pb='« CABLE Output » n\'est pas dans la liste : redémarrez le PC';
-   if(s)try{st.mute=true;niveaux();f=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:s.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const a=D.dc.createAnalyser(),src=D.dc.createMediaStreamSource(f);src.connect(a);D.fin.gain.setValueAtTime(1,D.dc.currentTime);await dodo(200);const bruit=crete1(a);$('dt').click();pb=await jusqua(()=>crete1(a)>Math.max(.02,bruit*2),2500)<0?'rien ne ressort du câble : redémarrez le PC':'';src.disconnect()}catch(e){pb='le câble ne répond pas ('+(e.message||e.name)+')'}finally{f?.getTracks().forEach(t=>t.stop());D.fin.gain.setValueAtTime(0,D.dc.currentTime)}
+   const passe=async()=>{try{st.mute=true;niveaux();f=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:s.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const a=D.dc.createAnalyser(),src=D.dc.createMediaStreamSource(f);src.connect(a);D.fin.gain.setValueAtTime(1,D.dc.currentTime);await dodo(200);const bruit=crete1(a);$('dt').click();pb=await jusqua(()=>crete1(a)>Math.max(.02,bruit*2),2500)<0?'rien ne ressort du câble : redémarrez le PC':'';src.disconnect()}catch(e){pb='le câble ne répond pas ('+(e.message||e.name)+')'}finally{f?.getTracks().forEach(t=>t.stop());D.fin.gain.setValueAtTime(0,D.dc.currentTime)}};
+   if(s){await passe();if(/rien ne/.test(pb)&&await moteurNeuf())await passe()}
    noter('Le son traverse le câble jusqu\'à Discord',pb)}
   if($('dc-d').hidden)R.vus.add('dc-w');else{lieu.length=0;await appui('Remettre le casque dans Windows','dc-w',()=>lieu[0]==='defaut')}await ferme('d-disc');
   st.mute=false;niveaux();await appui('Couper mon micro','mute',()=>st.mute&&/rétablir/.test($('mute').textContent)&&D.voix.gain.value<.2);await appui('Rétablir mon micro','mute',()=>!st.mute&&D.voix.gain.value>.1*st.mv/100);
