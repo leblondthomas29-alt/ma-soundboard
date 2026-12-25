@@ -26,7 +26,8 @@ async function appareils(){
   const dc=D.dc=new AudioContext({sampleRate:ac.sampleRate}),t=ac.createMediaStreamDestination(),lim=dc.createDynamicsCompressor();
   lim.threshold.value=-4;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;
   B.sons.connect(t);B.fondD.connect(t);D.sons=dc.createGain();D.voix=dc.createGain();D.ecoute=dc.createAnalyser();D.sortie=dc.createAnalyser();D.fin=dc.createGain();
-  dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(D.bout=dc.createGain()).connect(dc.destination);await dc.setSinkId({type:'none'});
+  // Le pont entre les deux moteurs reste noté dans D : sinon le navigateur l'efface en nettoyant sa mémoire pendant un arrêt du son, et Discord n'entend plus que la voix
+  D.pont=dc.createMediaStreamSource(t.stream);D.pont.connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(D.bout=dc.createGain()).connect(dc.destination);await dc.setSinkId({type:'none'});
   for(const [i,c] of [ac,dc].entries())c.addEventListener('error',()=>{Object.assign(POULS[i],{x:c.currentTime,t:-1e9});setTimeout(prendrePouls,80)})}   // le gardien passe tout de suite
  let err='';try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){err='micro refusé ou absent'}
  const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'&&!estFil(d)),O=tous.filter(d=>d.kind==='audiooutput'),H=O.filter(d=>!estFil(d));   // le câble n'est ni un micro ni un casque
@@ -179,7 +180,7 @@ let avant;const chut=()=>{try{avant?.stop()}catch(e){}avant=null},info=t=>$('sm'
 const fichierDe=async s=>{const t=$('sm').textContent,b=await lirePC(s.url,(n,tot)=>info('Téléchargement : '+pourcent(n,tot)));info(t);const x=(/\.(\w{2,4})$/.exec(new URL(s.url).pathname)||[])[1]||'mp3';return new File([b],s.name.replaceAll('/','-').replace(/\.+$/,'')+'.'+x,{type:b.type})};
 async function prendre(s){try{const f=await fichierDe(s),m=await ajouter([f]);if(m)throw Error(m);return true}catch(e){info(e.message);dire(e.message);return false}}
 async function ecouter(s){chut();try{const f=await fichierDe(s);demarrer();chut();
- if(f.size>2e7){const a=new Audio(URL.createObjectURL(f));ac.createMediaElementSource(a).connect(B.casque);avant={stop(){a.pause();URL.revokeObjectURL(a.src);a.removeAttribute('src')}};return await a.play()}
+ if(f.size>2e7){const a=new Audio(URL.createObjectURL(f));const n=ac.createMediaElementSource(a);n.connect(B.casque);avant={n,stop(){a.pause();URL.revokeObjectURL(a.src);a.removeAttribute('src')}};return await a.play()}
  const b=await decoder(f),n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;g.gain.value=dB(await forcer(b));n.connect(g).connect(B.casque);n.start();avant=n}catch(e){info(e.message)}}
 function resultats(l,ajoute){$('res')[ajoute?'append':'replaceChildren'](...l.map(s=>{
  const plus=el('button',{class:'or',txt:'Ajouter',onclick:async()=>{plus.disabled=true;plus.textContent='…';const ok=await prendre(s);plus.textContent=ok?'Ajouté':'Ajouter';plus.disabled=ok}});

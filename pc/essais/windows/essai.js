@@ -31,13 +31,14 @@ const lancerApp=async()=>{const t=Date.now();spawn(EXE,['--remote-debugging-port
 const fermerApp=async()=>{spawnSync('taskkill',['/IM','Ma soundboard.exe']);for(let i=0;i<40;i++){if(!/Ma soundboard/.test(spawnSync('tasklist',['/FI','IMAGENAME eq Ma soundboard.exe']).stdout.toString()))return i*250;await z(250)}return -1};
 // Le moteur du son de l'application tourne-t-il vraiment ? (et combien de fois le gardien l'a relancé)
 const vivant=()=>A.J(`(async()=>{const a=ac.currentTime,b=D.dc.currentTime;await new Promise(r=>setTimeout(r,600));return [ac.currentTime-a>.3,D.dc.currentTime-b>.3,ac.state,D.dc.state,D.soins||0]})()`),moteur=async(n,max=12000)=>{const fin=Date.now()+max,t=Date.now();let x;do x=await vivant();while(!(x[0]&&x[1])&&Date.now()<fin);return v(n,x[0]&&x[1],(Date.now()-t)+' ms, '+x.slice(2).join(' ')+' relance(s)')};
-// Chaque son va-t-il au bon endroit ? Un pad « pour moi seul » : dans le casque et pas dans le câble. Une note envoyée à Discord : dans le câble et pas dans le casque
+// Chaque son va-t-il au bon endroit ? Un pad « pour moi seul » : dans le casque et pas dans le câble. Une note envoyée à Discord : dans le câble et pas dans le casque. Un pad normal : dans les deux
 const niveau=async(js,ms=700)=>{await A.J(js);await z(260);const l=JSON.parse((await ps(`Ou ${ms}`)).replace(/\r?\n/g,'')),c=r=>Math.max(0,...l.filter(x=>!x.sens&&x.qui==='Ma soundboard'&&r.test(x.nom)).map(x=>x.crete));return [c(/scream/i),c(/cable/i)]};
-const places=async(n,max=9000)=>{const fin=Date.now()+max,t=Date.now();let a,b,ok;do{
-  a=await niveau(`D.seul=true;niveaux();jouer(pads.get('b-bq-fanfare'));1`);await A.J(`arreterSons();D.seul=false;niveaux();1`);await z(250);
+const places=async(n,max=9000)=>{const fin=Date.now()+max,t=Date.now();let a,b,c,ok;do{
+  await A.J(`arreterSons();D.seul=true;niveaux();1`);await z(700);a=await niveau(`jouer(pads.get('b-bq-fanfare'));1`);await A.J(`arreterSons();D.seul=false;niveaux();1`);await z(250);
   b=await niveau(`(()=>{const c=D.dc,o=c.createOscillator(),g=c.createGain();o.frequency.value=700;g.gain.value=.3;o.connect(g).connect(D.fin);o.start();o.stop(c.currentTime+1.1);return 1})()`);await z(300);
-  ok=a[0]>.02&&a[1]<.002&&b[1]>.1&&b[0]<.002}while(!ok&&Date.now()<fin);
- return v(n+' : chaque son va au bon endroit',ok,`vos sons : casque ${a[0].toFixed(3)}, câble ${a[1].toFixed(3)} ; pour Discord : câble ${b[1].toFixed(3)}, casque ${b[0].toFixed(3)} (${Date.now()-t} ms, ${await A.J(`LIGNE.n+' moteur(s) neuf(s), '+(LIGNE.etat||'câble bon')`)})`)};
+  c=await niveau(`jouer(pads.get('b-bq-fanfare'));1`);await A.J(`arreterSons();1`);await z(200);
+  ok=a[0]>.02&&a[1]<.001&&b[1]>.1&&b[0]<.001&&c[0]>.02&&c[1]>.02}while(!ok&&Date.now()<fin);
+ return v(n+' : chaque son va au bon endroit',ok,`pour moi seul : casque ${a[0].toFixed(3)}, câble ${a[1].toFixed(3)} ; pour Discord : câble ${b[1].toFixed(3)}, casque ${b[0].toFixed(3)} ; un pad normal : casque ${c[0].toFixed(3)}, câble ${c[1].toFixed(3)} (${Date.now()-t} ms, ${await A.J(`LIGNE.n+' moteur(s) neuf(s), '+(LIGNE.etat||'câble bon')`)})`)};
 const etat=()=>A.J(`$('ds').textContent`),DIST=`[...pads.values()].filter(p=>!p.arch&&/^https/.test(p.src||''))`,prets=()=>A.J(`(l=>l.filter(p=>p.la||p.raw).length+' sur '+l.length)(${DIST})`);
 const crete=(a,b)=>E.J(`H.filter(x=>x[0]>=${a}&&x[0]<=${b}).reduce((m,x)=>Math.max(m,x[1]),0)`),premier=(a,s)=>E.J(`(H.find(x=>x[0]>=${a}&&x[1]>${s})||[0])[0]`);
 

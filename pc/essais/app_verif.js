@@ -18,4 +18,4 @@ lancer('verif-'+MODE,async({w,c,J})=>{
  if(MODE==='detourne'){const l=Object.values(r.g).flatMap(g=>g.ko);v('une seule cause, un seul problème',l.length===1&&/Windows garde votre casque/.test(l[0]),l)}
  if(MODE==='ok'){const o=JSON.parse(await J(`JSON.stringify([...document.querySelectorAll('button[id],input[id],select[id],textarea[id]')].map(e=>e.id).filter(i=>!/^(ve-|ro-)/.test(i)))`)).filter(i=>!r.vus.includes(i));v('aucun bouton oublié',!o.length,o)}
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON','en',Math.round((Date.now()-t)/1000),'s')
-},{autres,cable:MODE!=='sanscable',defaut:MODE==='detourne'?'CABLE Input (VB-Audio Virtual Cable)':'',max:110000});
+},{autres,cable:MODE!=='sanscable',defaut:MODE==='detourne'?'CABLE Input (VB-Audio Virtual Cable)':'',max:110000,moteur:MODE==='cablemuet'});

@@ -26,6 +26,7 @@ CONNECTER À DISCORD (une seule fois)
    Quand vous ne l'utilisez pas, remettez votre micro Logitech dans Discord.
 Vous n'entendez plus vos jeux ou vos vidéos ? Windows envoie leur son dans le câble : l'application
 affiche un message, cliquez sur "Corriger".
+Vos amis n'entendent plus les sons ? Fermez l'application et rouvrez-la.
 L'installation automatique ne marche pas ? Cliquez sur "Le faire à la main", ou allez sur le site
 officiel : https://vb-audio.com/Cable/ (VB-CABLE est gratuit, financé par les dons).
 
