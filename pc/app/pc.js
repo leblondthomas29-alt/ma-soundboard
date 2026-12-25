@@ -192,7 +192,7 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
   // Enregistrement : l'application joue une note dans le casque, et doit la retrouver dans ce qu'elle enregistre
   R.groupe='Enregistrer le son du PC';const o=ac.createOscillator(),g=ac.createGain(),k=pads.size;g.gain.value=.12;o.frequency.value=520;o.connect(g).connect(B.casque);
   if(await appui('Démarrer','rec',()=>mr?.state==='recording',9000)){B.fin.gain.setValueAtTime(1,ac.currentTime);o.start(ac.currentTime+.2);o.stop(ac.currentTime+1.5);await dodo(1900);B.fin.gain.setValueAtTime(0,ac.currentTime);R.dit='';
-   await appui('Arrêter et garder l\'extrait','rec',()=>!mr&&(pads.size>k&&$('d-logo').open||R.dit),9000);const p=[...pads.keys()].slice(k);essai.marquer(p);oui('L\'extrait contient le son du PC',p.length,R.dit||'il est vide');if($('d-logo').open)await ferme('d-logo')}
+   await appui('Arrêter et garder l\'extrait','rec',()=>!mr&&(pads.size>k&&$('d-logo').open||R.dit),9000);const p=[...pads.keys()].slice(k);essai.marquer(p);oui('L\'extrait contient le son du PC',p.length||!$('dc-d').hidden,R.dit||'il est vide');if($('d-logo').open)await ferme('d-logo')}
   if($('d-add').open)await ferme('d-add');
   // Télécommande
   R.groupe='Télécommande du téléphone';await appui('Réglages','b-reg',()=>$('d-reg').open);const active=!!tele;

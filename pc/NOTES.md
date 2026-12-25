@@ -1,4 +1,4 @@
-# Ma soundboard : notes de travail (version 2.2)
+# Ma soundboard : notes de travail (version 2.2.1)
 
 ## Demande de l'utilisateur (24/12/2026)
 - Deux modes SÉPARÉS : « Soundboard » et « Musique de fond » (musique arrière-fond), utilisables ensemble.
@@ -10,6 +10,19 @@
 ## À ne jamais casser
 - localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
 - Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
+
+## 2.2.1 (25/12/2026, après-midi UTC) : ce que le vrai Windows a montré
+- **VB-CABLE peut s'appeler « Speakers / Haut-parleurs (VB-Audio Virtual Cable) »** au lieu de « CABLE Input » : la 2.2 disait « il manque VB-CABLE ». Voir `VB`, `entreeFil`, `sortieFil` dans src/pc.js ; `node essais/noms_cable.js` vérifie 9 cas. Le câble n'est plus proposé comme micro ni comme casque (boucle).
+- Téléchargement des répliques : reprises à 4 s, 15 s et 45 s, puis au retour d'Internet (`telecharger`, `essais/app_reprise.js`). C'est une sécurité : sur le vrai Windows, aucun refus constaté (les « 27 manquants » du premier essai étaient des bruitages déjà dans l'application).
+- Page : `icones.js` = logos du premier écran, `icones2.js` = la suite, lue après la première image (`SUITE`, `tardifs`, `logosArrives` dans src/app.js). Pads à 0,95 s au lieu de 1,95 s à 1,6 Mbit/s. `essais/web_ouverture.js`.
+- Pièces d'or et Sabots refaits à -14 LUFS ; l'ancien fichier gardé sur l'appareil est oublié une fois (`st.refaits`).
+- `construire.py` lit tous les scripts d'une page bout à bout : un nom déclaré deux fois arrête la fabrication (c'est arrivé avec `FIL`).
+- Essais ajoutés : endurance (page et application, aucune fuite), `web_singe.js` (gestes au hasard).
+
+## Essai sur un vrai Windows (`essais/windows/`, `.github/workflows/windows.yml`)
+- À chaque envoi qui touche `pc/app` ou l'essai : fabrication (cache par empreinte), installation, VB-CABLE, écoute de « CABLE Output » par Chrome à la place de Discord, touches avec un autre programme devant, enregistrement, recherche, « Tout vérifier », télécommande, réinstallation, désinstallation. Environ 6 min. Résultats : `git fetch origin resultats-windows`, puis `git show FETCH_HEAD:resultat.txt` et les images.
+- Une release GitHub ne peut pas être créée depuis une session Claude (refusé) : le zip se donne dans la conversation.
+- Toujours pas essayé : Discord lui-même, casque Logitech, Windows 11 exactement, vrai téléphone.
 
 ## Livré le 25/12/2026 (13 h UTC) : 2.2, boutons rapides et « Tout vérifier »
 - Demande : chaque bouton au moins 2 fois plus rapide et plus fluide, un moyen de vérifier tous les boutons un par un, version finale. Les corrections suivantes restent en version 2 (2.2.1, etc.), jamais de version 3.
@@ -50,7 +63,6 @@
 - Page : `node essais/web_fonctions.js`, `web_fond.js`, `web_recherche.js`, `web_logos.js`, `web_vues.js 0` et `1`, `web_csp.js`, `web_lent.js`, `web_coupe.js`, `web_sons.js <sons|mus|amb|scenes> i n`.
 - Application (Linux) : `xvfb-run -a npx electron --no-sandbox essais/app_*.js` (APP = chemin de main.js dans le paquet) ; `app_sons.js` avec QUOI, I, N ; `app_internet.js` = vrais sites ; `ancien.js` puis `app_migration.js` (1.9), `ancien20.js` puis `app_de20.js` (2.0) avec PROFIL ; `app_doux.js` avec NOMS pour les sons qui commencent doucement. Sous Wine, créer d'abord l'ancien profil sous Linux.
 - Moteur Windows : `essais/wine.sh <essai>` (Wine 9, fenêtre cachée : Wine ne sait pas l'afficher). Un seul à la fois si l'essai touche aux raccourcis. « fenêtre au-dessus » y échoue toujours (fenêtre cachée).
-- Jamais testé : vrai Windows 11, Discord, casque Logitech, vrai téléphone.
 
 ## Outils
 - scratchpad/mod : reconnaissance vocale (parakeet v3), détecteur de sons (CED), voix de synthèse (piper, kokoro), DNSMOS.

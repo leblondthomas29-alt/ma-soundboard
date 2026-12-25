@@ -1,10 +1,11 @@
 const os=require('os');os.networkInterfaces=()=>({'Wi-Fi':[{address:'127.0.0.1',family:'IPv4',internal:false}]});   // un réseau de maison simulé, qui répond
-// « Tout vérifier » dans l'application. MODE=ok (défaut), sanscable, cablemuet, horsligne
+// « Tout vérifier » dans l'application. MODE=ok (défaut), sanscable, cablemuet, horsligne, detourne (Windows envoie tout dans le câble)
 const {lancer,z,S,image}=require('./commun.js'),{globalShortcut}=require('electron'),fs=require('fs');const MODE=process.env.MODE||'ok';let ko=0;const v=(n,ok,x='')=>{if(!ok)ko++;console.log((ok?'OK    ':'ÉCHEC ')+n+(x!==''?'  '+(typeof x==='string'?x:JSON.stringify(x)):''))};
 const autres=u=>{const h=new URL(u).host;if(MODE==='horsligne')return Response.error();if(h==='api.openverse.org')return Response.json({results:[]});if(h==='commons.wikimedia.org')return new Response('',{status:429});if(h==='www.myinstants.com'&&/search/.test(u))return new Response('',{status:403});
  if(/sounds\.json/.test(u))return Response.json([{title:'C\'est pas faux',file:'cest_pas_faux.mp3',character:'Perceval',episode:'Livre II'}]);if(/cest_pas_faux\.mp3/.test(u)&&!require('./commun.js').URLS.has(u))return new Response(fs.readFileSync([...require('./commun.js').URLS.values()][0]));return null};
 lancer('verif-'+MODE,async({w,c,J})=>{
  v('au départ',true,await J(`$('ds').textContent`));await z(MODE==='horsligne'?500:9000);
+ if(MODE==='detourne')await J(`navigator.mediaDevices.getDisplayMedia=async()=>D.dc.createMediaStreamDestination().stream;1`);
  await J(`(()=>{const G=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async c=>{const id=c?.audio?.deviceId?.exact,d=id&&(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&d.deviceId===id);if(!d||!/CABLE Output/.test(d.label))return G(c);const m=D.dc.createMediaStreamDestination();${MODE==='cablemuet'?'':'D.fin.connect(m);'}return m.stream};
   navigator.mediaDevices.getDisplayMedia=async()=>{const m=ac.createMediaStreamDestination();B.fin.connect(m);return m.stream};
   st.fav=['b-bq-fanfare'];st.mvol=37;st.rep='plus';st.keys['b-s-trinque']='Control+K';PC.touches();sauver();if($('d-disc').open)$('d-disc').close();return 1})()`);await z(700);
@@ -14,6 +15,7 @@ lancer('verif-'+MODE,async({w,c,J})=>{
  const r=JSON.parse(await J(`JSON.stringify({fin:__verif.r.fin,g:__verif.r.g,ici:__verif.r.groupe+' / '+__verif.r.ici,vus:[...__verif.r.vus].filter(x=>typeof x==='string'),trace:__verif.r.trace,infos:__verif.r.infos,h:$('ve-h').textContent,i:$('ve-i').textContent})`));
  v('la vérification va au bout',!!r.fin,r.fin||r.ici);console.log('      '+r.h+' '+r.i);for(const [n,g] of Object.entries(r.g)){(MODE==='ok'?v:(a,b)=>console.log(b?'      bon   ':'      à voir',a))(n+' : '+g.n+' points',!g.ko.length);for(const k of g.ko.slice(0,12))console.log('        - '+k)}if(r.trace&&MODE==='ok')console.log(JSON.stringify(r.trace));
  await z(1200);await image(w,'app-ver2');const apres=await etat();v('tout est remis comme avant',avant===apres,avant===apres?'':'\n   '+avant.slice(0,900)+'\n   '+apres.slice(0,900));v('les touches marchent de nouveau',JSON.parse(touches).every(k=>globalShortcut.isRegistered(k)),touches.slice(0,120));
+ if(MODE==='detourne'){const l=Object.values(r.g).flatMap(g=>g.ko);v('une seule cause, un seul problème',l.length===1&&/Windows garde votre casque/.test(l[0]),l)}
  if(MODE==='ok'){const o=JSON.parse(await J(`JSON.stringify([...document.querySelectorAll('button[id],input[id],select[id],textarea[id]')].map(e=>e.id).filter(i=>!/^(ve-|ro-)/.test(i)))`)).filter(i=>!r.vus.includes(i));v('aucun bouton oublié',!o.length,o)}
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON','en',Math.round((Date.now()-t)/1000),'s')
-},{autres,cable:MODE!=='sanscable',max:110000});
+},{autres,cable:MODE!=='sanscable',defaut:MODE==='detourne'?'CABLE Input (VB-Audio Virtual Cable)':'',max:110000});
