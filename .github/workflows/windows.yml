@@ -1,13 +1,12 @@
-name: Essai sur un vrai Windows
+name: Diagnostic du son
 on:
   push:
-    branches: [main]
-    paths: ['pc/app/**', 'pc/essais/windows/**', '!pc/essais/windows/cable.ps1', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', '.github/workflows/windows.yml']
+    branches: [diag-son]
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: windows
+  group: diag
   cancel-in-progress: true
 jobs:
   fabriquer:
@@ -35,6 +34,10 @@ jobs:
   essayer:
     needs: fabriquer
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [un, deux, trois, quatre]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +55,8 @@ jobs:
       - name: Essai
         shell: pwsh
         timeout-minutes: 12
+        env:
+          CYCLES: 6
         run: node pc/essais/windows/essai.js
       - name: Ranger les résultats
         if: always()
@@ -59,6 +64,6 @@ jobs:
         env:
           JETON: ${{ github.token }}
         run: |
-          cd resultats && git init -q && git checkout -q -b resultats-windows && git add -A
+          cd resultats && git init -q && git checkout -q -b resultats-diag-${{ matrix.variante }} && git add -A
           git -c user.name="Essai Windows" -c user.email="noreply@anthropic.com" commit -qm "Résultats de l'essai du $(date -u +%F' '%T)"
-          git push -q -f "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY" resultats-windows
+          git push -q -f "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY" resultats-diag-${{ matrix.variante }}
