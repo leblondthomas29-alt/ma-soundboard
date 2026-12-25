@@ -1,0 +1,23 @@
+avant : hosted-compute-agent 11168 C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | wsl 9576 C:\Windows\system32\wsl.exe
+SUCCESS: The process "WWAHost.exe" with PID 9124 has been terminated.
+ERROR: The process "UserOOBEBroker.exe" not found.
+ERROR: The process "msoobe.exe" not found.
+ERROR: The process "oobenetworkconnectionflow.exe" not found.
+ERROR: The process "WWAHost.exe" not found.
+ERROR: The process "UserOOBEBroker.exe" not found.
+ERROR: The process "msoobe.exe" not found.
+ERROR: The process "oobenetworkconnectionflow.exe" not found.
+ERROR: The process "WWAHost.exe" not found.
+SUCCESS: The process "UserOOBEBroker.exe" with PID 6808 has been terminated.
+ERROR: The process "msoobe.exe" not found.
+ERROR: The process "oobenetworkconnectionflow.exe" not found.
+ERROR: The process "WWAHost.exe" not found.
+ERROR: The process "UserOOBEBroker.exe" not found.
+ERROR: The process "msoobe.exe" not found.
+ERROR: The process "oobenetworkconnectionflow.exe" not found.
+ERROR: The process "WWAHost.exe" not found.
+ERROR: The process "UserOOBEBroker.exe" not found.
+ERROR: The process "msoobe.exe" not found.
+ERROR: The process "oobenetworkconnectionflow.exe" not found.
+apres : hosted-compute-agent 11168 C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent | wsl 11072 C:\Windows\system32\wsl.exe
+backgroundTaskHost conhost CrossDeviceResume csrss ctfmon DefenderAiPlatformHost DefenderSessionHelper dllhost dwm explorer fontdrvhost hosted-compute-agent Idle LsaIso lsass Memory Compression MoUsoCoreWorker MpDefenderCoreService msedgewebview2 MsMpEng NisSrv provjobd.exe2793369706 pwsh Registry rundll32 Runner.Listener Runner.Worker RuntimeBroker SearchFilterHost SearchHost SearchIndexer SearchProtocolHost Secure System services ShellExperienceHost ShellHost sihost smartscreen smss spoolsv sqlwriter StartMenuExperienceHost svchost System SystemPropertiesPerformance taskhostw TiWorker TrustedInstaller vmcompute vmms WaAppAgent WaSecAgentProv WidgetBoard WindowsAzureGuestAgent wininit winlogon WmiPrvSE wsl WUDFHost XtaCache

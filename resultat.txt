@@ -1,0 +1,13 @@
+
+== La machine (à 0 s)
+Microsoft Windows 11 Enterprise 10.0.26200
+processeurs 2, mémoire 9 Go
+écran {Width=1024, Height=768}
+son au départ : aucun appareil
+
+== Installer, comme une personne (à 34 s)
+ÉCHEC la fenêtre d'installation s'ouvre  Search
+ÉCHEC le programme est installé  62 s
+ÉCHEC Installer, comme une personne : ENOENT: no such file or directory, open 'C:\Users\runneradmin\AppData\Local\Programs\Ma soundboard\resources\app.asar'
+
+== Ouvrir l'application (à 133 s)
