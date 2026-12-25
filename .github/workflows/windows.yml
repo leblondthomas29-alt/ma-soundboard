@@ -1,0 +1,63 @@
+name: Essai sur un vrai Windows
+on:
+  push:
+    branches: [main]
+    paths: ['pc/app/**', 'pc/essais/windows/**', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      cle: ${{ steps.cle.outputs.cle }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: pc
+      - id: cle
+        run: echo "cle=paquet-${{ hashFiles('pc/app/**', 'pc/icon.ico', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', 'pc/package-lock.json') }}" >> "$GITHUB_OUTPUT"
+      - id: deja
+        uses: actions/cache@v6
+        with:
+          path: paquet
+          key: ${{ steps.cle.outputs.cle }}
+          enableCrossOsArchive: true
+      - if: steps.deja.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q nsis zip >/dev/null
+          cd pc && npm ci --no-audit --no-fund --silent && bash outils/paquet.sh
+          mkdir -p ../paquet && cp "dist/Installer Ma soundboard.exe" ../paquet/ && ls -la ../paquet
+  essayer:
+    needs: fabriquer
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: pc/essais/windows
+      - uses: actions/cache/restore@v6
+        with:
+          path: paquet
+          key: ${{ needs.fabriquer.outputs.cle }}
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: VB-CABLE (scripts de LABSN, version relue)
+        shell: bash
+        run: git clone -q https://github.com/LABSN/sound-ci-helpers cables && git -C cables checkout -q 19599c3a177e6420c061a473b5aa63d1bc73c925
+      - name: Essai
+        shell: pwsh
+        run: node pc/essais/windows/essai.js
+      - name: Ranger les résultats
+        if: always()
+        shell: bash
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          cd resultats && git init -q && git checkout -q -b resultats-windows && git add -A
+          git -c user.name="Essai Windows" -c user.email="noreply@anthropic.com" commit -qm "Résultats de l'essai du $(date -u +%F' '%T)"
+          git push -q -f "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY" resultats-windows
