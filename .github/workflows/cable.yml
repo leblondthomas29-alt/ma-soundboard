@@ -1,0 +1,39 @@
+name: Essai rapide du câble
+on:
+  push:
+    branches: [main]
+    paths: ['pc/src/pc/audio.ps1', 'pc/essais/windows/cable.ps1', '.github/workflows/cable.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cable
+  cancel-in-progress: true
+jobs:
+  cable:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            pc/src/pc
+            pc/essais/windows
+      - name: Essai
+        shell: pwsh
+        timeout-minutes: 6
+        env:
+          DISCORD: '1'
+        run: ./pc/essais/windows/cable.ps1
+      - name: Ranger les résultats
+        if: always()
+        shell: bash
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          mkdir -p resultats && cd resultats && git init -q && git checkout -q -b r && git add -A
+          git -c user.name="Essai Windows" -c user.email="noreply@anthropic.com" commit -qm "Essai du câble du $(date -u +%F' '%T)"
+          git push -q -f "https://x-access-token:$JETON@github.com/$GITHUB_REPOSITORY" r:resultats-cable-${{ matrix.machine }}
