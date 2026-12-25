@@ -3,7 +3,7 @@
 #   surveiller la meme ligne a chaque changement, tant que l'application (-Parent) est ouverte
 #   defaut     choisit la sortie (-Sortie) et le micro (-Entree) par defaut de Windows, d'apres leur nom
 #   installer  verifie la signature de l'installateur de VB-CABLE (-Fichier), le lance (Windows demande l'accord), puis remet les appareils par defaut d'avant
-param([string]$Faire='etat',[string]$Fichier='',[string]$Sortie='',[string]$Entree='',[int]$Parent=0,[switch]$Visible)
+param([string]$Faire='etat',[string]$Fichier='',[string]$Sortie='',[string]$Entree='',[int]$Parent=0,[long]$Fenetre=0,[switch]$Visible)
 $ErrorActionPreference='Stop'
 $ecrit=New-Object IO.StreamWriter([Console]::OpenStandardOutput(),(New-Object Text.UTF8Encoding($false)));$ecrit.AutoFlush=$true
 function Dire($t){$ecrit.WriteLine($t)}
@@ -88,9 +88,11 @@ switch($Faire){
  'installer'{
   $sig=Get-AuthenticodeSignature -LiteralPath $Fichier;$qui='';if($sig.SignerCertificate){$qui=$sig.SignerCertificate.Subject}
   if("$($sig.Status)" -ne 'Valid' -or $qui -notmatch 'Burel|VB-?Audio'){Dire (ConvertTo-Json -Compress @{err='signature';detail="$($sig.Status) $qui"});exit 1}
-  $so=[Son]::IdDefaut(0);$mi=[Son]::IdDefaut(1);$o=@{FilePath=$Fichier;WorkingDirectory=(Split-Path $Fichier);Verb='RunAs';PassThru=$true}
-  if(-not $Visible){$o.ArgumentList='-i','-h'}
-  try{$p=Start-Process @o}catch{Dire (ConvertTo-Json -Compress @{err='refus';detail="$($_.Exception.Message)"});exit 1}
+  $so=[Son]::IdDefaut(0);$mi=[Son]::IdDefaut(1);$o=New-Object Diagnostics.ProcessStartInfo $Fichier;$o.WorkingDirectory=Split-Path $Fichier;$o.Verb='runas';$o.UseShellExecute=$true
+  if(-not $Visible){$o.Arguments='-i -h'}
+  # La demande d'accord de Windows s'ouvre devant la fenetre de l'application, pas cachee dans la barre des taches
+  if($Fenetre){$o.ErrorDialog=$true;$o.ErrorDialogParentHandle=[IntPtr]$Fenetre}
+  try{$p=[Diagnostics.Process]::Start($o)}catch{Dire (ConvertTo-Json -Compress @{err='refus';detail="$($_.Exception.Message)"});exit 1}
   # L'installateur peut rester ouvert : c'est l'arrivee du cable qui compte
   $t=[Diagnostics.Stopwatch]::StartNew();$fini=0
   while($t.Elapsed.TotalSeconds -lt 280 -and -not [Son]::Cable()){if(-not $fini -and (Fini $p)){$fini=$t.Elapsed.TotalSeconds};if($fini -and $t.Elapsed.TotalSeconds-$fini -gt 25){break};Start-Sleep -Milliseconds 400}

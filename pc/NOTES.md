@@ -1,4 +1,4 @@
-# Ma soundboard : notes de travail (version 2.2.1)
+# Ma soundboard : notes de travail (version 2.2.2)
 
 ## Demande de l'utilisateur (24/12/2026)
 - Deux modes SÉPARÉS : « Soundboard » et « Musique de fond » (musique arrière-fond), utilisables ensemble.
@@ -10,6 +10,16 @@
 ## À ne jamais casser
 - localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
 - Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
+
+## 2.2.2 (25/12/2026, 23 h UTC) : « Connecter à Discord »
+- Demande : « peux-tu connecter l'application à Discord ? ». Le PC de l'utilisateur n'est pas joignable d'ici, donc l'application se connecte elle-même : fenêtre `d-disc`, trois étapes qui se cochent (`etapes()` dans src/pc.js, état dans `BR` et `D`).
+- `src/pc/cable.js` : prend la dernière version sur vb-audio.com (adresse de secours : Pack46), la décompresse avec `tar.exe`, lance `audio.ps1`. `src/pc/audio.ps1` (sans accents : PowerShell 5) : contrôle la signature (Burel / VB-Audio), installe avec `-i -h`, remet le casque et le micro par défaut d'avant, dit quel programme écoute quel micro, change la sortie par défaut. Il est livré à côté de `app.asar` (`--extra-resource`), car PowerShell ne lit pas dans l'archive.
+- L'accord de Windows (UAC) est rattaché à la fenêtre (`-Fenetre`), sinon il peut rester caché dans la barre des tâches. Jamais vu en vrai : UAC est coupé sur les machines GitHub.
+- Discord : `discord://-/settings/voice` ouvre « Voix et vidéo » (vérifié dans le programme public de Discord : `VOICE="voice"` donne `VOICE_AND_VIDEO_PANEL`). Profils d'entrée : VOICE_ISOLATION, STUDIO, CUSTOM. Ne jamais lire les fichiers de Discord (compte, jeton).
+- La surveillance (`ecoute`) ne tourne que fenêtre ouverte. Un navigateur qui écoute le câble compte aussi (Discord web).
+- Si PowerShell est bloqué, tout reste faisable à la main (« Le faire à la main »).
+- Essais : `essais/app_connexion.js` (Windows simulé, 33 points), `essais/windows/cable.ps1` + `cable.yml` (câble seul, 5 min, Windows Server 2025 et vrai Windows 11 ARM ; résultats dans `resultats-cable-*`), étapes « Brancher un casque, puis VB-CABLE » et « Ouvrir Discord depuis l'application » de `essais/windows/essai.js` (faux Discord.exe).
+- Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`).
 
 ## 2.2.1 (25/12/2026, après-midi UTC) : ce que le vrai Windows a montré
 - **VB-CABLE peut s'appeler « Speakers / Haut-parleurs (VB-Audio Virtual Cable) »** au lieu de « CABLE Input » : la 2.2 disait « il manque VB-CABLE ». Voir `VB`, `entreeFil`, `sortieFil` dans src/pc.js ; `node essais/noms_cable.js` vérifie 9 cas. Le câble n'est plus proposé comme micro ni comme casque (boucle).

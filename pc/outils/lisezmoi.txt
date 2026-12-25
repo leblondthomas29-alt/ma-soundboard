@@ -1,4 +1,4 @@
-MA SOUNDBOARD 2.2.1
+MA SOUNDBOARD 2.2.2
 
 INSTALLER
 1. Fermez l'ancienne version si elle est ouverte.
@@ -10,18 +10,22 @@ INSTALLER
 4. Vos sons, vos favoris et vos touches des anciennes versions sont gardés.
    Vous pouvez supprimer les dossiers des anciennes versions.
 
-BRANCHER SUR DISCORD (une seule fois)
-1. Dans l'application, cliquez sur "Discord : il manque VB-CABLE", puis sur Télécharger VB-CABLE.
-   Installez-le, puis redémarrez le PC. (Site officiel : https://vb-audio.com/Cable/)
-2. Discord > Paramètres > Voix et vidéo :
-   - Périphérique d'entrée : CABLE Output
-   - Périphérique de sortie : votre casque Logitech
-   - Si Discord propose un profil d'entrée, choisissez Studio. Sinon, désactivez : suppression
-     du bruit, annulation d'écho, contrôle automatique du gain, sensibilité automatique du micro.
-3. Vous n'entendez plus vos jeux ou vos vidéos ? Windows envoie leur son dans le câble :
-   Paramètres de Windows > Système > Son > Sortie, puis choisissez votre casque.
+CONNECTER À DISCORD (une seule fois)
+1. Dans l'application, cliquez sur "Connecter à Discord", en haut à gauche, puis sur "Installer VB-CABLE".
+   L'application le télécharge et l'installe toute seule. Windows demande votre accord : cliquez sur Oui,
+   puis sur Installer si une autre fenêtre s'ouvre.
+2. Cliquez sur "Ouvrir les réglages de Discord" et choisissez :
+   - Micro (périphérique d'entrée) : CABLE Output
+   - Casque (périphérique de sortie) : votre casque Logitech
+   - Profil d'entrée : Studio. Si Discord ne le propose pas, désactivez : suppression du bruit,
+     annulation d'écho, contrôle automatique du gain, sensibilité automatique du micro.
+3. Rejoignez un salon vocal et lancez un son : quand Discord vous écoute, l'étape 3 se coche toute seule.
 4. Gardez l'application ouverte (vous pouvez la réduire) : votre voix passe par elle.
    Quand vous ne l'utilisez pas, remettez votre micro Logitech dans Discord.
+Vous n'entendez plus vos jeux ou vos vidéos ? Windows envoie leur son dans le câble : l'application
+affiche un message, cliquez sur "Corriger".
+L'installation automatique ne marche pas ? Cliquez sur "Le faire à la main", ou allez sur le site
+officiel : https://vb-audio.com/Cable/ (VB-CABLE est gratuit, financé par les dons).
 
 VÉRIFIER QUE TOUT MARCHE
 1. Réglages > Tout vérifier > Commencer. Faites-le en dehors d'un appel.

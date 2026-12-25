@@ -4,14 +4,16 @@ const {app,shell}=require('electron'),cp=require('child_process'),fs=require('fs
 const PAGE='https://vb-audio.com/Cable/',PAQUET=/https:\/\/download\.vb-audio\.com\/Download_CABLE\/VBCABLE_Driver_Pack(\d+)\.zip/g,CONNU='https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip';
 const SYS=path.join(process.env.SystemRoot||'C:\\Windows','System32'),PS=path.join(SYS,'WindowsPowerShell','v1.0','powershell.exe');
 const script=()=>app.isPackaged?path.join(process.resourcesPath,'audio.ps1'):path.join(__dirname,'audio.ps1');
+// PowerShell 7 laisse derrière lui un réglage (PSModulePath) qui empêche celui de Windows de contrôler les signatures : on l'enlève
+const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath'));
 // Chaque réponse est une ligne JSON
 function lancer(args,ligne){
- const p=cp.spawn(PS,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',script(),...args],{windowsHide:true,stdio:['ignore','pipe','ignore']});let t='';
+ const p=cp.spawn(PS,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',script(),...args],{windowsHide:true,env,stdio:['ignore','pipe','ignore']});let t='';
  p.stdout.setEncoding('utf8');p.stdout.on('data',d=>{t+=d;for(let i;(i=t.indexOf('\n'))>=0;){const l=t.slice(0,i).trim();t=t.slice(i+1);if(l)try{ligne(JSON.parse(l))}catch{}}});return p}
 const demander=(args,ms)=>new Promise((ok,no)=>{let r=null;const p=lancer(args,x=>r=x),h=setTimeout(()=>{p.kill();no(Error('Windows ne répond pas'))},ms);
  p.on('error',()=>{clearTimeout(h);no(Error('Windows ne répond pas'))});p.on('close',()=>{clearTimeout(h);r?ok(r):no(Error('Windows ne répond pas'))})});
 
-module.exports=({get,envoyer})=>{
+module.exports=({get,envoyer,fenetre:hwnd})=>{
  let encours=null,veille=null;
  async function installer({fenetre}={}){
   const dos=await fs.promises.mkdtemp(path.join(app.getPath('temp'),'ma-soundboard-cable-'));
@@ -22,7 +24,7 @@ module.exports=({get,envoyer})=>{
    await new Promise((ok,no)=>cp.execFile(path.join(SYS,'tar.exe'),['-xf',zip,'-C',dos],{windowsHide:true,timeout:30000},e=>e?no(Error('le fichier de VB-CABLE est illisible')):ok()));
    const exe=path.join(dos,'VBCABLE_Setup_x64.exe');if(!fs.existsSync(exe))throw Error('le fichier de VB-CABLE a changé');
    envoyer('etape',fenetre?'fenetre':'accord');
-   return await demander(['-Faire','installer','-Fichier',exe,...(fenetre?['-Visible']:[])],330000)
+   return await demander(['-Faire','installer','-Fichier',exe,'-Fenetre',hwnd(),...(fenetre?['-Visible']:[])],330000)
   }finally{fs.promises.rm(dos,{recursive:true,force:true,maxRetries:4}).catch(()=>{})}
  }
  return{

@@ -62,7 +62,7 @@ handle('open',w=>{
 handle('haut',v=>{win?.setAlwaysOnTop(!!v);return 1});
 
 // Connexion à Discord
-const cable=creerCable({get,envoyer:(n,x)=>win?.webContents.send(n,x)});
+const cable=creerCable({get,envoyer:(n,x)=>win?.webContents.send(n,x),fenetre(){try{const h=win.getNativeWindowHandle();return String(h.length>7?h.readBigUInt64LE(0):h.readUInt32LE(0))}catch{return'0'}}});
 handle('cable',o=>cable.installer(o));handle('ecoute',v=>cable.ecoute(!!v));handle('defaut',o=>cable.defaut(o));handle('discord',()=>cable.discord());
 
 // Télécommande sur le téléphone
@@ -97,7 +97,7 @@ app.whenReady().then(()=>{
  win=new BrowserWindow({width:1240,height:900,...(ok&&{x:v.x,y:v.y,width:Math.max(380,v.width),height:Math.max(500,v.height)}),minWidth:380,minHeight:500,backgroundColor:'#ffcb1f',title:'Ma soundboard',icon:path.join(__dirname,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.js'),backgroundThrottling:false,sandbox:true,contextIsolation:true}});
  if(ok&&v.max)win.maximize();
  win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url)&&S.web(url))shell.openExternal(url);return{action:'deny'}});
- win.webContents.on('will-navigate',e=>e.preventDefault());
+ win.webContents.on('will-navigate',(e,u)=>{if(u!==win.webContents.getURL())e.preventDefault()});   // seule la page elle-même peut se recharger
  win.on('close',e=>{if(rec&&dialog.showMessageBoxSync(win,{type:'warning',title:'Ma soundboard',message:'Un enregistrement est en cours.',detail:'Si vous fermez maintenant, il sera perdu.',buttons:['Continuer l\'enregistrement','Fermer quand même'],defaultId:0,cancelId:0})===0)return e.preventDefault();place.ecrire({...win.getNormalBounds(),max:win.isMaximized()})});
  win.on('closed',()=>{win=null;app.quit()});
  win.loadURL(PAGE)});

@@ -16,6 +16,7 @@ lancer('connexion',async({w,c,J})=>{
  // Pannes d'abord
  rep.installer={err:'refus',detail:'annulé'};await clic('gc',120);v('pendant l\'installation : bouton grisé et message',await J(`$('gc').disabled`)&&/Téléchargement|accord/.test(await T('et1-t')),await T('et1-t'));await z(900);
  v('« Non » à Windows : message clair, on peut réessayer',/pas eu votre accord/.test(await T('et1-t'))&&await T('gc')==='Réessayer'&&!await J(`$('gc').disabled||$('gm').hidden`),await T('et1-t'));v('la version la plus récente du site officiel est prise',pris.at(-1)==='https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack47.zip',pris.at(-1));
+ v('la demande de Windows est rattachée à la fenêtre',Number(appels.filter(a=>a.quoi==='installer').at(-1).args[5])>0,appels.filter(a=>a.quoi==='installer').at(-1).args.slice(4).join(' '));
  rep.installer={err:'signature',detail:'NotSigned'};await clic('gc',900);v('fichier qui n\'est pas de VB-Audio : rien n\'est installé',/pas celui de VB-Audio/.test(await T('et1-t'))&&!appels.at(-1).args.includes('-Visible'),await T('et1-t'));
  rep.installer={ok:true,cable:false,code:0};await clic('gc',900);v('après un échec, l\'installateur officiel s\'affiche',appels.at(-1).args.includes('-Visible'));v('câble invisible : demande de redémarrer',/Redémarrez le PC/.test(await T('et1-t')),await T('et1-t'));await image(w,'connexion-2');
  rep.installer={muet:true};await clic('gc',900);v('Windows muet : message clair',/n'a pas marché/.test(await T('et1-t')),await T('et1-t'));

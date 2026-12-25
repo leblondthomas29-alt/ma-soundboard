@@ -29,6 +29,8 @@ class Onglet{
 let A,E;const jusqua=async(e,max=15000,pas=100,o=A)=>{const fin=Date.now()+max;let x;for(;;){x=await o.J(e);if(x||Date.now()>fin)return x;await z(pas)}};
 const lancerApp=async()=>{const t=Date.now();spawn(EXE,['--remote-debugging-port=9333'],{detached:true,stdio:'ignore'}).unref();A=await Onglet.ouvrir(9333,p=>/index\.html/.test(p.url));await jusqua(`typeof pads!=='undefined'&&document.querySelectorAll('#pads .pad').length>5`,30000,40);return Date.now()-t};
 const fermerApp=async()=>{spawnSync('taskkill',['/IM','Ma soundboard.exe']);for(let i=0;i<40;i++){if(!/Ma soundboard/.test(spawnSync('tasklist',['/FI','IMAGENAME eq Ma soundboard.exe']).stdout.toString()))return i*250;await z(250)}return -1};
+// Le moteur du son de l'application tourne-t-il vraiment ? (et combien de fois le gardien l'a relancé)
+const vivant=()=>A.J(`(async()=>{const a=ac.currentTime,b=D.dc.currentTime;await new Promise(r=>setTimeout(r,600));return [ac.currentTime-a>.3,D.dc.currentTime-b>.3,ac.state,D.dc.state,D.soins||0]})()`),moteur=async(n,max=12000)=>{const fin=Date.now()+max,t=Date.now();let x;do x=await vivant();while(!(x[0]&&x[1])&&Date.now()<fin);return v(n,x[0]&&x[1],(Date.now()-t)+' ms, '+x.slice(2).join(' ')+' relance(s)')};
 const etat=()=>A.J(`$('ds').textContent`),DIST=`[...pads.values()].filter(p=>!p.arch&&/^https/.test(p.src||''))`,prets=()=>A.J(`(l=>l.filter(p=>p.la||p.raw).length+' sur '+l.length)(${DIST})`);
 const crete=(a,b)=>E.J(`H.filter(x=>x[0]>=${a}&&x[0]<=${b}).reduce((m,x)=>Math.max(m,x[1]),0)`),premier=(a,s)=>E.J(`(H.find(x=>x[0]>=${a}&&x[1]>${s})||[0])[0]`);
 
@@ -62,10 +64,11 @@ await etape('Brancher un casque, puis VB-CABLE',async()=>{
  dire('appareils : '+(await ps('Appareils')).replace(/\r?\n/g,' | '));v('le casque reste la sortie de Windows',!/cable/i.test(await sd())&&await A.J(`$('dc-d').hidden`),await sd());
  dire('       '+await etat()+' | '+await A.J(`'casque : '+$('dh').value+' | câble : '+$('dk').value+' | micro : '+($('dm').value||'aucun')`)+' | sorties proposées : '+await A.J(`[...$('dh').options].map(o=>o.text).join(' ; ')`)+' | entrées : '+await A.J(`[...$('dm').options].map(o=>o.text).join(' ; ')`));
  v('le casque choisi n\'est pas le câble',!/cable/i.test(await A.J(`$('dh').value`)),await A.J(`$('dh').value`));v('les bons réglages sont écrits pour Discord',await A.J(`$('et2-e').textContent==='CABLE Output'&&$('et2').className==='ici'`),await A.J(`$('et2-e').textContent+' / '+$('et2-s').textContent`));
+ await moteur('le son de l\'application tourne après l\'installation');
  // Windows envoie tout dans le câble : le bouton « Corriger »
  const u=async a=>{const r=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',AUD,...a],{timeout:25000,env:Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath'))});return String(r.stdout).trim()};
  dire('       câble mis par défaut : '+await u(['-Faire','defaut','-Sortie',await A.J(`$('dk').value`)]));const al=await jusqua(`!$('dc-d').hidden`,8000,200);v('Windows envoie tout dans le câble : l\'application prévient',al,await sd());await A.image('alerte');
- if(al){await A.clic('#dc-w');const c=await jusqua(`$('dc-d').hidden`,12000,200);v('« Corriger » remet le casque',c&&!/cable/i.test(await sd()),await sd())}},240000);
+ if(al){await A.clic('#dc-w');const c=await jusqua(`$('dc-d').hidden`,12000,200);v('« Corriger » remet le casque',c&&!/cable/i.test(await sd()),await sd())}await moteur('le son tourne encore après « Corriger »')},240000);
 
 // Un faux Discord : le même genre de programme (Electron), qui s'appelle Discord.exe, s'ouvre par les liens discord:// et écoute CABLE Output
 await etape('Ouvrir Discord depuis l\'application',async()=>{
@@ -113,6 +116,12 @@ function document_ok(r){return /trouvé/.test(r.t)&&!/^Aucun/.test(r.t)}
 await etape('« Tout vérifier », le robot de l\'application',async()=>{
  await A.clic('#b-reg');await z(500);await A.clic('#r-ver');await z(500);await A.clic('#ve-ok');await jusqua(`!!__verif.r?.fin`,170000,700);const r=JSON.parse(await A.J(`JSON.stringify({fin:__verif.r.fin,g:__verif.r.g,ici:__verif.r.groupe+' / '+__verif.r.ici,infos:__verif.r.infos,h:$('ve-h').textContent,i:$('ve-i').textContent})`));
  v('il va au bout',!!r.fin,r.fin||r.ici);dire('       '+r.h+' '+r.i);for(const [n,g] of Object.entries(r.g)){const normal=g.ko.filter(k=>/^Micro trouvé/.test(k)),pb=g.ko.filter(k=>!normal.includes(k));v(n+' : '+g.n+' points',!pb.length,pb.slice(0,10).join('\n         - '));for(const k of normal)dire('       normal sur cette machine (pas de micro) : '+k)}dire('       '+JSON.stringify(r.infos||'').slice(0,600));await z(900);await A.image('tout-verifier');await A.J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`)},200000);
+
+await etape('Le son de Windows tombe en panne',async()=>{
+ const arrive=async n=>{await A.J(`arreterSons();1`);await z(600);const t=Date.now();await A.J(`jouer(pads.get('b-bq-fanfare'));1`);await z(2200);const c=await crete(t,t+2100);v(n,c>.01,c.toFixed(2));await A.J(`arreterSons();1`)};
+ await ps(`Get-PnpDevice -Class MEDIA|Where-Object{$_.FriendlyName -like '*Scream*'}|Disable-PnpDevice -Confirm:$false`);await z(2500);dire('       casque débranché : '+(await ps('Appareils')).replace(/\r?\n/g,' | ')+' | casque : '+await A.J(`$('dh').value||'aucun'`));await moteur('casque débranché : l\'application tient bon');
+ await ps(`Get-PnpDevice -Class MEDIA|Where-Object{$_.FriendlyName -like '*Scream*'}|Enable-PnpDevice -Confirm:$false`);await z(2500);dire('       casque rebranché : '+await A.J(`$('dh').value||'aucun'`));await moteur('casque rebranché : le son tourne');v('le casque est repris',/Scream/.test(await A.J(`$('dh').value`)));await arrive('et Discord entend encore les sons');
+ await ps(`Restart-Service audiosrv -Force`);await z(1500);await moteur('le service du son redémarre : l\'application se relance',30000);await z(1500);dire('       '+await etat()+' | '+await A.J(`$('dh').value+' / '+$('dk').value`))},90000);
 
 await etape('Télécommande, consommation, mises à jour',async()=>{
  await A.J(`$('b-reg').click();1`);await z(300);await A.J(`$('tele').click();1`);const u=await jusqua(`(typeof tele!=='undefined'&&tele&&tele.url)||''`,8000,200);let c=0;try{c=(await fetch(u.replace(/#.*/,''))).status}catch(e){c=e.message}v('la télécommande répond sur le réseau',c===200,String(u).replace(/#.*/,'#…')+' '+c);await z(1200);await ecran('telecommande');await A.J(`$('tele').click();document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);
