@@ -5,6 +5,8 @@ INSTALLER
 2. Double-cliquez sur "Installer Ma soundboard.exe".
    Si Windows affiche un avertissement : Informations complémentaires > Exécuter quand même.
    C'est normal : l'application n'est pas signée.
+   Si Windows parle du "Contrôle intelligent des applications" et ne laisse aucun choix, ne changez rien :
+   envoyez une photo de l'écran dans la conversation avec Claude.
 3. Au premier lancement, restez connecté à Internet quelques minutes :
    les répliques se téléchargent (environ 15 Mo). Les musiques et les bruitages sont déjà dedans.
 4. Vos sons, vos favoris et vos touches des anciennes versions sont gardés.
