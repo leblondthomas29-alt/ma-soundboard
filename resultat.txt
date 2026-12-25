@@ -1,0 +1,86 @@
+installation 0 true
+scream.cat : Valid
+Updating drivers for *Scream from D:\a\ma-soundboard\ma-soundboard\scream\Install\driver\x64\Scream.inf.
+Drivers installed successfully.
+AudioEndpointBuilder Running
+audiosrv Running
+  casque seul                        ac running x1.02 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+== installation du câble
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x0.96 [none] | Connecter à Discord | 
+  pendant                            ac running x1.06 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x0.99 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x0.97 [6f3e48] | dc running x1.00 [none] | Connecter à Discord | 
+  pendant                            ac running x0.98 [6f3e48] | dc running x0.96 [29dc50] | Discord : aucun micro trouvé | dc→suspended ; dc→running
+  pendant                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x0.96 [6f3e48] | dc running x0.98 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x0.98 [6f3e48] | dc running x0.98 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x0.99 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.04 [6f3e48] | dc running x1.04 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x0.99 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x0.99 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  pendant                            ac running x0.98 [6f3e48] | dc running x0.98 [29dc50] | Discord : aucun micro trouvé | 
+  {"signe":"CN=BUREL VINCENT Entrepreneur individuel, O=BUREL VINCENT Entrepreneur individuel, STREET=21 avenue des Marguerites, L=Eymet, S=Dordogne, C=FR, OID.1.3.6.1.4.1.311.60.2.1.3=FR, SERIALNUMBER=423 734 177, OID.2.5.4.15=Private Organization","code":0,"duree":12,"ok":true,"sortie":"Speakers (Sc
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x0.98 [6f3e48] | dc running x0.98 [29dc50] | Discord : aucun micro trouvé | 
+  appareils : OK Speakers (VB-Audio Virtual Cable) | OK CABLE In 16 Ch (VB-Audio Virtual Cable) | OK Speakers (Scream (WDM)) | OK CABLE Output (VB-Audio Virtual Cable) | Speakers (Scream (WDM)) / Speakers (VB-Audio Virtual Cable)
+== câble par défaut : {"ok":false}
+  ensuite                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.98 [6f3e48] | dc running x0.97 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+== casque par défaut : {"ok":true}
+  ensuite                            ac running x0.99 [6f3e48] | dc running x0.99 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.02 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.99 [6f3e48] | dc running x1.01 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.02 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+== câble par défaut (2) : {"ok":false}
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.01 [6f3e48] | dc running x1.02 [29dc50] | Discord : aucun micro trouvé | 
+== casque par défaut (2) : {"ok":true}
+  ensuite                            ac running x1.02 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.99 [6f3e48] | dc running x0.99 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+== quatre changements de suite
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [6f3e48] | dc running x0.98 [29dc50] | Discord : aucun micro trouvé | 
+== par le bouton « Corriger »
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+== le casque disparaît, puis revient
+  débranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  débranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  débranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  débranché                          ac running x1.02 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  rebranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  rebranché                          ac running x0.99 [6f3e48] | dc running x0.99 [29dc50] | Discord : aucun micro trouvé | 
+  rebranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  rebranché                          ac running x1.01 [6f3e48] | dc running x1.01 [29dc50] | Discord : aucun micro trouvé | 
+  rebranché                          ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [6f3e48] | dc running x1.00 [29dc50] | Discord : aucun micro trouvé | 
+FINI
