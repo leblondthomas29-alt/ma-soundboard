@@ -1,0 +1,60 @@
+installation 0 true
+scream.cat : Valid
+Updating drivers for *Scream from D:\a\ma-soundboard\ma-soundboard\scream\Install\driver\x64\Scream.inf.
+Drivers installed successfully.
+AudioEndpointBuilder Running
+audiosrv Running
+  casque seul                        ac running x0.99 [1e4218] | dc running x1.00 [none] | Connecter à Discord | 
+== installation du câble (labsn)
+Downloading https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip
+File saved at D:\a\ma-soundboard\ma-soundboard\cables\windows\vbcable.zip
+The operation completed successfully.
+
+Installing vbcable\vbMmeCable64_win10.inf
+Device node created. Install is complete when drivers are
+  ensuite                            ac suspended x0.00 [1e4218] | dc running x0.91 [36eabd] | Discord : aucun micro trouvé | ac ERREUR error ; ac→suspended ; ac ERREUR error ; ac ERREUR error ; ac ERREUR error ; ac ERREUR error ; dc→suspended ; dc→running
+  ensuite                            ac suspended x0.00 [1e4218] | dc running x1.02 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac suspended x0.00 [1e4218] | dc running x1.01 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac suspended x0.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac suspended x0.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  BLOQUÉ : essais de réparation [6.570666666666667,0.01,0.03,"",""]
+    > resume : SANS RÉPONSE
+    après                            ac suspended x0.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+    > sans sortie puis casque : fait
+    après                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | ac→running ; dc→suspended ; dc→running
+  appareils : OK Speakers (Scream (WDM)) | OK CABLE In 16 Ch (VB-Audio Virtual Cable) | OK Speakers (VB-Audio Virtual Cable) | OK CABLE Output (VB-Audio Virtual Cable)
+  windows : {"sortie":"Speakers (VB-Audio Virtual Cable)","micro":"CABLE Output (VB-Audio Virtual Cable)","ecoute":[{"qui":"Ma soundboard","micro":"CABLE Output (VB-Audio Virtual Cable)","actif":false}]}
+  nom du câble dans Windows : Speakers (VB-Audio Virtual Cable) ; casque : Speakers (Scream (WDM))
+== câble par défaut : {"ok":true}
+  ensuite                            ac running x0.99 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+== casque par défaut : {"ok":true}
+  ensuite                            ac running x1.00 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.99 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+== câble par défaut (2) : {"ok":true}
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.01 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.99 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+== par le bouton « Corriger » : true
+  ensuite                            ac running x0.98 [1e4218] | dc running x0.98 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.02 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x0.98 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x1.02 [1e4218] | dc running x0.99 [36eabd] | Discord : aucun micro trouvé | 
+  windows : {"sortie":"Speakers (Scream (WDM))","micro":"CABLE Output (VB-Audio Virtual Cable)","ecoute":[{"qui":"Ma soundboard","micro":"CABLE Output (VB-Audio Virtual Cable)","actif":false}]}
+== quatre changements de suite
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.00 [1e4218] | dc running x1.00 [36eabd] | Discord : aucun micro trouvé | 
+  ensuite                            ac running x1.02 [1e4218] | dc running x1.02 [36eabd] | Discord : aucun micro trouvé | 
+  contrôle                           ac running x0.96 [1e4218] | dc running x0.98 [36eabd] | Discord : aucun micro trouvé | 
+== un navigateur écoute le câble
+PANNE Error: TypeError: Cannot read properties of undefined (reading 'getUserMedia')
+    at <anonymous>:1:42
+    at <anonymous>:1:672 dans (async()=>{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t
+    at Onglet.J (D:\a\ma-soundboard\ma-soundboard\pc\essais\windows\diag.js:23:153)
+    at async D:\a\ma-soundboard\ma-soundboard\pc\essais\windows\diag.js:67:71
