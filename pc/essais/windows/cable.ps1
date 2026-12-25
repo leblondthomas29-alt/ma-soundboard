@@ -24,11 +24,12 @@ Set-Content c:\cable\page.html $page;$srv=Start-Job{$l=New-Object Net.HttpListen
 $nav=@('C:\Program Files\Google\Chrome\Application\chrome.exe','C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')|Where-Object{Test-Path $_}|Select-Object -First 1
 $c=Start-Process $nav -PassThru -ArgumentList '--use-fake-ui-for-media-stream','--no-first-run','--user-data-dir=c:\cable\nav','--new-window','http://127.0.0.1:8099/';Start-Sleep 9;D (Audio -Faire etat);Ecran 'ecoute'
 D "== surveiller";$s=Start-Job{param($a,$p)& $p -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $a -Faire surveiller -Parent $PID 2>&1} -ArgumentList $aud,$PS;Start-Sleep 5;Get-Process chrome,msedge -ErrorAction SilentlyContinue|Stop-Process -Force -ErrorAction SilentlyContinue;Start-Sleep 5;D ((Receive-Job $s) -join "`n");Stop-Job $s
-D "== defaut";D (Audio -Faire defaut -Sortie 'CABLE In 16 Ch (VB-Audio Virtual Cable)');D (Audio -Faire etat)
+D "== defaut";D ((Get-PnpDevice -Class AudioEndpoint -PresentOnly|ForEach-Object{$_.FriendlyName}) -join ' ; ');foreach($n in 'CABLE In 16ch (VB-Audio Virtual Cable) (0000:1111)','CABLE In 16 Ch (VB-Audio Virtual Cable)'){D (Audio -Faire defaut -Sortie $n)};D (Audio -Faire etat)
 if($env:DISCORD -eq '1'){
  D "== le vrai Discord"
  Invoke-WebRequest -UseBasicParsing 'https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64' -OutFile c:\cable\DiscordSetup.exe;$g=Get-AuthenticodeSignature c:\cable\DiscordSetup.exe;D "$((Get-Item c:\cable\DiscordSetup.exe).Length) $($g.Status) $($g.SignerCertificate.Subject)"
  Start-Process c:\cable\DiscordSetup.exe -ArgumentList '-s';for($i=0;$i -lt 30 -and -not (Test-Path 'HKCU:\Software\Classes\Discord\shell\open\command');$i++){Start-Sleep 2};D "protocole : $((Get-ItemProperty 'HKCU:\Software\Classes\Discord\shell\open\command' -ErrorAction SilentlyContinue).'(default)')"
- Start-Sleep 6;Ecran 'discord-1';Start-Process 'discord://-/settings/voice';Start-Sleep 16;Ecran 'discord-2';D ((Get-Process Discord* -ErrorAction SilentlyContinue|ForEach-Object{"$($_.ProcessName) « $($_.MainWindowTitle) »"}|Sort-Object -Unique) -join ' ; ');D (Audio -Faire etat)
+ for($i=0;$i -lt 40 -and (Get-Process DiscordSetup* -ErrorAction SilentlyContinue);$i++){Start-Sleep 2};Start-Sleep 12;Ecran 'discord-1';D "apres l'installateur : $((Get-Process Discord* -ErrorAction SilentlyContinue|Where-Object{$_.MainWindowTitle}|ForEach-Object{$_.MainWindowTitle}) -join ' ; ')"
+ if(-not (Get-Process Discord -ErrorAction SilentlyContinue)){Start-Process 'discord://-/settings/voice';Start-Sleep 25};Ecran 'discord-2';Start-Process 'discord://-/settings/voice';Start-Sleep 8;Ecran 'discord-3';D ((Get-Process Discord* -ErrorAction SilentlyContinue|ForEach-Object{"$($_.ProcessName) « $($_.MainWindowTitle) »"}|Sort-Object -Unique) -join ' ; ');D (Audio -Faire etat)
 }
 D 'FINI'

@@ -7,6 +7,7 @@ param([string]$Faire='etat',[string]$Fichier='',[string]$Sortie='',[string]$Entr
 $ErrorActionPreference='Stop'
 $ecrit=New-Object IO.StreamWriter([Console]::OpenStandardOutput(),(New-Object Text.UTF8Encoding($false)));$ecrit.AutoFlush=$true
 function Dire($t){$ecrit.WriteLine($t)}
+function Fini($p){try{$p.HasExited}catch{$false}}
 trap{Dire (ConvertTo-Json -Compress @{err="$($_.Exception.Message)"});exit 1}
 Add-Type -TypeDefinition @'
 using System;using System.Collections.Generic;using System.Diagnostics;using System.Runtime.InteropServices;using System.Text;using System.Text.RegularExpressions;
@@ -92,13 +93,15 @@ switch($Faire){
   try{$p=Start-Process @o}catch{Dire (ConvertTo-Json -Compress @{err='refus';detail="$($_.Exception.Message)"});exit 1}
   # L'installateur peut rester ouvert : c'est l'arrivee du cable qui compte
   $t=[Diagnostics.Stopwatch]::StartNew();$fini=0
-  while($t.Elapsed.TotalSeconds -lt 280 -and -not [Son]::Cable()){if($p.HasExited -and -not $fini){$fini=$t.Elapsed.TotalSeconds};if($fini -and $t.Elapsed.TotalSeconds-$fini -gt 25){break};Start-Sleep -Milliseconds 400}
+  while($t.Elapsed.TotalSeconds -lt 280 -and -not [Son]::Cable()){if(-not $fini -and (Fini $p)){$fini=$t.Elapsed.TotalSeconds};if($fini -and $t.Elapsed.TotalSeconds-$fini -gt 25){break};Start-Sleep -Milliseconds 400}
   $cable=[Son]::Cable();$remis=$false
-  # Windows prend souvent le nouveau cable comme sortie et comme micro par defaut : on remet ceux d'avant
-  for($i=0;$cable -and $i -lt 10;$i++){
+  # Windows prend souvent le nouveau cable comme sortie et comme micro par defaut : on remet ceux d'avant. L'installateur renomme le cable juste avant de finir : on l'attend un peu
+  $reste=6
+  for($i=0;$cable -and $i -lt 50 -and $reste -gt 0;$i++){
+   if(Fini $p){$reste--}
    if($so -and [Son]::IdDefaut(0) -ne $so){[void][Son]::Mettre($so);$remis=$true}
    if($mi -and [Son]::IdDefaut(1) -ne $mi){[void][Son]::Mettre($mi);$remis=$true}
    Start-Sleep -Milliseconds 400}
-  $code=$null;try{if($p.HasExited){$code=$p.ExitCode}}catch{}
+  $code=$null;try{if(Fini $p){$code=$p.ExitCode}}catch{}
   Dire (ConvertTo-Json -Compress @{ok=$true;cable=$cable;remis=$remis;code=$code;signe=$qui;sortie=[Son]::NomDefaut(0);duree=[int]$t.Elapsed.TotalSeconds})}
 }

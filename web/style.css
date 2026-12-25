@@ -170,6 +170,15 @@ dialog a{color:var(--or)}
 dialog ol{padding-left:22px;margin:10px 0 0;max-width:66ch}dialog li+li{margin-top:6px}
 .champ{display:grid;gap:4px;font-weight:500}
 #sm{margin-top:14px}#dc-e{max-width:66ch}
+/* Étapes numérotées : jaune = à faire maintenant, vert = c'est fait */
+.etapes{list-style:none;padding:0!important;margin:16px 0 0!important;max-width:none!important;counter-reset:e;display:grid;gap:10px}
+.etapes li{counter-increment:e;position:relative;margin:0!important;padding:14px 16px 16px 66px;border-radius:16px;background:var(--creux)}
+.etapes li::before{content:counter(e);position:absolute;left:16px;top:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--box2);color:var(--txt)}
+.etapes .ici{box-shadow:0 0 0 2px var(--or)}.etapes .ici::before{background:var(--or);color:var(--noir)}
+.etapes .fait::before{content:"✓";background:var(--vert);color:var(--noir)}
+.etapes h3{margin:5px 0 4px;font-size:18px;line-height:1.3}.etapes p{max-width:62ch}.etapes .note{margin-top:10px}
+.etapes dl{display:grid;grid-template-columns:auto minmax(0,1fr);margin:10px 0 0}.etapes dt,.etapes dd{margin:0;padding:7px 0;border-top:1px solid var(--trait)}.etapes dt{color:var(--dim);padding-right:20px}.etapes .btns:not(:has(>:not([hidden]))){display:none}.etapes dd{font-weight:700;overflow-wrap:anywhere}
+.etapes .fait dl,.etapes .fait .note{opacity:.75}#dc-n{margin-top:18px}
 .alerte{background:#ffd9cf;color:#3b0f05;border-radius:14px;padding:14px 16px;margin-top:14px}.alerte p{margin:0 0 10px;max-width:62ch}.alerte button{background:#3b0f05;color:#fff}
 .note{color:var(--dim);font-size:15px;max-width:62ch}
 .fin{margin-top:20px!important;padding-top:14px;border-top:1px solid var(--trait)}

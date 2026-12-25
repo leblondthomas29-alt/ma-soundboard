@@ -1,7 +1,7 @@
 // Processus principal de l'application Windows
 const {app,BrowserWindow,globalShortcut,ipcMain,Menu,desktopCapturer,dialog,protocol,net,screen,session,shell}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url');
-const M=require('./myinstants'),S=require('./sources'),creerTele=require('./telecommande');
+const M=require('./myinstants'),S=require('./sources'),creerTele=require('./telecommande'),creerCable=require('./cable');
 const PAGE=pathToFileURL(path.join(__dirname,'index.html')).href;
 let win,site,kaa;
 // son://… donne à la page les fichiers de l'application et les téléchargements, sans limite de taille
@@ -45,6 +45,7 @@ let rec=false;handle('rec',v=>{rec=!!v;return 1});
 handle('open',w=>{
  if(w==='son')return shell.openExternal('ms-settings:sound').then(()=>1);
  if(w==='cable')return shell.openExternal('https://vb-audio.com/Cable/').then(()=>1);
+ if(w==='discord')return shell.openExternal('https://discord.com/download').then(()=>1);
  if(!S.web(w))throw Error('inconnu');
  if(site){site.loadURL(w).catch(()=>{});site.focus();return 1}
  const s=session.fromPartition('persist:sites');s.setPermissionRequestHandler((_,p,cb)=>cb(p==='fullscreen'));s.setPermissionCheckHandler(()=>false);
@@ -59,6 +60,10 @@ handle('open',w=>{
  site.on('app-command',(e,c)=>{if(c==='browser-backward')site.webContents.navigationHistory.goBack()});
  site.on('closed',()=>site=null);site.loadURL(w).catch(()=>{});return 1});
 handle('haut',v=>{win?.setAlwaysOnTop(!!v);return 1});
+
+// Connexion à Discord
+const cable=creerCable({get,envoyer:(n,x)=>win?.webContents.send(n,x)});
+handle('cable',o=>cable.installer(o));handle('ecoute',v=>cable.ecoute(!!v));handle('defaut',o=>cable.defaut(o));handle('discord',()=>cable.discord());
 
 // Télécommande sur le téléphone
 let tele;
@@ -96,5 +101,5 @@ app.whenReady().then(()=>{
  win.on('close',e=>{if(rec&&dialog.showMessageBoxSync(win,{type:'warning',title:'Ma soundboard',message:'Un enregistrement est en cours.',detail:'Si vous fermez maintenant, il sera perdu.',buttons:['Continuer l\'enregistrement','Fermer quand même'],defaultId:0,cancelId:0})===0)return e.preventDefault();place.ecrire({...win.getNormalBounds(),max:win.isMaximized()})});
  win.on('closed',()=>{win=null;app.quit()});
  win.loadURL(PAGE)});
-app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('will-quit',()=>{globalShortcut.unregisterAll();cable.ecoute(false)});
 app.on('window-all-closed',()=>app.quit());

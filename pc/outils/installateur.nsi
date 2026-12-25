@@ -6,7 +6,7 @@ Unicode true
 !include x64.nsh
 !include FileFunc.nsh
 !ifndef V
-  !define V "2.2.1"
+  !define V "2.2.2"
 !endif
 !define NOM "Ma soundboard"
 !define EXE "Ma soundboard.exe"

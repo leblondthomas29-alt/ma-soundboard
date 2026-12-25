@@ -78,13 +78,17 @@
 <dialog id="d-nom" aria-labelledby="n-t"><form id="n-f"><div class="hd"><h2 id="n-t">Garder cette scène</h2><button type="button" class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><label class="champ" for="n-n">Nom de la scène<input id="n-n" maxlength="30" autocomplete="off" required></label><div class="btns fin"><button class="or" id="n-ok">Garder</button></div></form></dialog>
 <dialog id="d-tou" aria-labelledby="to-t"><div class="hd"><h2 id="to-t"></h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><p id="to-p"></p><div class="btns"><button id="to-x">Enlever la touche</button></div></dialog>
 <!--PC-->
-<dialog id="d-disc" aria-labelledby="dc-t"><div class="hd"><h2 id="dc-t">Discord</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+<dialog id="d-disc" aria-labelledby="dc-t"><div class="hd"><h2 id="dc-t">Connecter à Discord</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
  <p id="dc-e"></p>
+ <div id="dc-d" class="alerte" hidden><p><b>Vous n'entendez plus vos jeux ou vos vidéos ?</b> Windows envoie le son de tout le PC dans le câble, au lieu de votre casque.</p><div class="btns"><button id="dc-w">Corriger</button></div></div>
+ <ol class="etapes">
+  <li id="et1"><h3>Installer le câble</h3><p id="et1-t" role="status"></p><div class="btns"><button id="gc" class="or">Installer VB-CABLE</button><button id="gm" hidden>Le faire à la main</button></div></li>
+  <li id="et2"><h3>Régler Discord</h3><p id="et2-t" role="status"></p><dl><dt>Micro (entrée)</dt><dd id="et2-e"></dd><dt>Casque (sortie)</dt><dd id="et2-s"></dd><dt>Profil d'entrée</dt><dd>Studio</dd></dl><div class="btns"><button id="od">Ouvrir les réglages de Discord</button></div><p class="note">Pas de profil Studio ? Désactivez la suppression du bruit, l'annulation d'écho, le contrôle automatique du gain et la sensibilité automatique. Sinon, Discord coupe les bruitages et la musique.</p></li>
+  <li id="et3"><h3>Essayer</h3><p id="et3-t"></p><div class="btns"><button id="dt">Envoyer un son de test</button></div></li>
+ </ol>
+ <h3>Vos appareils</h3>
  <div class="trois"><label for="dm">Mon micro<select id="dm"></select><span class="niv" id="lv"><i></i></span></label><label for="dh">Mon casque<select id="dh"></select></label><label for="dk">Câble vers Discord<select id="dk"></select><span class="niv" id="lk"><i></i></span></label></div>
- <div class="btns"><button id="gc">Télécharger VB-CABLE</button><button id="dt">Tester vers Discord</button></div>
- <div id="dc-d" class="alerte" hidden><p><b>Vous n'entendez plus vos jeux ou vos vidéos ?</b> Windows envoie le son de tout le PC dans le câble. Ouvrez les réglages du son, puis choisissez votre casque dans « Sortie ».</p><div class="btns"><button id="dc-w">Ouvrir les réglages du son</button></div></div>
- <h3>À faire une seule fois</h3>
- <ol><li>Installez VB-CABLE (gratuit) : décompressez le fichier, clic droit sur VBCABLE_Setup_x64, « Exécuter en tant qu'administrateur », puis redémarrez le PC.</li><li>Dans Discord, ouvrez Paramètres, puis Voix et vidéo. Périphérique d'entrée : <b>CABLE Output</b>. Périphérique de sortie : votre casque Logitech.</li><li>Au même endroit, si Discord propose un profil d'entrée, choisissez <b>Studio</b>. Sinon, désactivez la suppression du bruit, l'annulation d'écho, le contrôle automatique du gain et la sensibilité automatique du micro. Discord couperait les bruitages et la musique.</li><li>Gardez cette application ouverte : votre voix passe par elle.</li></ol></dialog>
+ <p class="note" id="dc-n">Gardez cette application ouverte pendant vos appels : votre voix passe par elle. VB-CABLE est un logiciel gratuit de VB-Audio, financé par les dons (vb-audio.com/Cable).</p></dialog>
 
 <dialog id="d-add" aria-labelledby="a-t"><div class="hd"><h2 id="a-t">Ajouter un son</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
  <form class="ligne" id="sf"><input id="sq" placeholder="Nom du son, ou lien de n'importe quel site" aria-label="Nom du son ou lien"><button class="or" id="go">Chercher</button></form>

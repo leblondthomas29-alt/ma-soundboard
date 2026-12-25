@@ -2,7 +2,7 @@ name: Essai sur un vrai Windows
 on:
   push:
     branches: [main]
-    paths: ['pc/app/**', 'pc/essais/windows/**', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', '.github/workflows/windows.yml']
+    paths: ['pc/app/**', 'pc/essais/windows/**', '!pc/essais/windows/cable.ps1', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: write

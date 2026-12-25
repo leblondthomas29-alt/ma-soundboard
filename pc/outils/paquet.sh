@@ -3,7 +3,7 @@
 set -e
 R="$(cd "$(dirname "$0")/.." && pwd)";cd "$R";V=$(node -p "require('./app/package.json').version");D="$R/dist/Ma soundboard-win32-x64"
 if [ "$1" != "nsis" ];then
- npx electron-packager app "Ma soundboard" --platform=win32 --arch=x64 --electron-version=45.8.2 --icon=icon.ico --app-version="$V" --app-copyright="Usage personnel" --win32metadata.CompanyName="Ma soundboard" --win32metadata.FileDescription="Ma soundboard" --out=dist --overwrite 2>&1 | tail -1
+ npx electron-packager app "Ma soundboard" --platform=win32 --arch=x64 --electron-version=45.8.2 --icon=icon.ico --extra-resource=app/audio.ps1 --app-version="$V" --app-copyright="Usage personnel" --win32metadata.CompanyName="Ma soundboard" --win32metadata.FileDescription="Ma soundboard" --out=dist --overwrite 2>&1 | tail -1
  find "$D/locales" -type f ! -name fr.pak ! -name en-US.pak -delete
  python3 - "$D/LISEZ-MOI.txt" <<'P'
 import sys;open(sys.argv[1],'w',encoding='utf-8-sig',newline='').write(open('outils/lisezmoi.txt',encoding='utf-8').read().replace('\n','\r\n'))
