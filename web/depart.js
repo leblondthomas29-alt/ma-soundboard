@@ -6,7 +6,7 @@
  // Une vérification coupée en route (page fermée) laisse des sons d'essai : on les efface
  try{const l=JSON.parse(localStorage.getItem('sb1v')||'null');if(l){localStorage.removeItem('sb1v');for(const i of l)tx('readwrite',s=>s.delete(i),i[0]==='m'?'m':'s').catch(()=>{})}}catch(e){}
  // Après la première image : le moteur du son et la recherche se préparent, sans rien ralentir
- requestAnimationFrame(()=>setTimeout(()=>{auRepos(monter,900);auRepos(()=>{for(const p of pads.values())texte(p)},4000);setTimeout(preparerEffets,2500)}));
+ requestAnimationFrame(()=>setTimeout(()=>{window.lireSuite?.();auRepos(monter,900);auRepos(()=>{for(const p of pads.values())texte(p)},4000);setTimeout(preparerEffets,2500)}));
  (async()=>{let lus=false;
   try{
    // Les sons du catalogue déjà gardés ne sont relus qu'au moment de servir : ici, on note seulement lesquels sont là.
@@ -14,7 +14,9 @@
    const tout=!st.nomsLus,cles=await tx('readonly',s=>s.getAllKeys()),l=await tx('readonly',s=>s.getAll(tout?undefined:IDBKeyRange.bound('u','v')));
    const utiles=new Set([...st.fav,...st.rec,...st.listes.flatMap(x=>x.ids),...Object.keys(st.keys)]),perdus=[];await rappeler();
    if(tout){for(const x of l){const p=pads.get(x.id);if(p&&x.name&&x.name!==p.nom0&&x.name!==DATA.vieux[x.id]&&!(x.id in st.noms))p.nom=st.noms[x.id]=x.name}st.nomsLus=true;sauver()}
-   for(const i of cles){const p=pads.get(i);if(p)p.la=true;else if(i.startsWith('b-')&&!utiles.has(i))perdus.push(i)}
+   // Sons refaits (trop faibles avant la 2.2.1) : l'ancien fichier gardé est oublié une fois
+   const refaits=st.refaits?[]:['b-s-pieces','b-s-sabots'];if(!st.refaits){st.refaits=221;sauver()}
+   for(const i of cles){const p=pads.get(i);if(p&&!refaits.includes(i))p.la=true;else if(p||i.startsWith('b-')&&!utiles.has(i))perdus.push(i)}
    for(const x of l.sort((a,b)=>a.id<b.id?-1:1))if(!x.id.startsWith('b-')&&!pads.has(x.id))pads.set(x.id,{id:x.id,nom0:x.name,nom:x.name,cat:'Mes sons',grp:'',def:'',qui:'',raw:x.raw,la:true,gros:x.big,dur:x.dur,g:st.gn[x.id]??(x.big?0:null)});
    if(l.length){dessiner();PC?.touches()}lus=true;
    if(perdus.length)tx('readwrite',s=>{let r;for(const i of perdus)r=s.delete(i);return r}).catch(()=>{});

@@ -9,7 +9,11 @@ function el(t,o={},...k){const e=document.createElement(t);for(const [a,v] of Ob
 const UI={coeur:'M12 20.5C5 15.5 2.500 12 2.500 8.500A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2C21.500 12 19 15.500 12 20.500z',lecture:'M7 4.500v15l12.500-7.500z',pause:'M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z',suivant:'M4.500 4.500v15L15 12zM16 4.500h3.500v15H16z',des:'M4.500 3h6A1.500 1.500 0 0 1 12 4.500v6A1.500 1.500 0 0 1 10.500 12h-6A1.500 1.500 0 0 1 3 10.500v-6A1.500 1.500 0 0 1 4.500 3zM5.700 4.900a.9.9 0 1 0 0 1.800.9.9 0 0 0 0-1.800zM9.300 8.300a.9.9 0 1 0 0 1.800.9.9 0 0 0 0-1.800zM13.500 10.500h6A1.500 1.500 0 0 1 21 12v7.500a1.500 1.500 0 0 1-1.500 1.500H12a1.500 1.500 0 0 1-1.500-1.500v-6h1.200a1.800 1.800 0 0 0 1.800-1.800zM15.800 14.400a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z',points:'M12 2.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600zM12 9.700a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600zM12 17.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z'},
  TR={volume:'M3.500 9.500v5h3.500l5 4v-13l-5 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400',reglages:'M4 7h7M17 7h3M4 17h3M13 17h7M14 4.500v5M10 14.500v5',fermer:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14'};
 const moules={};
-function svg(n){return(moules[n]||=dessin(n)).cloneNode(true)}
+// Page web : les logos du premier écran arrivent d'abord (icones.js), les autres juste après (icones2.js). Un logo demandé trop tôt est complété à son arrivée
+let suite=!!SUITE;const tardifs=[];
+function svg(n){if(suite&&!ICO[n]&&!UI[n]&&!TR[n]){const s=dessin(n);tardifs.push([s,n]);return s}return(moules[n]||=dessin(n)).cloneNode(true)}
+const remplirLogo=(s,n)=>{s.setAttribute('viewBox','0 0 512 512');s.firstChild.setAttribute('d',ICO[n]||ICO['musical-notes'])};
+const logosArrives=SUITE?new Promise(ok=>{window.lireSuite=(k=0)=>{const e=document.createElement('script'),avant=new Set(Object.keys(ICO));e.src=SUITE;e.onload=()=>{suite=false;for(const n of Object.keys(ICO))if(!avant.has(n))DEPART.add(n);for(const [s,n] of tardifs.splice(0))remplirLogo(s,n);ok()};e.onerror=()=>{e.remove();for(const [s] of tardifs)remplirLogo(s);setTimeout(lireSuite,Math.min(20000,1500*2**k),k+1)};document.head.append(e)}}):Promise.resolve();
 function dessin(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox',ICO[n]?'0 0 512 512':'0 0 24 24');s.setAttribute('aria-hidden','true');if(TR[n])s.setAttribute('class','t');p.setAttribute('d',UI[n]||TR[n]||ICO[n]||'');s.append(p);return s}
 const pose=(e,a,v)=>{v=String(v);if(e.getAttribute(a)!==v)e.setAttribute(a,v)};   // n'écrit que si ça change
 const icone=(b,n)=>{if(b.dataset.vu!==n){b.dataset.vu=n;b.querySelector('svg')?.remove();b.prepend(svg(n))}};
@@ -81,10 +85,11 @@ try{Object.assign(ICO,JSON.parse(localStorage.getItem('sb1l')||'{}'))}catch(e){}
 let LOGOS=null,lecture=null;
 const souffler=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});   // rend la main au navigateur
 const lireLogos=()=>lecture||=lireFichier('logos.json').then(b=>b.text()).then(async t=>{
+ await logosArrives;
  const L=new Map(),l=t.trim().split('\n');let h=performance.now();   // par petits bouts, pour ne pas figer l'écran
  for(const x of l){const m=/^\s*\[".*\]/.exec(x);if(m){const [id,cat,nom,mots,d]=JSON.parse(m[0]);if(d&&!ICO[id])ICO[id]=d;L.set(id,{id,cat,nom,mots})}if(performance.now()-h>6){await souffler();h=performance.now()}}
  if(!L.size)throw 0;await preparer(L);LOGOS=L;return true}).catch(()=>{lecture=null;return false});
-const logo=(i,def)=>Object.hasOwn(ICO,st.icos[i])?st.icos[i]:def||'musical-notes',logoDe=p=>logo(p.id,p.ico);
+const logo=(i,def)=>Object.hasOwn(ICO,st.icos[i])||suite&&st.icos[i]?st.icos[i]:def||'musical-notes',logoDe=p=>logo(p.id,p.ico);
 function garderLogos(){const o={};for(const n of Object.values(st.icos))if(!DEPART.has(n)&&ICO[n])o[n]=ICO[n];try{localStorage.setItem('sb1l',JSON.stringify(o))}catch(e){}}
 
 // Pads : ceux du catalogue, puis ceux de l'utilisateur
@@ -398,4 +403,6 @@ $('c-out').onclick=async()=>{const c=await monCode();try{await navigator.clipboa
 $('c-in').onclick=()=>{$('c-z').hidden=false;$('c-t').value='';$('c-t').focus()};
 $('c-z').onsubmit=async e=>{e.preventDefault();try{await lireCode($('c-t').value)}catch(x){return dire('Ce code n\'est pas valide. Copiez-le en entier.')}$('c-z').hidden=true;majCurseurs();volumes();majFx();majReglages();await rappeler();dessiner();dessinerFond();PC?.touches();dire('Réglages ajoutés.')};
 // Charge les répliques rangées à part si un favori, une liste ou une touche s'en sert, et les logos qui manquent
-async function rappeler(){const u=[...st.fav,...st.rec,...st.listes.flatMap(l=>l.ids),...Object.keys(st.keys)];if(u.some(i=>i.startsWith('b-')&&!pads.has(i)))await lireArchives();if(Object.values(st.icos).some(n=>!ICO[n])&&await lireLogos())garderLogos()}
+async function rappeler(){const u=[...st.fav,...st.rec,...st.listes.flatMap(l=>l.ids),...Object.keys(st.keys)];if(u.some(i=>i.startsWith('b-')&&!pads.has(i)))await lireArchives();
+ // Un logo choisi qui manque : la page web attend d'abord la suite des logos, mais sans retenir les sons ajoutés
+ const l=logosArrives.then(async()=>{if(Object.values(st.icos).some(n=>!ICO[n])&&await lireLogos()){garderLogos();return true}});if(SUITE)l.then(x=>{if(x){dessiner();dessinerFond()}});else await l}

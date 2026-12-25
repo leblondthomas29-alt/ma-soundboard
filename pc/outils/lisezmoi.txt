@@ -1,4 +1,4 @@
-MA SOUNDBOARD 2.2
+MA SOUNDBOARD 2.2.1
 
 INSTALLER
 1. Fermez l'ancienne version si elle est ouverte.

@@ -6,7 +6,7 @@ Unicode true
 !include x64.nsh
 !include FileFunc.nsh
 !ifndef V
-  !define V "2.2.0"
+  !define V "2.2.1"
 !endif
 !define NOM "Ma soundboard"
 !define EXE "Ma soundboard.exe"
@@ -18,7 +18,7 @@ InstallDir "$LOCALAPPDATA\Programs\${NOM}"
 SetCompressor lzma
 SetCompressorDictSize 32
 ManifestDPIAware true
-BrandingText "${NOM} 2.2"
+BrandingText "${NOM} ${V}"
 VIProductVersion "${V}.0"
 VIAddVersionKey /LANG=1036 "ProductName" "${NOM}"
 VIAddVersionKey /LANG=1036 "FileDescription" "Installation de ${NOM}"
@@ -28,7 +28,7 @@ VIAddVersionKey /LANG=1036 "LegalCopyright" "Usage personnel"
 !define MUI_ICON "${RACINE}/icon.ico"
 !define MUI_UNICON "${RACINE}/icon.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${RACINE}/outils/installateur.bmp"
-!define MUI_WELCOMEPAGE_TITLE "Bienvenue dans ${NOM} 2.2"
+!define MUI_WELCOMEPAGE_TITLE "Bienvenue dans ${NOM} ${V}"
 !define MUI_WELCOMEPAGE_TEXT "Cliquez sur Installer.$\r$\n$\r$\nVos sons, vos favoris et vos réglages des versions précédentes sont gardés.$\r$\n$\r$\nVous pourrez ensuite supprimer les dossiers des anciennes versions."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES

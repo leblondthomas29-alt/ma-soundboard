@@ -13,8 +13,16 @@ def copier(a,b):
     else:shutil.copy(a,b)
 for d,oui,non,don in((A,'PC','WEB','pc'),(W,'WEB','PC','web')):
     open(d+'index.html','w').write(insec(garde(h,oui,non)).replace('@V@',V));copier(S+f'donnees_{don}.js',d+'donnees.js')
-    for f in ['style.css','icones.js','logos.json','audio.js','app.js','fond.js','logos.js','verif.js','depart.js','rubik.woff2']+(['pc.js','qr.js'] if oui=='PC' else []):
+    for f in ['style.css','logos.json','audio.js','app.js','fond.js','logos.js','verif.js','depart.js','rubik.woff2']+(['pc.js','qr.js'] if oui=='PC' else []):
         if os.path.exists(S+f):copier(S+f,d+f)
+# Logos : tous d'un coup pour le PC ; pour la page web, ceux du premier écran, puis le reste (icones2.js)
+t=open(S+'icones.js').read();tete,corps=t.split('const ICO=',1);ico=json.loads(corps.strip().rstrip(';'));ecrire=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('","','",\n"')
+dw=open(S+'donnees_web.js').read();sons=[json.loads(l.rstrip(',')) for l in re.search(r'^sons:\[\n(.*?)\n\]',dw,re.S|re.M).group(1).split('\n')]
+debut={'musical-notes'}|{e[10] for e in sons[:48]}|{n for n in ico if re.search(r'''["']'''+re.escape(n)+r'''["']''',dw[dw.index('\nscenes:'):] if '\nscenes:' in dw else '')}
+open(A+'icones.js','w').write(tete+'const ICO='+ecrire(ico)+",SUITE='';\n")
+open(W+'icones.js','w').write(tete+'const ICO='+ecrire({k:v for k,v in ico.items() if k in debut})+",SUITE='icones2.js';\n")
+open(W+'icones2.js','w').write(tete+'Object.assign(ICO,'+ecrire({k:v for k,v in ico.items() if k not in debut})+');\n')
+print('logos au premier écran',len(debut),'sur',len(ico))
 for f in os.listdir(S+'pc'):copier(S+'pc/'+f,A+f)   # processus principal et télécommande
 # Musiques et ambiances : Opus pour le PC, MP3 pour la page web
 L=os.environ.get('LIB','/tmp/claude-0/s/030500048425/scratchpad/lib')

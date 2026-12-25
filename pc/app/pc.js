@@ -15,6 +15,11 @@ async function lirePC(u,suivi){
 // Appareils : ac joue dans le casque ; dc mélange la voix et les sons vers le câble que Discord écoute
 const D={seul:false,cle:'',premier:true,defaut:false};
 const choisir=(l,v,f)=>l.find(d=>d.label===v)||f(l),vrai=d=>d.deviceId!=='default'&&d.deviceId!=='communications';
+// VB-CABLE n'a pas le même nom sur tous les PC : « CABLE Input », ou « Haut-parleurs (VB-Audio Virtual Cable) ». Les versions récentes ajoutent « CABLE In 16 Ch »
+const FIL=/vb-audio (virtual |hi-fi )?cable|cable(-[a-d])? (in|out)(put)?\b/i,fil=d=>FIL.test(d.label);
+const entreeFil=l=>l.find(d=>/cable(-[a-d])? input/i.test(d.label))||l.find(d=>fil(d)&&!/16 ?ch/i.test(d.label))||l.find(fil);
+const sortieFil=l=>{const e=l.filter(d=>d.kind==='audioinput'&&vrai(d));return e.find(d=>/cable(-[a-d])? output/i.test(d.label))||e.find(fil)};
+const nomFil=d=>!d||/^cable output/i.test(d.label)?'CABLE Output':d.label;
 async function appareils(){
  demarrer();
  if(!D.dc){
@@ -23,11 +28,11 @@ async function appareils(){
   B.sons.connect(t);B.fondD.connect(t);D.sons=dc.createGain();D.voix=dc.createGain();D.ecoute=dc.createAnalyser();D.sortie=dc.createAnalyser();D.fin=dc.createGain();
   dc.createMediaStreamSource(t.stream).connect(D.sons).connect(lim);D.voix.connect(lim);lim.connect(D.sortie);lim.connect(D.fin).connect(dc.destination);await dc.setSinkId({type:'none'})}
  let err='';try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){err='micro refusé ou absent'}
- const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'),O=tous.filter(d=>d.kind==='audiooutput');
+ const toutes=await navigator.mediaDevices.enumerateDevices(),tous=toutes.filter(vrai),I=tous.filter(d=>d.kind==='audioinput'&&!fil(d)),O=tous.filter(d=>d.kind==='audiooutput'),H=O.filter(d=>!fil(d));   // le câble n'est ni un micro ni un casque
  const mieux=l=>l.find(d=>/logitech|logi|g ?hub|g\d{3}|pro x/i.test(d.label)&&!CAB.test(d.label))||l.find(d=>!CAB.test(d.label));
- const mic=choisir(I,st.mic,mieux),casque=choisir(O,st.head,mieux),cable=choisir(O.filter(d=>d!==casque),st.cable,l=>l.find(d=>/cable input/i.test(d.label)));
+ const mic=choisir(I,st.mic,mieux),casque=choisir(H,st.head,mieux),cable=choisir(O.filter(d=>d!==casque),st.cable,entreeFil);
  const remplir=(i,l,s)=>$(i).replaceChildren(...(s?[]:[new Option('Aucun','')]),...l.map(d=>new Option(d.label||'Appareil',d.label,false,d===s)));
- remplir('dm',I,mic);remplir('dh',O,casque);remplir('dk',O.filter(d=>d!==casque),cable);
+ remplir('dm',I,mic);remplir('dh',H,casque);remplir('dk',O.filter(d=>d!==casque),cable);
  try{await ac.setSinkId(casque?casque.deviceId:'')}catch(e){err='casque indisponible'}
  try{await D.dc.setSinkId(cable?cable.deviceId:{type:'none'})}catch(e){err='câble indisponible'}
  if((mic?.deviceId||'')!==D.cle||!D.flux?.active){
@@ -36,7 +41,7 @@ async function appareils(){
  ac.resume();D.dc.resume();niveaux();
  const ok=!!(cable&&D.flux&&!err);$('b-disc').classList.toggle('ok',ok);
  $('ds').textContent=ok?'Prêt pour Discord':!cable?'Discord : il manque VB-CABLE':'Discord : '+(err||'aucun micro trouvé');
- $('dc-e').textContent=ok?'Tout est prêt : votre voix, vos sons et votre musique partent dans le câble. Dans Discord, le micro doit être « CABLE Output ».':!cable?'Vos amis n\'entendent pas encore vos sons : il manque VB-CABLE, le petit logiciel gratuit qui relie la soundboard à Discord. Vous, vous entendez déjà tout.':'Un problème bloque l\'envoi vers Discord : '+(err||'aucun micro trouvé')+'.';
+ $('dc-e').textContent=ok?'Tout est prêt : votre voix, vos sons et votre musique partent dans le câble. Dans Discord, le micro doit être « '+nomFil(sortieFil(toutes))+' ».':!cable?'Vos amis n\'entendent pas encore vos sons : il manque VB-CABLE, le petit logiciel gratuit qui relie la soundboard à Discord. Vous, vous entendez déjà tout.':'Un problème bloque l\'envoi vers Discord : '+(err||'aucun micro trouvé')+'.';
  $('gc').hidden=!!cable;
  // Après l'installation du câble, Windows y envoie souvent le son de tout le PC : jeux et vidéos deviennent muets et partent sur Discord
  const mal=!!cable&&CAB.test(toutes.find(d=>d.kind==='audiooutput'&&d.deviceId==='default')?.label||'');$('dc-d').hidden=!mal;if(mal&&!D.defaut){dire('Windows envoie le son de tout le PC dans le câble.',()=>ouvrir('d-disc'),'Corriger')}D.defaut=mal;return ok
@@ -141,11 +146,15 @@ async function telecommande(on){
 }
 $('tele').onclick=()=>telecommande(!tele);
 
-// Au premier lancement, télécharge les répliques pour qu'elles marchent ensuite sans Internet
+// Au premier lancement, télécharge les répliques pour qu'elles marchent ensuite sans Internet. Un site peut en refuser quelques-unes quand on va vite : on les redemande plus doucement
 async function telecharger(){
- const l=[...pads.values()].filter(p=>/^https/.test(p.src||'')&&!p.raw&&!p.la&&!p.arch&&!st.hid.includes(p.id));if(!l.length)return;let n=0,rate=0;const tot=l.length;
- await Promise.all([0,1,2,3].map(async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rate++}if(n%20===0&&n)$('mt').textContent='';if(tot>20&&(n+rate)%15===0)dire('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
- if(tot>20)dire(rate?rate+' sons n\'ont pas pu être téléchargés. Ils le seront au prochain lancement, avec Internet.':'Tous les sons sont prêts, même sans Internet.')
+ if(telecharger.va)return;let l=[...pads.values()].filter(p=>/^https/.test(p.src||'')&&!p.raw&&!p.la&&!p.arch&&!st.hid.includes(p.id));if(!l.length)return;telecharger.va=true;let n=0;const tot=l.length;
+ for(const [pause,ensemble] of [[0,4],[4000,2],[15000,1],[45000,1]]){
+  if(pause)await new Promise(r=>setTimeout(r,pause));const rates=[];
+  await Promise.all(Array.from({length:ensemble},async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rates.push(p)}if(!pause&&tot>20&&(n+rates.length)%15===0)dire('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
+  l=rates;if(!l.length||!n)break}   // rien du tout : pas d'Internet, inutile d'insister
+ telecharger.va=false;if(l.length)addEventListener('online',telecharger,{once:true});
+ if(tot>20)dire(l.length?l.length+' sons n\'ont pas pu être téléchargés. Ils le seront plus tard, avec Internet.':'Tous les sons sont prêts, même sans Internet.')
 }
 // « Tout vérifier », partie Windows : appareils, câble de Discord, touches, recherche, enregistrement, télécommande
 async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs}){
@@ -161,7 +170,7 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
   if(D.flux?.active){st.mute=false;niveaux();oui('Votre micro capte du son',await cr(D.ecoute,2500,.0004)>=0,'il ne capte rien : vérifiez l\'interrupteur du micro sur le casque')}
   await appui('Envoyer un son de test vers Discord','dt',()=>crete1(D.sortie)>.05);await dodo(450);
   // Le vrai trajet : un son envoyé dans CABLE Input doit ressortir de CABLE Output, là où Discord écoute
-  if(cable){const s=(await navigator.mediaDevices.enumerateDevices()).find(d=>d.kind==='audioinput'&&/cable output/i.test(d.label));let f=null,pb='« CABLE Output » n\'est pas dans la liste : redémarrez le PC';
+  if(cable){const s=sortieFil(await navigator.mediaDevices.enumerateDevices());let f=null,pb='« CABLE Output » n\'est pas dans la liste : redémarrez le PC';
    if(s)try{st.mute=true;niveaux();f=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:s.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false}});const a=D.dc.createAnalyser(),src=D.dc.createMediaStreamSource(f);src.connect(a);D.fin.gain.setValueAtTime(1,D.dc.currentTime);await dodo(200);const bruit=crete1(a);$('dt').click();pb=await jusqua(()=>crete1(a)>Math.max(.02,bruit*2),2500)<0?'rien ne ressort du câble : redémarrez le PC':'';src.disconnect()}catch(e){pb='le câble ne répond pas ('+(e.message||e.name)+')'}finally{f?.getTracks().forEach(t=>t.stop());D.fin.gain.setValueAtTime(0,D.dc.currentTime)}
    noter('Le son traverse le câble jusqu\'à Discord',pb)}
   if($('dc-d').hidden)R.vus.add('dc-w');else{lieu.length=0;await appui('Ouvrir les réglages de Windows','dc-w',()=>lieu[0]==='son')}await ferme('d-disc');
