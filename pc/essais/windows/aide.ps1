@@ -9,6 +9,7 @@ public class W{
  [DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);
  [DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")]public static extern bool ShowWindow(IntPtr h,int n);
+ [DllImport("user32.dll")]public static extern bool IsIconic(IntPtr h);
  [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
  [DllImport("user32.dll")]public static extern bool SetProcessDPIAware();
@@ -20,7 +21,7 @@ function Ecran($f){$b=[System.Windows.Forms.SystemInformation]::VirtualScreen;$i
 function Touches([byte[]]$k){foreach($x in $k){[W]::keybd_event($x,0,0,$z);Start-Sleep -Milliseconds 25};[array]::Reverse($k);foreach($x in $k){[W]::keybd_event($x,0,2,$z);Start-Sleep -Milliseconds 15}}
 function Souris($x,$y){[void][W]::SetCursorPos($x,$y);Start-Sleep -Milliseconds 80;[W]::mouse_event(2,0,0,0,$z);Start-Sleep -Milliseconds 70;[W]::mouse_event(4,0,0,0,$z)}
 function Devant(){$s=New-Object Text.StringBuilder 300;[void][W]::GetWindowText([W]::GetForegroundWindow(),$s,300);$s.ToString()}
-function Amener($t){$p=Get-Process|Where-Object{$_.MainWindowTitle -like $t}|Select-Object -First 1;if(!$p){return 'fenetre absente'};[W]::keybd_event(0x12,0,0,$z);[W]::keybd_event(0x12,0,2,$z);[void][W]::ShowWindow($p.MainWindowHandle,9);[void][W]::SetForegroundWindow($p.MainWindowHandle);Start-Sleep -Milliseconds 300;Devant}
+function Amener($t){$p=Get-Process|Where-Object{$_.MainWindowTitle -like $t}|Select-Object -First 1;if(!$p){return 'fenetre absente'};if([W]::GetForegroundWindow() -eq $p.MainWindowHandle){return Devant};[W]::keybd_event(0x87,0,0,$z);[W]::keybd_event(0x87,0,2,$z);if([W]::IsIconic($p.MainWindowHandle)){[void][W]::ShowWindow($p.MainWindowHandle,9)};[void][W]::SetForegroundWindow($p.MainWindowHandle);Start-Sleep -Milliseconds 300;Devant}
 function Appareils(){Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction SilentlyContinue|ForEach-Object{"$($_.Status) $($_.FriendlyName)"}}
 while($null -ne ($l=[Console]::In.ReadLine())){
  try{$r=(Invoke-Expression $l 2>&1|Out-String -Width 400).TrimEnd();if($r){[Console]::Out.WriteLine($r)}}catch{[Console]::Out.WriteLine('ERREUR '+$_)}
