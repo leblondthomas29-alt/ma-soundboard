@@ -126,7 +126,7 @@ def main():
         os.makedirs(os.path.dirname(p),exist_ok=True)
         open(p,'w').write('// Fichier produit par outils/catalogue.py\nconst DATA={\n// id, nom, catégorie, groupe, fichier, touche F, qui, gain (dB), début (s), fin (s), icône\nsons:'+j(son)+',\n// id, nom, humeur, fichier, durée, titre d\'origine, auteur\nmusiques:'+j(M)+',\n// id, nom, icône\nhumeurs:'+j(H)+',\n// id, nom, groupe, fichier, durée de la boucle, icône, meilleur départ (s)\nambiances:'+j(A)+',\n// id, nom, groupe, icône, humeur, ambiances (volume), bruits vivants\nscenes:'+j(S)+',\ncredits:'+j(CREDITS)+',\nalias:'+json.dumps(ALIAS,ensure_ascii=False,separators=(',',':'))+',\n// anciens noms, pour reconnaître un pad renommé\nvieux:'+json.dumps(VX,ensure_ascii=False,separators=(',',':'))+',\nnbArchives:'+str(len(arch))+f',ext:"{ext}"\n}};\n')
     ecrire(P+'/src/donnees_pc.js',pcS,aPC,'.opus');ecrire(P+'/src/donnees_web.js',webS,aW,'.mp3')
-    open(P+'/app/archives.json','w').write(j(aPC));open(WEB+'archives.json','w').write(j(aW))
+    open(P+'/app/archives.json','w').write(j(aPC));subprocess.run(['python3',P+'/outils/archives_web.py'],check=True)   # la page : les mêmes en mono, réunies dans sons/a*.mp3
     print(len(J),'sons',len(aPC),'archives',len(M),'musiques',len(A),'ambiances',len(S),'scenes',len(ico),'icones au départ',len(LOGOS),'logos')
     from collections import Counter;print(Counter((e[2],e[3]) for e in pcS))
     for e,r in zip(pcS,R):

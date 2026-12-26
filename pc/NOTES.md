@@ -20,8 +20,9 @@
 - **« Copier tous les sons »** (Réglages) : `copierTout` (src/pc.js) et `copier` (src/pc/main.js) écrivent un fichier par son dans `Téléchargements/Ma soundboard/<catégorie>/<titre>/`, avec des noms que Windows accepte (`joli`, `chemin`).
 - `decale` (donnees_pc.js) : 26 mèmes de la 2.2.3 ont maintenant un fichier coupé au début ; les découpes choisies avant suivent, une fois (`st.refaits=250`).
 - Doublons cherchés par empreinte sonore sur toute la liste, puis en comparant les ondes. Écartés exprès : insultes, sons sexuels, voix d'enfants ou de particuliers, extraits politiques haineux.
+- **Taille de la page : 256 Mio au plus en tout** (refus HTTP 422 au-delà). La page 2.5 fait 254,5 Mo (401 fichiers, version 1798305134-b78e ; la 2.2.3 est la 1798298624-06a4). Pour tenir, les 482 autres répliques de Kaamelott sont passées en mono par `outils/archives_web.py` (`web/sons/a00-…mp3` à `a22-…mp3`, 12,8 Mo au lieu de 33 ; même durée, même force, ressemblance au moins 0,978). Il reste environ 14 Mo : la prochaine grosse place à gagner est `web/fond` (173 Mo).
 - Mise à jour depuis la 2.2.3 : impossible toute seule (il faudrait mettre les sons dans l'espace public). L'application 2.2.3 dit de reprendre le zip complet (`base` = 2.5.0).
-- Essais ajoutés : `app_complet.js` (I, N : chaque son lu dans l'application, sans Internet, force et début contrôlés), `app_copie.js`, et dans `ancien20.js`/`app_de20.js` le passage depuis la 2.2.3 (`VIEUX=v223/app`, copie du commit 18dcfdb). `app_reprise.js` (reprises de téléchargement) n'a plus de raison d'être.
+- Essais ajoutés : `web_archives.js` (les 482 autres répliques de la page), `app_complet.js` (I, N : chaque son lu dans l'application, sans Internet, force et début contrôlés), `app_copie.js`, et dans `ancien20.js`/`app_de20.js` le passage depuis la 2.2.3 (`VIEUX=v223/app`, copie du commit 18dcfdb). `app_reprise.js` (reprises de téléchargement) n'a plus de raison d'être.
 
 ## 2.2.3 (26/12/2026) : mises à jour automatiques et mèmes
 - Demandes : « à chaque fois c'est compliqué de télécharger une version », « un bouton pour qu'il vérifie à chaque fois si on met une mise à jour », « tous les meilleurs mèmes des 5 dernières années et jusqu'à 2000 ».
@@ -101,10 +102,10 @@
 - Choix gardés dans `sb1` (`icos`, `cols`) ; dessins absents du départ dans `sb1l`.
 
 ## Construire
-1. `python3 outils/catalogue.py` (choix des sons, musiques, ambiances, scènes, crédits) → `src/donnees_pc.js`, `src/donnees_web.js`, `archives.json`.
+1. `python3 outils/catalogue.py` (choix des sons, musiques, ambiances, scènes, crédits) → `src/donnees_pc.js`, `src/donnees_web.js`, `archives.json`. `python3 outils/archives_web.py` refait seul les lots d'archives de la page.
 2. `python3 outils/construire.py` → `app/` (PC, Opus) et `/home/user/soundboard/` (page, MP3 ; sons réunis dans `lots/`). Ajoute les espaces insécables.
 3. `outils/paquet.sh` (5 min, à lancer en arrière-plan) → dossier Windows, installateur, zip. `outils/paquet.sh dossier` pour le dossier seul.
-4. Page : `list_files`, puis publier d'abord l'audio (64 Mio au plus par envoi), `index.html` en dernier. `v2/` ne se publie pas.
+4. Page : `list_files`, puis publier d'abord l'audio (64 Mio et 256 chemins au plus par envoi, ajouts et retraits compris ; 256 Mio au plus pour la page entière), `index.html` en dernier. `v2/` et `sons/` hors `sons/a*` ne se publient pas.
 
 ## Essais (dossier `essais/`)
 - Page : `node essais/web_fonctions.js`, `web_fond.js`, `web_recherche.js`, `web_logos.js`, `web_vues.js 0` et `1`, `web_csp.js`, `web_lent.js`, `web_coupe.js`, `web_sons.js <sons|mus|amb|scenes> i n`.

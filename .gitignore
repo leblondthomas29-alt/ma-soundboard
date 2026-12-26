@@ -4,4 +4,4 @@ __pycache__/
 *.log
 # répliques une par une : déjà réunies dans les lots
 web/sons/*
-!web/sons/lot*.mp3
+!web/sons/a[0-9][0-9]-*.mp3
