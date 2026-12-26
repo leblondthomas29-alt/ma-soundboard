@@ -226,7 +226,7 @@ $('rec').onclick=async()=>{
 // Télécommande sur le téléphone
 let tele=null,et=0,dern='';
 function listeTele(){const o={
- cats:[['Favoris',st.fav.map(i=>pads.get(i)).filter(Boolean)],...st.listes.map(l=>[l.n,l.ids.map(i=>pads.get(i)).filter(Boolean)]),...Object.keys(COUL).map(c=>[c,[...pads.values()].filter(p=>p.cat===c&&!p.arch),titres(c)])].map(([n,l,t])=>({n,l:l.filter(p=>!st.hid.includes(p.id)).map(p=>[p.id,p.nom,coul(p),logoDe(p),p.qui||'',+phrase(p),t?.includes(p.grp)?p.grp:''])})).filter(c=>c.l.length),
+ cats:[['Favoris',st.fav.map(i=>pads.get(i)).filter(Boolean)],...st.listes.map(l=>[l.n,l.ids.map(i=>pads.get(i)).filter(Boolean).sort((a,b)=>l.sg.indexOf(l.sub[a.id])-l.sg.indexOf(l.sub[b.id])),p=>l.sub[p.id]||'']),...Object.keys(COUL).map(c=>{const t=titres(c);return[c,[...pads.values()].filter(p=>p.cat===c&&!p.arch),p=>t.includes(p.grp)?p.grp:'']})].map(([n,l,t])=>({n,l:l.filter(p=>!st.hid.includes(p.id)).map(p=>[p.id,p.nom,coul(p),logoDe(p),p.qui||'',+phrase(p),t?t(p):''])})).filter(c=>c.l.length),
  scenes:[...st.scenes,...SCENES.values()].map(s=>[s.id,s.n,coulScene(s),logoScene(s)]),mus:mus.map(t=>[t.id,t.name,coulMus(t),logo(t.id)]),
  hum:[...humeurs.values()].map(h=>['h-'+h.id,h.nom,CH[h.id],h.ico]),amb:[...ambs.values()].map(a=>[a.id,a.nom,'#4b3f52',a.ico])};
  // Le téléphone a déjà les logos du catalogue : on lui envoie seulement le dessin des autres
@@ -249,7 +249,7 @@ async function telecommande(on){
 $('tele').onclick=()=>telecommande(!tele);
 
 // « Copier tous les sons » : un fichier par son, rangé par catégorie et par titre dans Téléchargements\\Ma soundboard. Les sons ajoutés en font partie
-const dossierDe=p=>p.cat==='Kaamelott'||p.grp?[p.cat,p.grp]:[p.cat];
+const dossierDe=p=>{const l=!p.src&&st.listes.find(l=>l.ids.includes(p.id));return l?[l.n,l.sub[p.id]].filter(Boolean):p.cat==='Kaamelott'||p.grp?[p.cat,p.grp]:[p.cat]};   // vos sons vont dans le dossier de votre catégorie
 async function sorte(b){const u=new Uint8Array(await b.slice(0,12).arrayBuffer()),t=String.fromCharCode(...u);return t.startsWith('RIFF')?'wav':t.startsWith('OggS')?'ogg':t.startsWith('fLaC')?'flac':u[0]===0x1a&&u[1]===0x45?'webm':t.slice(4,8)==='ftyp'?'m4a':'mp3'}
 async function copierTout(){
  if(copierTout.va)return;copierTout.va=true;const b=$('co'),dit=t=>b.textContent=t,oui=r=>{if(r.err)throw Error(r.err);return r.ok};b.disabled=true;let n=0;
@@ -263,7 +263,7 @@ async function copierTout(){
 }
 $('co').onclick=copierTout;
 // Mises à jour : l'application cherche à l'ouverture, puis toutes les 4 heures. Elles s'installent d'un clic, ou toutes seules à l'ouverture suivante
-const MJ={e:'',ici:'2.5',v:'',pct:0,avant:false,notes:[],err:''},court=v=>v.replace(/^(\d+\.\d+)\.0$/,'$1');   // 2.5.0 s'écrit 2.5
+const MJ={e:'',ici:'2.5.1',v:'',pct:0,avant:false,notes:[],err:''},court=v=>v.replace(/^(\d+\.\d+)\.0$/,'$1');   // 2.5.0 s'écrit 2.5
 function montrerMaj(x){
  Object.assign(MJ,x);const p=MJ.e==='prete',occupe=MJ.e==='cherche'||MJ.e==='charge',v='version '+court(MJ.v),ici='la version '+court(MJ.ici);
  $('b-maj').textContent=p?'Mise à jour prête':'Mises à jour';$('b-maj').classList.toggle('neuf',p);

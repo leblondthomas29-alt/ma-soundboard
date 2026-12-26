@@ -21,9 +21,16 @@ for(const b of document.querySelectorAll('[data-i]'))icone(b,b.dataset.i);
 
 // Les catégories, dans l'ordre, avec leur couleur
 const COUL={'Banquet du roi':'#c9a6ff','Kaamelott':'#5fc9f3','Christ cosmique':'#ffd84a','Mèmes':'#ff8a5c','Mèmes français':'#8fb8ff','Films français':'#ff9b9b','Télé et politique':'#f7b267','Films et séries':'#b8e06a','Dessins animés':'#7fe0d0','Jeux vidéo':'#8fdca0','Musiques':'#e29bff','Sport':'#d3e35f','Téléphone et PC':'#9fd0ff','Bruitages':'#ffcf8a','Mes sons':'#ff9fc4'};
-const ORIGINES=['Téléchargés','Mes fichiers','Enregistrés'];   // titres de « Mes sons » : d'où vient chaque son ajouté
+const ORIGINES=['Téléchargés','Mes fichiers','Enregistrés','Dossiers importés'];   // titres de « Mes sons » : d'où vient chaque son ajouté
 const CG={'Arrivée du roi':'#ffd84a','À table':'#ffa95c','Réactions':'#ff9fc4','Complot':'#c9a6ff','Combat':'#ff8d7d','Bêtes et magie':'#8fdca0'};
-const famille=p=>p.cat==='Banquet du roi'&&CG[p.grp]||COUL[p.cat]||'#ff9fc4',coul=p=>st.cols[p.id]||famille(p);
+// Vos catégories (categories.js). etq : pour chaque son rangé, le nom et la couleur de sa première catégorie, et les mots à chercher
+let etq=new Map();
+function relier(){
+ const a=etq;etq=new Map();
+ st.listes.forEach((l,k)=>{l.sg||=[];l.sub||={};l.c||=TEINTES[0][k%7][1];for(const i of l.ids){const t=l.n+' '+(l.sub[i]||''),e=etq.get(i);if(e)e.t+=' '+t;else etq.set(i,{n:l.n,c:l.c,t})}});
+ for(const i of new Set([...a.keys(),...etq.keys()]))if(a.get(i)?.t!==etq.get(i)?.t){const p=pads.get(i);if(p)p.txn=p.phn=null}
+}
+const famille=p=>p.cat==='Mes sons'&&etq.get(p.id)?.c||p.cat==='Banquet du roi'&&CG[p.grp]||COUL[p.cat]||'#ff9fc4',coul=p=>st.cols[p.id]||famille(p);
 
 // Réglages gardés sur l'appareil. Les noms d'avant la version 2 sont conservés.
 const DEF={v:0,mode:'sons',cat:'Tout',grp:{},vol:100,svol:100,mvol:60,avol:80,rate:100,fx:'Normal',solo:false,rep:'stop',fav:[],loop:[],keys:{},pv:{},trim:{},gn:{},noms:{},hid:[],rec:[],listes:[],scenes:[],duck:true,dukv:false,viv:true,mdis:true,mloop:false,icos:{},cols:{},mpos:{},mcut:{},mcur:'',ong:'Scènes',hum:'banquet',fond:{},stop:PC?'Control+F12':'Escape',mkey:PC?'Control+Alt+P':'m',nkey:'',mukey:'',nomsLus:false,mic:'',head:'',cable:'',mv:100,cv:80,mute:false,haut:false,tele:false,vuDisc:false,maj:true,vue:''};
@@ -53,7 +60,9 @@ addEventListener('pagehide',ecrire);document.addEventListener('visibilitychange'
 // Fichiers ajoutés et sons téléchargés, gardés dans IndexedDB (s : sons, m : musiques)
 const base=new Promise((ok,no)=>{try{const r=indexedDB.open('soundboard',2);r.onupgradeneeded=()=>{for(const n of ['s','m'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});base.catch(()=>{});
 const tx=async(m,f,S='s')=>{const d=await base;return new Promise((ok,no)=>{const t=d.transaction(S,m),r=f(t.objectStore(S));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
-const fiche=p=>({id:p.id,name:p.nom0||p.nom,raw:p.raw,big:!!p.gros,dur:p.dur||0,de:p.grp});
+const fiche=p=>({id:p.id,name:p.nom0||p.nom,raw:p.raw,big:!!p.gros,dur:p.dur||0,de:p.grp,...(p.src?{}:{a:p.a,z:p.z,g:p.g,to:p.to})});
+// Garde un son ajouté, puis lit la copie : l'original peut être déplacé ou supprimé, et rien ne reste en mémoire
+const enregistrer=async p=>{await tx('readwrite',s=>s.put(fiche(p)));p.raw=(await tx('readonly',s=>s.get(p.id)))?.raw||p.raw;p.la=true};
 
 // Reçoit un fichier au fil de l'eau ; on abandonne après 30 secondes sans rien recevoir
 async function couler(u,recu,lien){
@@ -109,18 +118,18 @@ const listeDe=n=>st.listes.find(l=>l.n===n);
 let q='',toutArch=false;
 const CATS=()=>['Tout','Favoris','Récents','Mes sons',...st.listes.map(l=>l.n),...Object.keys(COUL).filter(c=>c!=='Mes sons')];
 const puce=(t,on,f,c)=>el('button',{txt:t,'aria-pressed':on,onclick:f,...(c?{style:'--c:'+c}:{})});
-// Une rangée de boutons n'est refaite que si ses noms changent ; sinon, on change seulement celui qui est enfoncé
-function rangee(o,l,cur,f,c=()=>''){const s=l.join('\n');if(o._s!==s){o._s=s;o.replaceChildren(...l.map(n=>puce(n,false,e=>f(n,e.currentTarget),c(n))))}l.forEach((n,i)=>pose(o.children[i],'aria-pressed',n===cur))}
+// Une rangée de boutons n'est refaite que si ses noms ou ses couleurs changent ; sinon, on change seulement celui qui est enfoncé. plus : un bouton de plus, à la place plus.i
+function rangee(o,l,cur,f,c=()=>'',plus){const s=l.map(n=>n+'\t'+(c(n)||'')).join('\n')+(plus?'\n+'+plus.i:'');if(o._s!==s){o._s=s;o._b=l.map(n=>puce(n,false,e=>f(n,e.currentTarget),c(n)));const k=[...o._b];if(plus)k.splice(plus.i,0,plus.b());o.replaceChildren(...k)}l.forEach((n,i)=>pose(o._b[i],'aria-pressed',n===cur))}
 const GRP={};for(const e of DATA.sons)if(e[3]&&!(GRP[e[2]]||=[]).includes(e[3]))GRP[e[2]].push(e[3]);
 // Les titres d'une catégorie (ceux qui ont encore des sons, s'il y en a plusieurs), et celui qui est choisi
-const titres=c=>{const l=c==='Mes sons'?ORIGINES:GRP[c];if(!l)return[];const v=new Set();for(const p of visibles())if(p.cat===c)v.add(p.grp);const r=l.filter(t=>v.has(t));return r.length>1?r:[]};
+const titres=c=>{const L=listeDe(c);if(L)return L.sg||[];const l=c==='Mes sons'?ORIGINES:GRP[c];if(!l)return[];const v=new Set();for(const p of visibles())if(p.cat===c)v.add(p.grp);const r=l.filter(t=>v.has(t));return r.length>1?r:[]};
 const titre=()=>titres(st.cat).includes(st.grp[st.cat])?st.grp[st.cat]:'Tout';
 // Nombre de sons de chaque catégorie, affiché dans la colonne de gauche sur grand écran
 function compter(){const n={Tout:0},la=l=>l.filter(i=>pads.has(i)&&!st.hid.includes(i)).length;for(const p of visibles())if(!p.arch){n.Tout++;n[p.cat]=(n[p.cat]||0)+1}n.Favoris=la(st.fav);for(const l of st.listes)n[l.n]=la(l.ids);for(const b of $('cats').children)pose(b,'data-n',n[b.textContent]||'')}
 function dessinerFiltres(){
- rangee($('cats'),CATS(),q?'':st.cat,(c,b)=>{montrer(b);st.cat=c;q=$('q').value='';toutArch=false;sauver();dessiner()},n=>COUL[n]);compter();
- const G=titres(st.cat);$('grps').hidden=!!q||!G.length;if(!G.length||q)return;
- if($('grps')._c!==st.cat){$('grps')._c=st.cat;$('grps')._s=''}rangee($('grps'),['Tout',...G],titre(),(g,b)=>{montrer(b);st.grp[st.cat]=g;sauver();dessiner()},g=>CG[g]||COUL[st.cat])
+ rangee($('cats'),CATS(),q?'':st.cat,(c,b)=>{montrer(b);st.cat=c;q=$('q').value='';toutArch=false;sauver();dessiner()},n=>listeDe(n)?.c||COUL[n],{i:4+st.listes.length,b:()=>el('button',{class:'plus',txt:'+ Nouvelle catégorie',onclick:()=>editer()})});compter();
+ const L=listeDe(st.cat),G=titres(st.cat);$('grps').hidden=!!q||!G.length&&!L;if(!G.length&&!L||q)return;
+ if($('grps')._c!==st.cat){$('grps')._c=st.cat;$('grps')._s=''}rangee($('grps'),['Tout',...G],titre(),(g,b)=>{montrer(b);st.grp[st.cat]=g;sauver();dessiner()},g=>L?.c||CG[g]||COUL[st.cat],L&&{i:G.length+1,b:()=>el('button',{class:'plus',txt:'+ Sous-catégorie',onclick:()=>editer(listeDe(st.cat),{sous:true})})})
 }
 // Fait défiler la rangée de boutons, sans bouger la page
 const montrer=b=>{const r=b?.parentNode;if(r&&r.scrollWidth>r.clientWidth)r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -130,11 +139,11 @@ const PETITS=new Set('le la les un une des du de au aux et en est ce qui que sur
 function ecart(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const l=[i];for(let j=1;j<=b.length;j++)l[j]=Math.min(p[j]+1,l[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=l}return p[b.length]}
 const proche=(w,m)=>{const n=w.length>7?2:w.length>4?1:0;return m===w||w.length>3&&m.startsWith(w)||n>0&&Math.abs(w.length-m.length)<=n&&ecart(w,m)<=n};
 let flou=false;
-const texte=p=>{if(p.txn!==p.nom){p.txn=p.nom;p.tx=norm([p.nom,p.qui,p.grp,p.cat].join(' '))}return p.tx};
+const texte=p=>{if(p.txn!==p.nom){p.txn=p.nom;p.tx=norm([p.nom,p.qui,p.grp,p.cat,etq.get(p.id)?.t].join(' '))}return p.tx};
 function trouver(v,q){
  const m=norm(q).split(/\s+/).filter(Boolean),l=v.filter(p=>{const t=texte(p);return m.every(w=>t.includes(w))});if(l.length)return l;
  const k=[...new Set(norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>1&&!PETITS.has(w)).map(phon).filter(w=>w.length>1))],bloc=k.join('');if(!k.length)return[];
- const n=v.map(p=>{if(p.phn!==p.nom){p.phn=p.nom;p.ph=phon([p.nom,p.qui,p.grp,p.cat].join(' ')).split(' ')}return[p,k.filter(w=>p.ph.some(x=>proche(w,x))).length||(bloc.length>4&&p.ph.join('').includes(bloc)?k.length:0)]}),max=Math.max(...n.map(x=>x[1]));
+ const n=v.map(p=>{if(p.phn!==p.nom){p.phn=p.nom;p.ph=phon([p.nom,p.qui,p.grp,p.cat,etq.get(p.id)?.t].join(' ')).split(' ')}return[p,k.filter(w=>p.ph.some(x=>proche(w,x))).length||(bloc.length>4&&p.ph.join('').includes(bloc)?k.length:0)]}),max=Math.max(...n.map(x=>x[1]));
  flou=true;return max?n.filter(x=>x[1]===max).map(x=>x[0]):[]   // ceux qui ont le plus de mots en commun
 }
 function choix(){
@@ -142,7 +151,7 @@ function choix(){
  flou=false;if(q)return trouver(v,q);
  if(st.cat==='Favoris')return st.fav.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
  if(st.cat==='Récents')return st.rec.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
- const l=listeDe(st.cat);if(l)return l.ids.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
+ const l=listeDe(st.cat);if(l){const s=titre(),h=new Set(st.hid),r=l.ids.map(i=>pads.get(i)).filter(p=>p&&!h.has(p.id)&&(s==='Tout'||l.sub[p.id]===s)),o=p=>l.sg.indexOf(l.sub[p.id]);return s==='Tout'&&l.sg.length?r.sort((a,b)=>o(a)-o(b)):r}   // d'abord les sons sans sous-catégorie
  const g=titre(),r=v.filter(p=>(st.cat==='Tout'||p.cat===st.cat)&&(!p.arch||toutArch&&st.cat==='Kaamelott')&&(st.cat==='Tout'||g==='Tout'||p.grp===g));
  return st.cat==='Mes sons'?r.sort((a,b)=>ORIGINES.indexOf(a.grp)-ORIGINES.indexOf(b.grp)):r
 }
@@ -151,8 +160,9 @@ let aff,favs,bcls;
 const MOULE=el('div',{class:'cell'},el('button',{class:'pad'},el('u')),el('button',{class:'ic ht'},svg('coeur')),el('button',{class:'ic dt','aria-haspopup':'menu'},svg('points')));
 function cellule(p){
  const k=toucheActive(p,aff),bcl=bcls.has(p.id),fav=favs.has(p.id),co=coul(p),lo=logoDe(p),qui=p.qui===p.grp&&p.cat===st.cat&&!q?'':p.qui,s=p.nom+'\n'+co+lo+k+bcl+!qui;let c=p.cel;   // pas « Star Wars » sous chaque pad du titre « Star Wars »
- if(!c){const e=MOULE.cloneNode(true);e.dataset.id=p.id;c=p.cel={e,pad:e.children[0],u:e.children[0].firstChild,ht:e.children[1],dt:e.children[2],s:'',f:null};oeil.observe(e);if(p.pend)c.pad.classList.add('ld');if(voix.length)allumer1(p)}
+ if(!c){const e=MOULE.cloneNode(true);e.dataset.id=p.id;c=p.cel={e,pad:e.children[0],u:e.children[0].firstChild,ht:e.children[1],dt:e.children[2],s:'',f:null,pr:-1};oeil.observe(e);if(p.pend)c.pad.classList.add('ld');if(voix.length)allumer1(p)}
  if(c.f!==fav)c.ht.setAttribute('aria-pressed',c.f=fav);
+ const pr=tri?+dansTri(p):-1;if(c.pr!==pr){c.pr=pr;c.e.classList.toggle('pris',pr===1);if(pr<0)c.pad.removeAttribute('aria-pressed');else c.pad.setAttribute('aria-pressed',pr===1)}   // on choisit les sons d'une catégorie
  if(c.s!==s){
   c.s=s;c.pad.style.setProperty('--c',co);c.pad.title=p.nom+(p.qui?' ('+p.qui+')':'');c.ht.setAttribute('aria-label','Favori : '+p.nom);c.dt.setAttribute('aria-label','Options : '+p.nom);
   c.pad.replaceChildren(...[svg(lo),el('b',{txt:p.nom}),qui&&el('small',{txt:qui}),k&&el('kbd',{txt:nomTouche(k).replaceAll(' + ','+')}),bcl&&el('small',{txt:'En boucle'}),c.u].filter(Boolean))
@@ -162,7 +172,7 @@ function cellule(p){
 const etats=()=>{aff=affectations();favs=new Set(st.fav);bcls=new Set(st.loop)},majPad=p=>{etats();if(p.cel)cellule(p)};
 $('pads').addEventListener('click',e=>{
  const b=e.target.closest('button'),p=pads.get(b?.closest('.cell')?.dataset.id);if(!p)return;
- if(b===p.cel.pad)jouer(p);else if(b===p.cel.ht)aimer(p);else{e.stopPropagation();menuSon(p,b)}
+ if(b===p.cel.pad)presser(p);else if(b===p.cel.ht)aimer(p);else{e.stopPropagation();menuSon(p,b)}
 });
 const LARGES=new Set(['Kaamelott','Christ cosmique','Mèmes français','Films français','Télé et politique']),phrase=p=>LARGES.has(p.cat);   // une réplique demande un pad plus large
 // Met ces éléments dans cet ordre, en ne déplaçant que le nécessaire
@@ -175,18 +185,19 @@ function poser(n){
  for(const b of plan){
   if(r<=0)break;if(!b.l){l.push(b.e);continue}
   let s=secs.get(b.t);if(!s){const g=el('div',{class:'grille'});s={e:el('section',{class:'sec'},b.t&&el('h2',{txt:b.t}),g),g};secs.set(b.t,s)}
-  s.g.className='grille'+(b.l.some(phrase)?' phrases':'');s.e.style.setProperty('--c',famille(b.l[0]));
+  s.g.className='grille'+(b.l.some(phrase)?' phrases':'');s.e.style.setProperty('--c',b.k||famille(b.l[0]));
   b.c||=[];while(b.c.length<b.l.length&&b.c.length<r)b.c.push(cellule(b.l[b.c.length]));ranger(s.g,b.c);r-=b.l.length;l.push(s.e)
  }
  ranger($('pads'),l);if(r<=0)suitePose=requestAnimationFrame(()=>poser(n+45))
 }
 function dessiner(){
  etats();dessinerFiltres();const l=choix();plan=[];
- const rangees=!q&&(st.cat==='Favoris'||st.cat==='Récents'||listeDe(st.cat)),note=t=>el('p',{class:'note',txt:t}),net=()=>el('div',{class:'btns'},el('button',{class:'or',txt:'Chercher « '+q+' » sur Internet',onclick:()=>PC.chercher(q)}));
+ const L=!q&&listeDe(st.cat),rangees=!q&&(st.cat==='Favoris'||st.cat==='Récents'),note=t=>el('p',{class:'note',txt:t}),net=()=>el('div',{class:'btns'},el('button',{class:'or',txt:'Chercher « '+q+' » sur Internet',onclick:()=>PC.chercher(q)}));
  if(flou&&l.length)plan.push({e:note('Aucun son avec « '+q+' ». Voici ce qui ressemble :')});
- const parT=new Map(),miens=titres('Mes sons').length;for(const p of l){const t=rangees?'':q&&p.arch?'Autres répliques de Kaamelott':(st.cat==='Tout'||q)&&p.cat!=='Banquet du roi'?p.cat:p.cat==='Mes sons'&&!miens?'':p.grp||'';let b=parT.get(t);if(!b){b={t,l:[]};parT.set(t,b);plan.push(b)}b.l.push(p)}
+ if(L&&!tri)plan.push({e:barreCat(L)});
+ const parT=new Map(),miens=titres('Mes sons').length;for(const p of l){const t=rangees?'':L?L.sub[p.id]||'':(st.cat==='Tout'||q)&&p.cat==='Mes sons'?etq.get(p.id)?.n||p.cat:q&&p.arch?'Autres répliques de Kaamelott':(st.cat==='Tout'||q)&&p.cat!=='Banquet du roi'?p.cat:p.cat==='Mes sons'&&!miens?'':p.grp||'';let b=parT.get(t);if(!b){b={t,l:[],k:L&&L.c};parT.set(t,b);plan.push(b)}b.l.push(p)}
  if(!q&&st.cat==='Kaamelott'&&!toutArch&&titre()==='Tout')plan.push({e:el('div',{class:'sec'},note('Les répliques longues ou moins connues sont rangées à part. Elles restent dans la recherche.'),el('div',{class:'btns',style:'margin-top:10px'},el('button',{txt:'Voir les '+DATA.nbArchives+' autres répliques',onclick:async()=>{if(await lireArchives()){toutArch=true;dessiner()}else dire('Vérifiez votre connexion Internet.')}})))});
- if(!l.length)plan.push({e:el('div',{},el('p',{class:'vide',txt:q?'Aucun son ne correspond à « '+q+' ».':st.cat==='Favoris'?'Aucun favori. Touchez le cœur d\'un pad pour le retrouver ici.':st.cat==='Récents'?'Les derniers sons joués apparaîtront ici.':listeDe(st.cat)?'Cette liste est vide. Touchez ⋮ sur un pad, puis « Régler le son », pour l\'ajouter ici.':st.cat!=='Mes sons'?'Vous avez supprimé tous ces sons. Pour les retrouver : Réglages, puis « Remettre les sons supprimés ».':'Aucun son ajouté. Touchez « Ajouter un son » pour choisir un fichier.'}),q&&PC&&net())});
+ if(!l.length)plan.push({e:el('div',{},el('p',{class:'vide',txt:q?'Aucun son ne correspond à « '+q+' ».':st.cat==='Favoris'?'Aucun favori. Touchez le cœur d\'un pad pour le retrouver ici.':st.cat==='Récents'?'Les derniers sons joués apparaîtront ici.':L?'Rien ici pour le moment. Touchez « Choisir des sons » pour en prendre dans la soundboard, ou « Ajouter » pour vos fichiers.':st.cat!=='Mes sons'?'Vous avez supprimé tous ces sons. Pour les retrouver : Réglages, puis « Remettre les sons supprimés ».':'Aucun son ajouté. Touchez « Ajouter un son » pour choisir un fichier.'}),q&&PC&&net())});
  if(flou&&l.length&&PC)plan.push({e:net()});
  // Autre vue : on repart du haut de la liste. Même vue : on ne change que les différences
  const v=q?'?'+q:st.cat+'\n'+titre(),autre=v!==vue,n=$('pads').querySelectorAll('.cell').length;vue=v;
@@ -213,7 +224,7 @@ function fermerMenu(retour){if(!ouvert)return;$('menu').hidden=true;if(retour)ou
 function menu(b,l){if(ouvert===b)return fermerMenu();ouvert=b;const m=$('menu');m.replaceChildren(...l.map(([t,f,c])=>el('button',{role:'menuitem',txt:t,class:c,onclick:()=>{fermerMenu(true);f()}})));m.hidden=false;const r=b.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,bas=innerHeight-$('barre').offsetHeight;m.style.left=Math.max(8,Math.min(r.right-w,document.documentElement.clientWidth-w-8))+scrollX+'px';m.style.top=(r.bottom+h+8<bas?r.bottom+2:Math.max(4,r.top-h-2))+scrollY+'px';m.firstChild.focus({preventScroll:true})}
 addEventListener('click',e=>{if(ouvert&&!e.target.closest('#menu'))fermerMenu()});
 $('menu').onkeydown=e=>{const l=[...$('menu').children],i=l.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();l[(i+(e.key==='ArrowDown'?1:-1)+l.length)%l.length].focus()}else if(e.key==='Escape'){e.stopPropagation();fermerMenu(true)}else if(e.key==='Tab')fermerMenu(true)};
-function menuSon(p,b){const l=listeDe(st.cat),f=st.cat==='Favoris'&&!q;menu(b,[[a_un('fav',p.id)?'Retirer des favoris':'Ajouter aux favoris',()=>aimer(p)],['Régler le son',()=>regler(p)],['Changer le logo',()=>choisirLogo([cibleSon(p)])],f&&st.fav[0]!==p.id&&['Mettre en premier',()=>{st.fav=[p.id,...st.fav.filter(x=>x!==p.id)];sauver();dessiner()}],l&&['Retirer de « '+l.n+' »',()=>{l.ids=l.ids.filter(x=>x!==p.id);sauver();dessiner()}],['Supprimer',()=>supprimer(p),'danger']].filter(Boolean))}
+function menuSon(p,b){const l=!q&&listeDe(st.cat),f=st.cat==='Favoris'&&!q;menu(b,[tri&&['Écouter',()=>jouer(p)],[a_un('fav',p.id)?'Retirer des favoris':'Ajouter aux favoris',()=>aimer(p)],['Régler le son',()=>regler(p)],['Changer le logo',()=>choisirLogo([cibleSon(p)])],['Ranger dans une catégorie',()=>rangerSon(p)],f&&st.fav[0]!==p.id&&['Mettre en premier',()=>{st.fav=[p.id,...st.fav.filter(x=>x!==p.id)];sauver();dessiner()}],l&&['Retirer de « '+l.n+' »',()=>{sortirDe(l,[p.id]);change()}],['Supprimer',()=>supprimer(p),'danger']].filter(Boolean))}
 function supprimer(p){
  const l=[...pads.entries()],i=l.findIndex(([k])=>k===p.id);voix.filter(v=>v.p===p).forEach(finir);
  if(p.src){if(!st.hid.includes(p.id))st.hid.push(p.id)}else{pads.delete(p.id);tx('readwrite',s=>s.delete(p.id)).catch(()=>{})}
@@ -230,7 +241,7 @@ function signaler(t,attendre){if($('msg').hidden||$('undo').hidden)dire(t);else 
 let dejaFait=null,avale=0;const doigts=new Map();   // dejaFait : cet appui a déjà agi (un objet neuf à chaque appui) ; avale : jusqu'à cette heure, le prochain vrai clic ne compte pas
 // Au doigt, ces boutons agissent dès que le doigt se pose : on ne fait pas défiler la page depuis eux (même liste dans style.css). Les autres attendent que le doigt se relève.
 // À la souris, tous agissent à l'appui, sauf ceux qui effacent quelque chose (on peut encore s'écarter) et ceux pour lesquels le navigateur exige un clic entier
-const VIFS='#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#b-maj,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,[data-ferme]',AU_CLIC='.danger,#e-x,#s-o,.bouton,#c-out,#ve-ok,#ve-cp,#rec,#os,#ow,#gc,#dc-w,#mj-re,#mj-av';
+const VIFS='#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#b-maj,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,[data-ferme]',AU_CLIC='.danger,.clic,#e-x,#s-o,.bouton,#c-out,#ve-ok,#ve-cp,#rec,#os,#ow,#gc,#dc-w,#mj-re,#mj-av';
 let focusPose=false;
 function agir(b){
  const f=document.activeElement;if(f!==b&&f?.matches?.('input:not([type=range]),textarea'))f.blur();   // un nom qu'on vient d'écrire est d'abord gardé
@@ -247,7 +258,7 @@ addEventListener('pointerdown',e=>{
  const p=padDe(b),d={b,p,x:e.clientX,y:e.clientY,multi:doigts.size>0};doigts.set(e.pointerId,d);focusPose=false;
  const souris=e.pointerType==='mouse',vite=e.button===0&&(souris?!b.matches(AU_CLIC):b.matches(VIFS)&&navigator.userActivation?.hasBeenActive);
  if(b.matches('.dt,#aj'))lireLogos();
- if(p){if(vite){dejaFait={b};fermerMenu();jouer(p)}else chauffer(p)}   // au doigt, on attend de savoir si la page défile
+ if(p){if(vite){dejaFait={b};fermerMenu();presser(p)}else chauffer(p)}   // au doigt, on attend de savoir si la page défile
  else if(vite)agir(b);else if(b.dataset.f)d.f=preparerFond(b.dataset.f);
  // Le bouton s'enfonce à l'image suivante ; dans les grandes listes, une image plus tard, pour ne pas clignoter quand on fait défiler vite. (Pas de minuterie : le navigateur les retarde tant que le doigt est posé)
  const ap=()=>b.classList.add('ap');if(!souris&&!dejaFait&&b.matches('.pad,.tuile,.pi,.lo,summary'))d.h=requestAnimationFrame(ap);else ap()
@@ -257,7 +268,7 @@ function relever(e,non){
  if(non){if(d.f)oublierFond(d.f);return d.b.classList.remove('ap')}
  d.b.classList.add('ap');setTimeout(()=>d.b.classList.remove('ap'),90);
  // Deux doigts à la fois : le navigateur n'envoie aucun clic, on joue le pad nous-mêmes
- if(d.p&&d.multi&&e.pointerType!=='mouse'&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<14&&!dejaFait){dejaFait={b:d.b};jouer(d.p)}
+ if(d.p&&d.multi&&e.pointerType!=='mouse'&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<14&&!dejaFait){dejaFait={b:d.b};presser(d.p)}
 }
 addEventListener('pointerup',e=>relever(e),{capture:true,passive:true});addEventListener('pointercancel',e=>relever(e,true),{capture:true,passive:true});
 addEventListener('click',()=>demarrer(),{once:true,capture:true});   // le premier geste, n'importe où, réveille le moteur du son
@@ -285,7 +296,7 @@ function majRegle(){
  $('s-v').value=st.pv[p.id]??100;$('s-v').nextElementSibling.textContent=$('s-v').value+' %';
  $('s-f').setAttribute('aria-pressed',a_un('fav',p.id));$('s-l').setAttribute('aria-pressed',a_un('loop',p.id));
  $('s-k').textContent=capt?.id===p.id?(PC?'Appuyez sur Ctrl + une touche…':'Appuyez sur une touche…'):k?'Touche : '+nomTouche(k):'Choisir une touche';$('s-k').hidden=!PC&&!matchMedia('(hover:hover)').matches;
- $('s-li').replaceChildren(...st.listes.map(l=>puce(l.n,l.ids.includes(p.id),()=>{l.ids=l.ids.includes(p.id)?l.ids.filter(x=>x!==p.id):[...l.ids,p.id];sauver();majRegle();dessiner()})));$('s-li').hidden=!st.listes.length;
+ const ra=st.listes.filter(l=>l.ids.includes(p.id)).map(l=>l.n+(l.sub[p.id]?' / '+l.sub[p.id]:''));$('s-rt').textContent=ra.length?'Ce son est rangé dans : '+ra.join(', ')+'.':'Ce son n\'est dans aucune de vos catégories.';
  $('s-o').hidden=!(p.id in st.trim||p.id in st.pv||p.id in st.noms||p.id in st.icos||p.id in st.cols||a_un('loop',p.id))||!p.src;
  if(p.buf){const t=partie(p);['s-a','s-z'].forEach((i,n)=>{$(i).max=p.buf.duration;$(i).value=t[n];$(i+'o').textContent=sec(t[n])});onde()}
 }
@@ -304,7 +315,6 @@ $('s-nom').onkeydown=e=>{if(e.key==='Enter')$('s-nom').blur()};
 $('s-j').onclick=()=>jouer(regle);$('s-f').onclick=()=>{aimer(regle);majRegle()};
 $('s-l').onclick=()=>{basculer('loop',regle.id);voix.filter(v=>v.p===regle).forEach(v=>{v.s.loop=a_un('loop',regle.id);v.anim=v.anim?.cancel();allumer1(regle)});majRegle();majPad(regle)};
 $('s-k').onclick=()=>capturer(capt?null:{id:regle.id,d:'d-son',maj:majRegle});
-$('s-nl').onsubmit=e=>{e.preventDefault();const n=$('s-nn').value.trim();if(!n)return;if(CATS().some(c=>norm(c)===norm(n)))return dire('Ce nom existe déjà.');st.listes.push({n,ids:[regle.id]});$('s-nn').value='';sauver();majRegle();dessiner();dire('Liste « '+n+' » créée.')};
 $('s-o').onclick=()=>{const p=regle;for(const k of ['trim','pv','noms','icos','cols'])delete st[k][p.id];garderLogos();st.loop=st.loop.filter(x=>x!==p.id);p.nom=p.nom0;$('s-nom').value=p.nom;sauver();majRegle();majPad(p)};
 $('s-d').onclick=()=>{$('d-son').close();supprimer(regle)};
 
@@ -350,25 +360,36 @@ const mesurer=f=>new Promise(r=>{const a=document.createElement('video'),u=URL.c
 // Une vidéo est réduite à sa bande son (WAV) avant d'être enregistrée
 function wav(b){const C=Math.min(2,b.numberOfChannels),n=b.length,v=new DataView(new ArrayBuffer(44+n*C*2)),T=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));T(0,'RIFF');v.setUint32(4,36+n*C*2,true);T(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,C,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*C*2,true);v.setUint16(32,C*2,true);v.setUint16(34,16,true);T(36,'data');v.setUint32(40,n*C*2,true);for(let c=0;c<C;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)v.setInt16(44+(i*C+c)*2,Math.max(-1,Math.min(1,d[i]))*32767,true)}return v.buffer}
 const nouvelId=l=>l+Date.now()+Math.random().toString(36).slice(2,6);
-async function ajouter(files){
- let rate=[],garde=true;const neufs=[];lireLogos();
- for(const f of files){try{
-  const dur=await mesurer(f);if(f.size>GROS&&!dur)throw Error('aucun son lisible');
-  const nom=f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Son',p={id:nouvelId('u'),nom0:nom,nom,cat:'Mes sons',grp:f.de||'Mes fichiers',def:'',qui:''};let t;
-  if(dur>LONG||f.size>GROS){Object.assign(p,{raw:f,gros:true,dur,g:0});t=[0,dur];forcerFlux(f,-14,dur).then(g=>{if(!pads.has(p.id))return;p.g=st.gn[p.id]=g;sauver()})}
-  else{let raw=await f.arrayBuffer(),buf;try{buf=await decoder(raw)}catch(e){throw Error('aucun son lisible')}
-   t=utile(buf);if(!t)throw Error('le son est vide');if(/^video/.test(f.type)||/\.(mp4|m4v|webm|mov|mkv)$/i.test(f.name))raw=wav(buf);
-   Object.assign(p,{raw,buf,g:st.gn[p.id]=await forcer(buf)});p.att=Promise.resolve(p);garder(p)}
-  st.trim[p.id]=t;pads.set(p.id,p);neufs.push(p);
-  try{await tx('readwrite',s=>s.put(fiche(p)))}catch(e){garde=false}}catch(e){rate.push(f.name+' : '+e.message)}}
- const ok=neufs.length;if(ok){await habiller(neufs.map(cibleSon));st.cat='Mes sons';st.grp['Mes sons']='Tout';q=$('q').value='';sauver();mode('sons')}dessiner();PC?.touches();
- const m=[ok&&(ok>1?ok+' sons ajoutés.':'Son ajouté.'),!garde&&'Il ne pourra pas être gardé après fermeture (mémoire pleine ?).',rate.length&&'Impossible : '+rate.join(', ')+'.'].filter(Boolean).join(' ');
- if(ok)choisirLogo(neufs.map(cibleSon),true);if(m&&(!ok||!garde||rate.length))dire(m);return ok?'':m
+// Prépare un son ajouté : durée, silences du début et de la fin, force. Les gros fichiers sont lus au fur et à mesure, sans être décodés
+async function unSon(f,de,nom){
+ const petit=f.size<2e6;let dur=petit?0:await mesurer(f);if(f.size>GROS&&!dur)throw Error('aucun son lisible');
+ const p={id:nouvelId('u'),nom0:nom,nom,cat:'Mes sons',grp:de,def:'',qui:'',to:f.size},gros=()=>Object.assign(p,{raw:f,gros:true,dur,a:0,z:dur,g:0});if(dur>LONG||f.size>GROS)return gros();
+ const o=await f.arrayBuffer();let b;try{b=await decoder(o)}catch(e){throw Error('aucun son lisible')}
+ const t=utile(b);if(!t)throw Error('le son est vide');if(b.duration>LONG&&(dur=await mesurer(f)))return gros();
+ return Object.assign(p,{raw:new Blob([/^video/.test(f.type)||/\.(mp4|m4v|webm|mov|mkv)$/i.test(f.name)?wav(b):o]),buf:b,dur:b.duration,a:+t[0].toFixed(3),z:+t[1].toFixed(3),g:await forcer(b)})
 }
-$('file').onchange=e=>{ajouter([...e.target.files]);e.target.value=''};
+// La force d'un gros fichier se mesure en l'écoutant un peu, sans bruit : un seul à la fois
+let mesures=Promise.resolve();const mesurerGros=p=>mesures=mesures.then(async()=>{if(!pads.has(p.id))return;const g=await forcerFlux(p.raw,-14,p.dur);if(pads.has(p.id)){p.g=st.gn[p.id]=g;sauver()}}).catch(()=>{});
+// Dans une de vos catégories, les sons ajoutés y restent ; sinon, ils vont dans « Mes sons »
+async function ajouter(files){
+ let rate=[],garde=true;const neufs=[],L=!q&&!tri&&listeDe(st.cat),s=L?titre():'';lireLogos();
+ for(const f of files){try{
+  const p=await unSon(f,f.de||'Mes fichiers',f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Son');if(!p.gros){p.att=Promise.resolve(p);garder(p)}
+  pads.set(p.id,p);neufs.push(p);try{await enregistrer(p)}catch(e){garde=false}if(p.gros)mesurerGros(p)}catch(e){rate.push(f.name+' : '+e.message)}}
+ const ok=neufs.length;if(ok){await habiller(neufs.map(cibleSon));if(L&&st.listes.includes(L)){classer(neufs.map(p=>p.id),L,s==='Tout'||!L.sg.includes(s)?'':s);st.cat=L.n}else{st.cat='Mes sons';st.grp['Mes sons']='Tout'}q=$('q').value='';relier();sauver();mode('sons')}dessiner();PC?.touches();
+ const m=[ok&&(ok>1?ok+' sons ajoutés.':'Son ajouté.'),!garde&&'Il ne pourra pas être gardé après fermeture (mémoire pleine ?).',rate.length&&'Impossible : '+rate.slice(0,4).join(', ')+(rate.length>4?' et '+(rate.length-4)+' autres':'')+'.'].filter(Boolean).join(' ');
+ const peu=ok&&ok<=12;if(peu)choisirLogo(neufs.map(cibleSon),true);if(m&&(!peu||!garde||rate.length))dire(m);return ok?'':m   // au-delà de 12 sons, chacun garde le logo trouvé d'après son nom
+}
+$('file').onchange=e=>{const l=[...e.target.files],z=l.filter(f=>ZIP.test(f.name));e.target.value='';if(z.length)partir(()=>lireZips(z));if(l.length>z.length)ajouter(l.filter(f=>!z.includes(f)))};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
-addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const l=[...e.dataTransfer.files],m=PC&&l.find(f=>/\.maj$/i.test(f.name));if(m)PC.colis(m);else if(l.length)(st.mode==='fond'?ajouterMusiques:ajouter)(l)});
+addEventListener('drop',async e=>{
+ e.preventDefault();document.body.classList.remove('drop');const l=[...e.dataTransfer.files],m=PC&&l.find(f=>/\.maj$/i.test(f.name)),es=[...e.dataTransfer.items].map(i=>i.kind==='file'&&i.webkitGetAsEntry?.()).filter(Boolean);
+ if(m)return PC.colis(m);if(l.some(f=>/\.(rar|7z)$/i.test(f.name)))return dire('Ouvrez d\'abord ce fichier compressé, puis glissez ici le dossier qu\'il contient. Seuls les fichiers .zip se lisent directement.');
+ if(!es.some(x=>x.isDirectory||ZIP.test(x.name))){if(l.length)(st.mode==='fond'?ajouterMusiques:ajouter)(l);return}
+ if(st.mode!=='fond')return partir(()=>lireGlisse(es));
+ try{const r=racine(await lireGlisse(es)),f=[];for(const x of r.l)f.push(await x.lire());if(f.length)ajouterMusiques(f);else dire('Il n\'y a aucun son dans ce dossier.')}catch(x){dire('Ce dossier ne se lit pas.')}
+});
 
 // Recherche, modes, volumes et réglages
 let tq;$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(async()=>{q=$('q').value.trim();if(q&&!archives)lireArchives().then(ok=>ok&&q&&dessiner());dessiner()},45)};
@@ -378,7 +399,7 @@ const place={sons:0,fond:0};
 function mode(m,garde){
  if(st.mode!==m&&!garde)place[st.mode]=scrollY;const change=st.mode!==m;st.mode=m;document.documentElement.dataset.mode=document.body.dataset.mode=m;
  for(const k of ['sons','fond']){const b=$('t-'+k),on=k===m;pose(b,'aria-selected',on);b.tabIndex=on?0:-1;$('m-'+k).hidden=!on}
- sauver();placer();if(!garde&&change)scrollTo(0,place[m]);if(m==='fond')majFond(),auRepos(avance)
+ if(m==='fond')finirTri(false);sauver();placer();if(!garde&&change)scrollTo(0,place[m]);if(m==='fond')majFond(),auRepos(avance)
 }
 $('t-sons').onclick=()=>mode('sons');$('t-fond').onclick=()=>mode('fond');
 $('modes').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const m=st.mode==='sons'?'fond':'sons';mode(m);$('t-'+m).focus()}};
@@ -402,15 +423,15 @@ $('r-cred').onclick=()=>{const lien=(u,t)=>el('a',{href:u,target:'_blank',rel:'n
 const COPIE=['fav','listes','scenes','keys','pv','trim','noms','icos','cols','loop','hid','svol','mvol','avol','rate','fx','solo','rep','duck','viv'];
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')},de64=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 const passer=async(u,F)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(F)).arrayBuffer());
-async function monCode(){const mien=i=>!/^[um]\d/.test(i),o={};for(const k of COPIE){const v=st[k];o[k]=Array.isArray(v)?v.filter(x=>typeof x!=='string'||mien(x)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([i])=>mien(i))):v}o.pc=!!PC;if(JSON.stringify(o).length<30)return'';return'SB2.'+b64(await passer(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw')))}
+async function monCode(){const mien=i=>!/^[um]\d/.test(i),o={};for(const k of COPIE){const v=st[k];o[k]=k==='listes'?v.map(l=>({n:l.n,c:l.c,sg:l.sg,ids:l.ids.filter(mien),sub:Object.fromEntries(Object.entries(l.sub).filter(([i])=>mien(i)))})):Array.isArray(v)?v.filter(x=>typeof x!=='string'||mien(x)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([i])=>mien(i))):v}o.pc=!!PC;if(JSON.stringify(o).length<30)return'';return'SB2.'+b64(await passer(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw')))}
 async function lireCode(t){const m=/SB2\.([\w-]+)/.exec(t.replace(/\s+/g,''));if(!m)throw 0;const o=JSON.parse(new TextDecoder().decode(await passer(de64(m[1]),new DecompressionStream('deflate-raw'))));
  const txt=v=>typeof v==='string',liste=v=>Array.isArray(v)?v.filter(txt):[];const obj=(v,f)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,x])=>f(x))):{};
  st.fav=[...new Set([...liste(o.fav),...st.fav])];st.loop=[...new Set([...liste(o.loop),...st.loop])];st.hid=[...new Set([...liste(o.hid),...st.hid])];
- for(const l of Array.isArray(o.listes)?o.listes:[])if(l&&txt(l.n)){const a=listeDe(l.n);if(a)a.ids=[...new Set([...a.ids,...liste(l.ids)])];else st.listes.push({n:l.n.slice(0,24),ids:liste(l.ids)})}
+ for(const l of Array.isArray(o.listes)?o.listes:[])if(l&&txt(l.n)){const a=listeDe(l.n);if(a)a.ids=[...new Set([...a.ids,...liste(l.ids)])];else st.listes.push({n:l.n.slice(0,40),ids:liste(l.ids)});const b=listeDe(l.n.slice(0,40));if(!b)continue;if(txt(l.c)&&/^#[0-9a-f]{6}$/i.test(l.c)&&!a)b.c=l.c;b.sg=[...new Set([...(b.sg||[]),...liste(l.sg).map(s=>s.slice(0,60))])];b.sub={...obj(l.sub,s=>txt(s)&&b.sg.includes(s)),...b.sub}}
  for(const s of Array.isArray(o.scenes)?o.scenes:[])if(s&&txt(s.id)&&txt(s.n)&&!st.scenes.some(x=>x.id===s.id))st.scenes.push({id:s.id,n:s.n.slice(0,30),hum:txt(s.hum)?s.hum:'',pis:txt(s.pis)?s.pis:'',amb:obj(s.amb,Number.isFinite),viv:liste(s.viv)});
  Object.assign(st.pv,obj(o.pv,Number.isFinite));Object.assign(st.noms,obj(o.noms,txt));Object.assign(st.icos,obj(o.icos,x=>txt(x)&&/^[\w-]{1,60}$/.test(x)));Object.assign(st.cols,obj(o.cols,x=>txt(x)&&/^#[0-9a-f]{6}$/i.test(x)));Object.assign(st.trim,obj(o.trim,x=>Array.isArray(x)&&x.length===2&&x.every(Number.isFinite)));if(o.pc===!!PC)Object.assign(st.keys,obj(o.keys,txt));
  for(const k of ['svol','mvol','avol','rate'])if(Number.isFinite(o[k]))st[k]=Math.max(0,Math.min(200,o[k]));for(const k of ['solo','duck','viv'])if(typeof o[k]==='boolean')st[k]=o[k];if(REP.some(r=>r[0]===o.rep))st.rep=o.rep;if(EFFETS.includes(o.fx))st.fx=o.fx;
- for(const p of pads.values())p.nom=st.noms[p.id]||p.nom0;ecrire()}
+ for(const p of pads.values())p.nom=st.noms[p.id]||p.nom0;relier();ecrire()}
 $('c-out').onclick=async()=>{const c=await monCode();try{await navigator.clipboard.writeText(c);dire('Code copié. Envoyez-le-vous par message, puis collez-le sur l\'autre appareil.')}catch(e){$('c-z').hidden=false;$('c-t').value=c;$('c-t').select();dire('Copiez le texte affiché.')}};
 $('c-in').onclick=()=>{$('c-z').hidden=false;$('c-t').value='';$('c-t').focus()};
 $('c-z').onsubmit=async e=>{e.preventDefault();try{await lireCode($('c-t').value)}catch(x){return dire('Ce code n\'est pas valide. Copiez-le en entier.')}$('c-z').hidden=true;majCurseurs();volumes();majFx();majReglages();await rappeler();dessiner();dessinerFond();PC?.touches();dire('Réglages ajoutés.')};

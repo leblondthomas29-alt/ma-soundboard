@@ -13,7 +13,7 @@ def copier(a,b):
     else:shutil.copy(a,b)
 for d,oui,non,don in((A,'PC','WEB','pc'),(W,'WEB','PC','web')):
     open(d+'index.html','w').write(insec(garde(h,oui,non)).replace('@V@',V));copier(S+f'donnees_{don}.js',d+'donnees.js')
-    for f in ['style.css','logos.json','audio.js','app.js','fond.js','logos.js','verif.js','depart.js','rubik.woff2']+(['pc.js','qr.js'] if oui=='PC' else []):
+    for f in ['style.css','logos.json','audio.js','app.js','fond.js','logos.js','categories.js','verif.js','depart.js','rubik.woff2']+(['pc.js','qr.js'] if oui=='PC' else []):
         if os.path.exists(S+f):copier(S+f,d+f)
 # Logos : tous d'un coup pour le PC ; pour la page web, ceux du premier écran, puis le reste (icones2.js)
 t=open(S+'icones.js').read();tete,corps=t.split('const ICO=',1);ico=json.loads(corps.strip().rstrip(';'));ecrire=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('","','",\n"')

@@ -16,7 +16,18 @@ TROUVER UN SON
 - Les sons sont rangés en catégories (Kaamelott, Mèmes, Films français, Jeux vidéo...), puis par titres
   (Les Visiteurs, OSS 117, Star Wars, Mario et Zelda...). Sur une grande fenêtre, les catégories sont à gauche.
 - "Chercher un son" trouve un nom, un film, un personnage ou une année, même avec une faute.
-- Vos propres sons sont dans "Mes sons", sous trois titres : Téléchargés, Mes fichiers, Enregistrés.
+- Vos propres sons sont dans "Mes sons", sous plusieurs titres : Téléchargés, Mes fichiers, Enregistrés, Dossiers importés.
+
+VOS CATÉGORIES
+- Cliquez sur "+ Nouvelle catégorie", dans la liste des catégories, et donnez-lui un nom.
+- "+ Sous-catégorie" la découpe : par exemple Donjon, puis Entrée et Boss.
+- "Choisir des sons" : cliquez sur les sons à mettre dedans, puis sur "Terminé".
+- Pour un seul son : ses 3 petits points > Ranger dans une catégorie.
+
+IMPORTER UN GRAND DOSSIER D'UN COUP
+- Glissez le dossier (ou un fichier .zip) dans la fenêtre, ou cliquez sur "Ajouter un son" > "Importer un dossier".
+- Chaque dossier devient une catégorie, et chaque dossier à l'intérieur une sous-catégorie.
+- L'application montre d'abord ce qu'elle va faire. Cliquez ensuite sur "Importer".
 
 AVOIR LES SONS EN FICHIERS
 Réglages > Copier tous les sons. L'application les met dans Téléchargements, dossier "Ma soundboard",

@@ -72,7 +72,7 @@ async 'Boutons de la Soundboard'(){
  await appui('Onglet Musique de fond','t-fond',()=>st.mode==='fond'&&!$('m-fond').hidden&&$('m-sons').hidden);await appui('Onglet Soundboard','t-sons',()=>st.mode==='sons'&&$('m-fond').hidden);
  for(const n of CATS()){
   await appui('Catégorie '+n,puceDe('cats',n),()=>st.cat===n&&puceDe('cats',n).getAttribute('aria-pressed')==='true'&&entier(),4000);
-  if(titres(n).length)for(const g of [...titres(n),'Tout'])await appui(n+', '+g,puceDe('grps',g),()=>titre()===g&&entier()&&choix().length>0,3000);
+  if(titres(n).length)for(const g of [...titres(n),'Tout'])await appui(n+', '+g,puceDe('grps',g),()=>titre()===g&&entier()&&(choix().length>0||!!listeDe(n)),3000);
   if(n==='Kaamelott')await appui('Voir les autres répliques',[...$('pads').querySelectorAll('.btns button')].find(b=>/^Voir les/.test(b.textContent)),()=>toutArch&&choix().some(p=>p.arch)&&entier(),9000)
  }
  toutArch=false;await appui('Catégorie Tout',puceDe('cats','Tout'),()=>st.cat==='Tout'&&entier(),3000);
@@ -115,9 +115,9 @@ async 'Ajouter et régler un son'(){
  await appui('Régler : écouter','s-j',()=>voix.some(v=>v.p===a));arreterSons();await appui('Régler : favori','s-f',()=>a_un('fav',a.id));await appui('Régler : en boucle','s-l',()=>a_un('loop',a.id));
  jouer(a);await dodo(700);noter('La boucle continue',voix.some(v=>v.p===a)&&force()>.005?'':'le son s\'est arrêté');arreterSons();await appui('Régler : ne plus boucler','s-l',()=>!a_un('loop',a.id));
  if($('s-k').getClientRects().length){await appui('Régler : choisir une touche','s-k',()=>capt?.id===a.id);touche('j',74);noter('Touche choisie',Object.keys(st.keys).includes(a.id)&&!capt?'':'la touche n\'est pas prise');actionner(st.keys[a.id]);noter('La touche joue le son',await jusqua(()=>voix.some(v=>v.p===a),1500)<0?'rien ne joue':'');arreterSons()}
- $('s-nn').value='Liste du robot';await appui('Créer une liste',$('s-nl').querySelector('button'),()=>listeDe('Liste du robot')?.ids.includes(a.id));R.vus.add('s-nn');
- await appui('Retirer de la liste',puceDe('s-li','Liste du robot'),()=>!listeDe('Liste du robot').ids.length);await appui('Remettre dans la liste',puceDe('s-li','Liste du robot'),()=>listeDe('Liste du robot').ids.length===1);await ferme('d-son');
- await appui('Catégorie de la liste',puceDe('cats','Liste du robot'),()=>st.cat==='Liste du robot'&&entier());await m('Retirer de « Liste du robot »',()=>!listeDe('Liste du robot').ids.length);
+ await appui('Régler : ranger dans une catégorie','s-ra',()=>$('d-rang').open);$('ra-n').value='Essai du robot';R.vus.add('ra-n');await appui('Créer une catégorie pour ce son',$('ra-f').querySelector('button'),()=>listeDe('Essai du robot')?.ids.includes(a.id)&&/Essai du robot/.test($('s-rt').textContent));
+ const rc=()=>[...$('ra-l').querySelectorAll('.rg>button')].find(b=>b.textContent==='Essai du robot');await appui('Sortir de la catégorie',rc,()=>!listeDe('Essai du robot').ids.length);await appui('Remettre dans la catégorie',rc,()=>listeDe('Essai du robot').ids.length===1);await appui('C\'est bon',$('d-rang').querySelector('.fin button'),()=>!$('d-rang').open);await ferme('d-son');
+ await appui('Voir la catégorie',puceDe('cats','Essai du robot'),()=>st.cat==='Essai du robot'&&entier());await m('Retirer de « Essai du robot »',()=>!listeDe('Essai du robot').ids.length);
  // Favoris, puis un son du catalogue : logo de départ et réglages de départ
  st.fav=[b.id,a.id,...st.fav];st.cat='Favoris';dessiner();await jusqua(entier,1500);await m('Mettre en premier',()=>st.fav[0]===a.id);
  st.cat='Tout';dessiner();await jusqua(entier,3000);const c=choix().find(p=>p.src);
@@ -126,6 +126,30 @@ async 'Ajouter et régler un son'(){
  await appui('Trois points',c.cel.dt,()=>!$('menu').hidden);await appui('Menu : Supprimer',dansMenu('Supprimer'),()=>st.hid.includes(c.id));await appui('Réglages','b-reg',()=>$('d-reg').open);await appui('Remettre les sons supprimés','r-back',()=>!st.hid.includes(c.id));st.hid=[...R.avant.hid];await ferme('d-reg');
  st.cat='Mes sons';dessiner();await jusqua(entier,1500);await m('Supprimer',()=>!pads.has(a.id));await appui('Annuler','undo',()=>pads.has(a.id)&&entier());await m('Supprimer',()=>!pads.has(a.id));
  noter('Le son d\'essai est effacé',await tx('readonly',s=>s.get(a.id)).then(x=>x?'il est encore là':'',()=>''))
+},
+async 'Vos catégories'(){
+ const clics=[],C='Catégorie du robot',N='+ Nouvelle catégorie',S='+ Sous-catégorie',L=()=>listeDe(C),bar=t=>()=>[...$('pads').querySelectorAll('.bc button')].find(b=>b.textContent===t),nom=v=>{$('ca-n').value=v;R.vus.add('ca-n')};
+ for(const i of ['dos','zip','file'])$(i).click=()=>clics.push(i);   // la fenêtre de Windows ou du téléphone ne s'ouvre pas pendant l'essai
+ try{
+  st.cat='Tout';dessiner();await appui(N,puceDe('cats',N),()=>$('d-cat').open&&!$('ca-i').hidden);for(const b of [...$('ca-c').children])await appui('Couleur '+b.title,b,()=>ed.c===b.dataset.k&&b.getAttribute('aria-pressed')==='true');
+  await appui('Importer un dossier',$('ca-i').querySelector('.b-dos'),()=>clics.includes('dos'));await appui('Importer un fichier .zip',$('ca-i').querySelector('.b-zip'),()=>clics.includes('zip'));
+  nom('Tout');R.dit='';await appui('Un nom déjà pris est refusé','ca-ok',()=>/existe déjà/.test(R.dit)&&$('d-cat').open);nom(C);await appui('Créer','ca-ok',()=>st.cat===C&&!$('d-cat').open);if(!L())return;
+  for(const n of ['Une','Deux']){await appui(S,puceDe('grps',S),()=>$('d-cat').open&&$('ca-i').hidden);nom(n);await appui('Créer la sous-catégorie','ca-ok',()=>L().sg.includes(n)&&titre()===n)}
+  await appui('Choisir des sons',bar('Choisir des sons'),()=>tri&&!$('tri').hidden&&st.cat==='Tout'&&choix().length>0);await jusqua(()=>$('pads').querySelectorAll('.cell').length>3,2000);const [a,b]=choix().filter(p=>p.src);
+  for(const p of [a,b])await appui('Choisir « '+p.nom+' »',p.cel.pad,()=>L().sub[p.id]==='Deux'&&p.cel.e.classList.contains('pris')&&!voix.length);await appui('Ne plus choisir « '+b.nom+' »',b.cel.pad,()=>!L().ids.includes(b.id)&&!b.cel.e.classList.contains('pris'));
+  await appui('Terminé','tri-ok',()=>!tri&&st.cat===C&&titre()==='Deux'&&choix().length===1&&entier());await appui('Ajouter dans cette catégorie',bar('Ajouter'),()=>PC?$('d-add').open:clics.includes('file'));if(PC){await appui('Importer un dossier',$('d-add').querySelector('.b-dos'),()=>clics.filter(i=>i==='dos').length>1);await ferme('d-add')}
+  await appui('Trois points',a.cel.dt,()=>!$('menu').hidden);await appui('Menu : Ranger dans une catégorie',dansMenu('Ranger dans une catégorie'),()=>$('d-rang').open);const sous=t=>()=>[...$('ra-l').querySelectorAll('.fines button')].find(b=>b.textContent===t);
+  await appui('Ranger dans « Une »',sous('Une'),()=>L().sub[a.id]==='Une');await appui('Sans sous-catégorie',sous('Une'),()=>L().ids.includes(a.id)&&!L().sub[a.id]);await appui(S,()=>[...$('ra-l').querySelectorAll('.rg')].at(-1).querySelector('.plus'),()=>$('d-cat').open);await ferme('d-cat');await ferme('d-rang');
+  await appui('Sous-catégorie « Une »',puceDe('grps','Une'),()=>titre()==='Une');await appui('Modifier la sous-catégorie',bar('Modifier'),()=>$('d-cat').open&&$('ca-n').value==='Une');nom('Un');await appui('Renommer','ca-ok',()=>L().sg.includes('Un')&&titre()==='Un');
+  await appui('Modifier la sous-catégorie',bar('Modifier'),()=>$('d-cat').open);await appui('Supprimer la sous-catégorie','ca-d',()=>!L().sg.includes('Un'));await appui('Annuler','undo',()=>L().sg.includes('Un'));
+  // Un petit dossier, comme s'il venait d'être choisi
+  const d=['Essai du robot A.wav','Dedans/Essai du robot B.wav'].map((t,i)=>{const f=bip(t.split('/').at(-1).slice(0,-4),.5+i*.2,500);Object.defineProperty(f,'webkitRelativePath',{value:'Robot/Dossier du robot/'+t});return f}),n=pads.size,prendre=async()=>{$('dos').onchange({target:{files:d}});return noter('Lire un dossier',await jusqua(()=>!$('im-ok').hidden,4000)<0?'il ne se lit pas':'')};
+  if(await prendre()){for(const v of [true,false])await appui('Une seule catégorie','im-u',()=>imp.une===v&&$('im-u').getAttribute('aria-checked')===String(v)&&imp.plan[0].n===(v?'Robot':'Dossier du robot'));
+   await appui('Importer','im-ok',()=>imp?.fini&&pads.size===n+2&&listeDe('Dossier du robot')?.sg[0]==='Dedans',9000);suivre();await appui('Voir mes sons','im-v',()=>st.cat==='Dossier du robot'&&!$('d-imp').open&&entier());
+   if(await prendre()){d.push(bip('Essai du robot C',.4));Object.defineProperty(d[2],'webkitRelativePath',{value:'Robot/Dossier du robot/Essai du robot C.wav'});await ferme('d-imp');await prendre();R.vus.add('dos').add('zip');await appui('Importer encore','im-ok',()=>imp?.fini&&/2 étaient déjà là/.test($('im-e').textContent)&&pads.size===n+3,9000);suivre();await appui('Annuler cet import','im-z',()=>pads.size===n+2&&!$('d-imp').open)}
+   const x=listeDe('Dossier du robot');if(x){await appui('Modifier',bar('Modifier'),()=>$('d-cat').open&&!$('ca-dd').hidden);await appui('Supprimer avec ses sons','ca-dd',()=>pads.size===n&&!st.listes.includes(x));await appui('Annuler','undo',()=>pads.size===n+2&&st.listes.includes(x));await appui('Modifier',bar('Modifier'),()=>$('d-cat').open);await appui('Supprimer avec ses sons','ca-dd',()=>pads.size===n)}}
+  R.vus.add('im-x');await appui('Catégorie du robot',puceDe('cats',C),()=>st.cat===C);if(titre()!=='Tout')await appui('Toute la catégorie',puceDe('grps','Tout'),()=>titre()==='Tout');await appui('Modifier',bar('Modifier'),()=>$('d-cat').open);await appui('Supprimer la catégorie','ca-d',()=>!L()&&st.cat==='Tout');await appui('Annuler','undo',()=>!!L());
+ }finally{for(const i of ['dos','zip','file'])delete $(i).click;finirTri(false)}
 },
 async 'Scènes'(){
  await appui('Onglet Musique de fond','t-fond',()=>st.mode==='fond');
@@ -228,7 +252,7 @@ async function lancer(seul){
  const neuf=i=>/^[um]\d{13}/.test(i)&&+i.slice(1,14)>=R.debut&&!R.deja.has(i);   // créé pendant l'essai, donc par le robot
  for(const i of [...pads.keys()].filter(neuf)){pads.delete(i);await tx('readwrite',s=>s.delete(i)).catch(()=>{})}for(const t of mus.filter(t=>neuf(t.id))){mus.splice(mus.indexOf(t),1);await tx('readwrite',s=>s.delete(t.id),'m').catch(()=>{})}
  F.blobs.clear();F.tampon.clear();F.bruts.clear();F.cours.clear();F.piste=null;F.charge=F.att=false;F.sacs={};
- st=avant;for(const p of pads.values())p.nom=st.noms[p.id]||p.nom0;toutArch=false;essai=null;document.body.classList.remove('robot');garderLogos();ecrire();try{localStorage.removeItem('sb1v')}catch(e){}
+ st=avant;relier();for(const p of pads.values())p.nom=st.noms[p.id]||p.nom0;toutArch=false;essai=null;document.body.classList.remove('robot');garderLogos();ecrire();try{localStorage.removeItem('sb1v')}catch(e){}
  removeEventListener('error',err);removeEventListener('unhandledrejection',err);document.removeEventListener('visibilitychange',garde);dit.disconnect();if(R.quitte)R.infos.unshift('Vous avez quitté la page pendant l\'essai : le robot a attendu votre retour.'+(nbKo()?' Recommencez en restant sur la page pour être sûr.':''));$('msg').hidden=true;$('robot').hidden=true;document.body.append($('robot'));R.an.disconnect();B.casque.disconnect(R.an);
  majCurseurs();volumes(true);majFx();majReglages();mode(st.mode,true);dessiner();dessinerFond();PC?.couper?.(false);PC?.touches();scrollTo(0,y);veille?.release?.().catch(()=>{});
  B.fin.gain.setValueAtTime(1,ac.currentTime+.15);rapport();if(!R.stop)notes();if(reprendre&&actif()){F.joue=true;if(ici)jouerPiste(ici[0],.4,false,ici[1]);ambiances();majFond()}return R

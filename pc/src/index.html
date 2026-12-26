@@ -48,9 +48,27 @@
  <div id="s-onde"><canvas id="onde" aria-hidden="true"></canvas><div class="deux"><label for="s-a">Début <output id="s-ao"></output><input id="s-a" type="range" min="0" step="0.05"></label><label for="s-z">Fin <output id="s-zo"></output><input id="s-z" type="range" min="0" step="0.05"></label></div></div>
  <label class="cur" for="s-v"><span>Volume</span><input id="s-v" type="range" min="0" max="200" step="5"><output></output></label>
  <div class="btns"><button id="s-j" class="or">Écouter</button><button id="s-f">Favori</button><button id="s-l">En boucle</button><button id="s-k">Choisir une touche</button></div>
- <h3>Mes listes</h3><p class="note">Rangez vos sons par soirée ou par partie. Chaque liste devient une catégorie.</p>
- <div class="btns" id="s-li"></div><form class="ligne" id="s-nl"><input id="s-nn" maxlength="24" placeholder="Nom de la nouvelle liste" aria-label="Nom de la nouvelle liste" autocomplete="off"><button>Créer</button></form>
+ <h3>Mes catégories</h3><p class="note" id="s-rt"></p><div class="btns"><button id="s-ra">Ranger dans une catégorie</button></div>
  <div class="btns fin"><button id="s-o">Remettre comme au départ</button><button id="s-d" class="danger">Supprimer</button></div></dialog>
+
+<dialog id="d-cat" aria-labelledby="ca-t"><form id="ca-f"><div class="hd"><h2 id="ca-t"></h2><button type="button" class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <label class="champ" for="ca-n">Nom<input id="ca-n" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+ <div id="ca-cc"><p class="note">Couleur</p><div id="ca-c" class="teintes" role="group" aria-label="Couleur"></div></div>
+ <div class="btns"><button class="or" id="ca-ok">Créer</button></div>
+ <div id="ca-i"><h3>Vos sons sont déjà rangés dans un dossier ?</h3><p class="note">Importez-le d'un coup : chaque dossier devient une catégorie, et chaque dossier à l'intérieur devient une sous-catégorie.</p><div class="btns"><button type="button" class="clic b-dos">Importer un dossier</button><button type="button" class="clic b-zip">Importer un fichier .zip</button></div></div>
+ <div class="btns fin" id="ca-s"><button type="button" id="ca-d" class="danger"></button><button type="button" id="ca-dd" class="danger"></button></div></form></dialog>
+
+<dialog id="d-rang" aria-labelledby="ra-t"><div class="hd"><h2 id="ra-t"></h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <p class="note" id="ra-v"></p><div id="ra-l"></div>
+ <form class="ligne" id="ra-f"><input id="ra-n" maxlength="40" placeholder="Nom de la nouvelle catégorie" aria-label="Nom de la nouvelle catégorie" autocomplete="off"><button>Créer</button></form>
+ <div class="btns fin"><button class="or" data-ferme>C'est bon</button></div></dialog>
+
+<dialog id="d-imp" aria-labelledby="im-t"><div class="hd"><h2 id="im-t">Importer un dossier</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <p id="im-e" role="status"></p><div id="im-b" class="jauge" hidden><i></i></div><p id="im-p" hidden></p>
+ <button class="op" role="switch" id="im-u" aria-checked="false"></button>
+ <ul class="lignes" id="im-l"></ul>
+ <div class="btns fin"><button id="im-ok" class="or">Importer</button><button id="im-x">Arrêter</button><button id="im-v" class="or">Voir mes sons</button><button id="im-z" class="danger">Annuler cet import</button></div></dialog>
+<input id="dos" type="file" webkitdirectory multiple hidden aria-label="Dossier à importer"><input id="zip" type="file" accept=".zip,application/zip" multiple hidden aria-label="Fichier zip à importer">
 
 <dialog id="d-vol" aria-labelledby="v-t"><div class="hd"><h2 id="v-t">Volumes et effets</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
  <label class="cur" for="v-s"><span>Sons</span><input id="v-s" type="range" min="0" max="100"><output></output></label>
@@ -69,7 +87,7 @@
  <!--PC--><h3>Télécommande sur le téléphone</h3><p class="note">Votre téléphone lance les sons et la musique de ce PC. Il doit être sur le même Wi-Fi.</p><div class="btns"><button id="tele">Activer la télécommande</button></div><div id="tele-z" hidden></div><!--/PC-->
  <!--PC--><h3>Tous les sons en fichiers</h3><p class="note">Copie chaque son dans votre dossier Téléchargements, rangé par titre. L'application n'en a pas besoin pour marcher.</p><div class="btns"><button id="co">Copier tous les sons</button></div><!--/PC-->
  <h3>Vérification</h3><p class="note">Un robot appuie sur chaque bouton à votre place et vous dit si tout marche.</p><div class="btns"><button id="r-ver">Tout vérifier</button></div>
- <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos listes, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
+ <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos catégories, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
  <div class="btns"><button id="c-out">Copier mon code</button><button id="c-in">Coller un code</button></div>
  <form id="c-z" hidden><textarea id="c-t" rows="3" aria-label="Code des réglages" spellcheck="false"></textarea><button class="or" id="c-ok">Utiliser ce code</button></form>
  <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version @V@</p></dialog>
@@ -101,10 +119,10 @@
 
 <dialog id="d-add" aria-labelledby="a-t"><div class="hd"><h2 id="a-t">Ajouter un son</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
  <form class="ligne" id="sf"><input id="sq" placeholder="Nom du son, ou lien de n'importe quel site" aria-label="Nom du son ou lien"><button class="or" id="go">Chercher</button></form>
- <div class="btns"><label class="bouton">Choisir des fichiers<input id="file" type="file" accept="audio/*,video/*" multiple></label><button id="rec">Enregistrer le son du PC</button><button id="os">Ouvrir MyInstants</button><button id="ow">Ouvrir le lien</button></div>
+ <div class="btns"><label class="bouton">Choisir des fichiers<input id="file" type="file" accept="audio/*,video/*,.zip" multiple></label><button class="clic b-dos">Importer un dossier</button><button id="rec">Enregistrer le son du PC</button><button id="os">Ouvrir MyInstants</button><button id="ow">Ouvrir le lien</button></div>
  <div id="mm" class="btns" role="group" aria-label="Mèmes connus"></div>
  <p id="sm" role="status">La recherche se fait sur Kaamelott, MyInstants, Openverse et Wikimedia. « Écouter » ne joue que dans votre casque.</p><ul id="res" class="lignes"></ul>
- <p class="note">Pour YouTube, TikTok ou un site sans résultat : lancez la vidéo, puis cliquez sur « Enregistrer le son du PC ».</p></dialog>
+ <p class="note">Vous pouvez aussi glisser un dossier entier, ou un fichier .zip, dans la fenêtre. Pour YouTube, TikTok ou un site sans résultat : lancez la vidéo, puis cliquez sur « Enregistrer le son du PC ».</p></dialog>
 <!--/PC-->
 
 <dialog id="d-logo" aria-labelledby="l-t"><div class="hd"><h2 id="l-t">Choisir un logo</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
@@ -120,7 +138,8 @@
   <ul class="lignes" id="ve-l"></ul><p class="note" id="ve-i"></p><div class="btns"><button id="ve-cp">Copier le rapport</button></div><textarea id="ve-x" rows="4" hidden readonly aria-label="Rapport"></textarea></div></dialog>
 
 <div id="robot" hidden role="status"><div><b>Vérification en cours</b><span id="ro-n"></span><button id="ro-s">Arrêter</button></div><p id="ro-t"></p><i><i id="ro-b"></i></i></div>
+<div id="tri" role="status" hidden><p id="tri-t"></p><span id="tri-n"></span><button id="tri-ok" class="or">Terminé</button></div>
 <div id="msg" role="status" hidden><span id="mt"></span><button id="undo">Annuler</button></div>
-<script src="donnees.js"></script><script src="icones.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="fond.js"></script><script src="logos.js"></script><!--PC--><script src="qr.js"></script><script src="pc.js"></script><!--/PC-->
+<script src="donnees.js"></script><script src="icones.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="fond.js"></script><script src="logos.js"></script><script src="categories.js"></script><!--PC--><script src="qr.js"></script><script src="pc.js"></script><!--/PC-->
 <script src="depart.js"></script><script src="verif.js"></script>
 </body></html>
