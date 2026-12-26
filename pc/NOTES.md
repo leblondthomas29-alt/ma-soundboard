@@ -57,6 +57,7 @@
 - **Résultats sur de vrais Windows** (Windows Server 2025, 26/12/2026 0 h UTC) : essai complet sans aucun échec ; en plus, sur deux autres machines, 23 changements de sortie chacune, et chaque son au bon endroit à chaque fois (casque seul, câble seul, les deux). Pour refaire ce test répété : variable `CYCLES=8` devant `node pc/essais/windows/essai.js` (seule la partie « câble » tourne alors).
 - Jamais essayé : un vrai appel Discord, le casque Logitech et son micro, la fenêtre « Oui » de Windows, exactement Windows 11 avec l'application entière.
 - `pc/app/audio.ps1` et `app.asar` livrés = ceux de l'essai Windows (même empreinte, écrite dans `resultat.txt`).
+- **Page d'accueil GitHub** (`README.md`, à la racine) : elle porte le lien de téléchargement du zip de la branche `telechargement`. Si le zip change de nom, changer les deux liens et le poids. (Ces liens demandent d'être connecté à GitHub ; ils ne s'essaient pas d'ici.)
 - Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`). Si l'utilisateur écrit « nouveau lien » : lancer ce script et donner le lien avec l'heure de fin (heure de Paris).
 - Branches d'essai qui ne servent plus : `diag-son`, `resultats-diag*`, `resultats-windows11`. Les effacer a été refusé depuis cette session (403) ; elles ne gênent pas.
 
