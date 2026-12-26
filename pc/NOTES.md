@@ -21,6 +21,8 @@
 - **Mèmes** : `outils/memes.py` contient la liste (nom, origine, logo, fichier MyInstants, bout à garder). Sur le PC, seules les adresses MyInstants sont livrées et l'application télécharge les sons elle-même ; la page reçoit des extraits coupés. 12e champ d'un son = durée de la fin adoucie (`fondu`, `adoucir()` dans src/audio.js). Écartés exprès : insultes racistes, sons sexuels, chansons de mineurs ou de particuliers. Chaque fichier a été passé à la reconnaissance vocale avant d'être gardé.
 - Une simple nouvelle (`signaler`) ne remplace plus un message qui a un bouton (« Annuler », « Voir »).
 - « Tout vérifier » contrôle maintenant 499 pads : environ 55 s sur PC.
+- **Livré le 26/12/2026 (15 h 30 UTC)** : zip 2.2.3 donné dans la conversation (sha256 ba4881b6…), branche `telechargement`, page mise à jour. Essai du vrai Windows entièrement bon avec le même programme (app.asar a2423d71…), mises à jour comprises.
+- **Reste à faire avec l'utilisateur** : créer l'espace public `ma-soundboard-maj` (lui seul peut le faire) et y autoriser Claude. Ensuite `bash pc/outils/publier_maj.sh` une première fois avec la 2.2.3, vérifier que `https://raw.githubusercontent.com/leblondthomas29-alt/ma-soundboard-maj/main/maj.json` répond, puis publier les suivantes de la même façon.
 
 ## Livré le 26/12/2026 (0 h UTC) : 2.2.2, « Connecter à Discord »
 - Demande : « peux-tu connecter l'application à Discord ? ». Le PC de l'utilisateur n'est pas joignable d'ici, donc l'application se connecte elle-même : fenêtre `d-disc`, trois étapes qui se cochent (`etapes()` dans src/pc.js, état dans `BR` et `D`).
