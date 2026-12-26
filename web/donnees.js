@@ -826,7 +826,7 @@ sons:[
 ["b-m-skadoosh","Skadoosh","Dessins animés","Films d'animation","lots/180-b9c9e4.mp3#177735-186510",0,"Kung Fu Panda",-0.8,0.0,0.77,"panda"],
 ["b-m-duel","C'est l'heure du duel !","Dessins animés","Mangas","lots/181-588906.mp3#0-32084",0,"Yu-Gi-Oh!",2.1,0.0,3.74,"card-joker"],
 ["b-m-over-9000","It's over 9000!","Dessins animés","Mangas","lots/181-588906.mp3#32084-55297",0,"Dragon Ball Z, 2006",-1.6,0.0,2.63,"power-lightning"],
-["b-m-kamehameha","Kamehameha !","Dessins animés","Mangas","lots/181-588906.mp3#55297-112076",0,"Dragon Ball Z",-10.3,0.01,6.51,"dragon-balls"],
+["b-m-kamehameha","Kamehameha","Dessins animés","Mangas","lots/181-588906.mp3#55297-112076",0,"Dragon Ball Z",-10.3,0.01,6.51,"dragon-balls"],
 ["b-m-giorno","Giorno's Theme","Dessins animés","Mangas","lots/181-588906.mp3#112076-196952",0,"JoJo, 2019",-6.4,0.0,10.1,"piano-keys"],
 ["b-m-nani","Nani ?!","Dessins animés","Mangas","lots/181-588906.mp3#196952-210496",0,"2017",-9.1,0.0,1.37,"japan"],
 ["b-m-dattebayo","Dattebayo !","Dessins animés","Mangas","lots/181-588906.mp3#210496-220594",0,"Naruto",-4.0,0.0,1.07,"ninja-star"],

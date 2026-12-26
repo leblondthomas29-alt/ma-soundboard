@@ -47,7 +47,7 @@ officiel : https://vb-audio.com/Cable/ (VB-CABLE est gratuit, financé par les d
 
 VÉRIFIER QUE TOUT MARCHE
 1. Réglages > Tout vérifier > Commencer. Faites-le en dehors d'un appel.
-2. Un robot essaie chaque bouton et chaque son à votre place, en une à deux minutes, puis remet tout comme avant.
+2. Un robot essaie chaque bouton et chaque son à votre place, en deux minutes environ, puis remet tout comme avant.
 3. À la fin, trois notes se jouent : dites si vous les avez entendues.
 4. S'il trouve un problème, cliquez sur "Copier le rapport" et envoyez-le dans la conversation avec Claude.
 Le robot contrôle l'application, votre micro, votre casque et VB-CABLE. Il ne peut pas entrer dans Discord :

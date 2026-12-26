@@ -602,7 +602,7 @@ skadoosh|Skadoosh|Kung Fu Panda|panda|kung-fu-panda-skadoosh
 @Dessins animés/Mangas
 duel|C'est l'heure du duel !|Yu-Gi-Oh!|card-joker|yu-gi-oh-cest-lheure-du-duel-vf
 over-9000|It's over 9000!|Dragon Ball Z, 2006|power-lightning|over9000.swf
-kamehameha|Kamehameha !|Dragon Ball Z|dragon-balls|kamehameha.swf
+kamehameha|Kamehameha|Dragon Ball Z|dragon-balls|kamehameha.swf
 giorno|Giorno's Theme|JoJo, 2019|piano-keys|jojos-golden-wind|6.9-17
 nani|Nani ?!|2017|japan|nani_-meme-sound-effect-su0k4q3yrfw-mp3cut
 dattebayo|Dattebayo !|Naruto|ninja-star|d-a-t-t-e-b-a-y-o-meme-audiotrimmer

@@ -239,8 +239,9 @@ body.drop main{outline:5px dashed var(--ink);outline-offset:-2px;border-radius:2
  #cats button::after{content:attr(data-n);margin-left:auto;font-size:13px;font-weight:500;opacity:.75}
  #cats button[aria-pressed=true]{background:var(--txt);color:var(--box)}
  #grps{position:sticky;top:0;z-index:3;background:var(--box);margin-top:8px;padding:6px 0 10px;gap:6px}#grps button{min-height:36px;padding:5px 11px}
- #grps[hidden]+*{margin:0}#pads{margin-top:12px}#filtres:has(#grps:not([hidden]))+#pads{margin-top:0}
+ #pads{margin-top:12px}#filtres:has(#grps:not([hidden]))+#pads{margin-top:0}
 }
+@media(min-width:621px) and (pointer:coarse){#cats button,#grps button{min-height:44px}}   /* tablette, ordinateur à écran tactile */
 @media(max-width:900px){#outils button{width:44px;padding:0;border-radius:50%;justify-content:center}#outils span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#tete{grid-template-columns:minmax(0,1fr) auto}#modes{grid-row:2;grid-column:1/-1;max-width:none}}
 @media(max-width:620px){
  #tete{padding:14px 12px 10px;gap:10px 12px}h1{font-size:32px}
@@ -256,6 +257,7 @@ body.drop main{outline:5px dashed var(--ink);outline-offset:-2px;border-radius:2
  .phrases,#f-vue .grille{grid-template-columns:repeat(2,minmax(0,1fr))}
  #f-vue .hum{grid-template-columns:repeat(3,minmax(0,1fr))}
  .cell .pad{padding:6px 9px 13px;font-size:15px}
+ .pad b{hyphenate-limit-chars:12 5 4}
  .grille:not(.phrases) .pad{align-items:center;text-align:center;padding-inline:4px}
  .pad>svg{width:44px;height:44px;margin:34px 0 5px}
  .grille:not(.phrases)>.cell .ht{right:auto;left:1px}

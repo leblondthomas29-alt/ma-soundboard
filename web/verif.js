@@ -245,7 +245,7 @@ function rapport(){
 const texteRapport=()=>['Ma soundboard 2.5 '+(PC?'pour Windows':'(version lien)')+', vérification',$('ve-h').textContent,...Object.entries(R.g).map(([n,g])=>(g.ko.length?'✗ ':'✓ ')+n+' : '+g.n+' points'+g.ko.map(k=>'\n   - '+k).join('')),$('ve-i').textContent,R.oreille?'Notes entendues : '+R.oreille+'.':'',navigator.userAgent].filter(Boolean).join('\n');
 $('r-ver').onclick=()=>{
  $('d-reg').close();$('ve-a').hidden=false;$('ve-r').hidden=true;const reste=[...pads.values()].filter(p=>!p.arch&&!p.raw&&!p.la&&p.src?.includes('#')).reduce((s,p)=>{const [a,z]=bouts(p.src);return s+z-a},0);
- $('ve-d').textContent=PC?'Une à deux minutes : tous les sons sont essayés un par un. Vous n\'entendrez presque rien : une note pour essayer l\'enregistrement, puis trois notes à la fin. Faites-le en dehors d\'un appel.':'Deux à trois minutes, et environ '+Math.round(reste/1e6+14)+' Mo de données : plutôt en Wi-Fi. Restez sur cette page. Vous n\'entendrez rien pendant l\'essai, sauf trois notes à la fin.';ouvrir('d-ver')
+ $('ve-d').textContent=PC?'Environ deux minutes : tous les sons sont essayés un par un. Vous n\'entendrez presque rien : une note pour essayer l\'enregistrement, puis trois notes à la fin. Faites-le en dehors d\'un appel.':'Deux à trois minutes, et environ '+Math.round(reste/1e6+14)+' Mo de données : plutôt en Wi-Fi. Restez sur cette page. Vous n\'entendrez rien pendant l\'essai, sauf trois notes à la fin.';ouvrir('d-ver')
 };
 $('ve-ok').onclick=()=>lancer();$('ro-s').onclick=()=>{if(R)R.stop=true};$('ve-re').onclick=notes;
 $('ve-oui').onclick=()=>{R.oreille='oui';$('ve-q').hidden=true;$('ve-c').hidden=false;$('ve-c').textContent='Parfait : le son arrive bien jusqu\'à vous.'};

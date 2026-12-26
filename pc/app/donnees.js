@@ -826,7 +826,7 @@ sons:[
 ["b-m-skadoosh","Skadoosh","Dessins animés","Films d'animation","sons/m-skadoosh.mp3",0,"Kung Fu Panda",2.4,0.01,0.78,"panda"],
 ["b-m-duel","C'est l'heure du duel !","Dessins animés","Mangas","sons/m-duel.mp3",0,"Yu-Gi-Oh!",5.0,0.03,3.77,"card-joker"],
 ["b-m-over-9000","It's over 9000!","Dessins animés","Mangas","sons/m-over-9000.mp3",0,"Dragon Ball Z, 2006",1.0,0.01,2.64,"power-lightning"],
-["b-m-kamehameha","Kamehameha !","Dessins animés","Mangas","sons/m-kamehameha.mp3",0,"Dragon Ball Z",-7.3,0.02,6.53,"dragon-balls"],
+["b-m-kamehameha","Kamehameha","Dessins animés","Mangas","sons/m-kamehameha.mp3",0,"Dragon Ball Z",-7.3,0.02,6.53,"dragon-balls"],
 ["b-m-giorno","Giorno's Theme","Dessins animés","Mangas","sons/m-giorno.mp3",0,"JoJo, 2019",-4.3,0.0,10.1,"piano-keys"],
 ["b-m-nani","Nani ?!","Dessins animés","Mangas","sons/m-nani.mp3",0,"2017",-6.0,0.09,1.46,"japan"],
 ["b-m-dattebayo","Dattebayo !","Dessins animés","Mangas","sons/m-dattebayo.mp3",0,"Naruto",-1.0,0.05,1.12,"ninja-star"],

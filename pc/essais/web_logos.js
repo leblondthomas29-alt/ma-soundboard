@@ -57,7 +57,7 @@ await Promise.all([
 })(),
 ...[[844,390,1],[1280,600,0],[400,560,0],[360,640,1],[1024,768,0]].map(async([w,h,t])=>{ // 5. Petites fenêtres : on voit et on atteint tous les logos
  const p=await page({viewport:{width:w,height:h},hasTouch:!!t,isMobile:!!t});await p.click('[data-id="b-s-rot"] .dt');await p.click('#menu button:nth-child(3)');await p.waitForSelector('.lo');await p.click('#l-cats button:text-is("Animaux")');
- const r=await p.evaluate(()=>{const R=$('l-res').getBoundingClientRect(),d=$('d-logo');return[Math.round(Math.min(R.bottom,innerHeight)-R.top),d.scrollHeight>d.clientHeight+2]});await p.locator('.lo').last().click();const i=await p.evaluate(()=>$('l-res').querySelectorAll('.lo').length-1);await p.click('#l-ok');v('fenêtre '+w+' × '+h,(r[0]>170||r[1])&&i>90&&await p.evaluate(()=>!$('d-logo').open&&LOGOS.get(st.icos['b-s-rot']).cat==='Animaux'),r)
+ const r=await p.evaluate(()=>{const R=$('l-res').getBoundingClientRect(),d=$('d-logo');return[Math.round(Math.min(R.bottom,innerHeight)-R.top),d.scrollHeight>d.clientHeight+2]});await p.locator('.lo').last().click();const i=await p.evaluate(()=>$('l-res').querySelectorAll('.lo').length-1);await p.click('#l-ok');const o=await p.evaluate(()=>({ouverte:$('d-logo').open,ico:st.icos['b-s-rot'],cat:LOGOS.get(st.icos['b-s-rot'])?.cat,rayon:lcat}));v('fenêtre '+w+' × '+h,(r[0]>170||r[1])&&i>90&&!o.ouverte&&o.cat==='Animaux',[r,i,o])
 })]);
 await b.close();s.close();console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON')})().catch(e=>{console.log('PLANTE',e.stack.slice(0,900));process.exit(1)});
 function SONORES_OK(i){return 'musical-notes sound-waves speaker megaphone sonic-boom music-spell double-quaver headphones boombox old-microphone'.split(' ').includes(i)}
