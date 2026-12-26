@@ -11,7 +11,7 @@
 - localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
 - Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
 
-## 2.2.2 (25/12/2026, 23 h UTC) : « Connecter à Discord »
+## Livré le 26/12/2026 (0 h UTC) : 2.2.2, « Connecter à Discord »
 - Demande : « peux-tu connecter l'application à Discord ? ». Le PC de l'utilisateur n'est pas joignable d'ici, donc l'application se connecte elle-même : fenêtre `d-disc`, trois étapes qui se cochent (`etapes()` dans src/pc.js, état dans `BR` et `D`).
 - `src/pc/cable.js` : prend la dernière version sur vb-audio.com (adresse de secours : Pack46), la décompresse avec `tar.exe`, lance `audio.ps1`. `src/pc/audio.ps1` (sans accents : PowerShell 5) : contrôle la signature (Burel / VB-Audio), installe avec `-i -h`, remet le casque et le micro par défaut d'avant, dit quel programme écoute quel micro, change la sortie par défaut. Il est livré à côté de `app.asar` (`--extra-resource`), car PowerShell ne lit pas dans l'archive.
 - L'accord de Windows (UAC) est rattaché à la fenêtre (`-Fenetre`), sinon il peut rester caché dans la barre des tâches. Jamais vu en vrai : UAC est coupé sur les machines GitHub.
@@ -27,6 +27,8 @@
 - Si PowerShell est bloqué, tout reste faisable à la main (« Le faire à la main »).
 - Essais : `essais/app_connexion.js` (Windows simulé, 33 points), `essais/windows/cable.ps1` + `cable.yml` (câble seul, 5 min, Windows Server 2025 et vrai Windows 11 ARM ; résultats dans `resultats-cable-*`), étapes « Brancher un casque, puis VB-CABLE » et « Ouvrir Discord depuis l'application » de `essais/windows/essai.js` (faux Discord.exe).
 - `essais/app_repos.js` : 40 s de silence, le gardien ne touche à rien. Dans `essai.js`, l'oreille qui remplace Discord (Chrome) meurt quand on redémarre le service du son : la rouvrir avec `ecouter()`.
+- **Résultats sur de vrais Windows** (Windows Server 2025, 26/12/2026 0 h UTC) : essai complet sans aucun échec ; en plus, sur deux autres machines, 23 changements de sortie chacune, et chaque son au bon endroit à chaque fois (casque seul, câble seul, les deux). Pour refaire ce test répété : variable `CYCLES=8` devant `node pc/essais/windows/essai.js` (seule la partie « câble » tourne alors).
+- Jamais essayé : un vrai appel Discord, le casque Logitech et son micro, la fenêtre « Oui » de Windows, exactement Windows 11 avec l'application entière.
 - `pc/app/audio.ps1` et `app.asar` livrés = ceux de l'essai Windows (même empreinte, écrite dans `resultat.txt`).
 - Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`).
 
