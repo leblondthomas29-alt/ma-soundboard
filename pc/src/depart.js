@@ -16,8 +16,11 @@
    if(tout){for(const x of l){const p=pads.get(x.id);if(p&&x.name&&x.name!==p.nom0&&x.name!==DATA.vieux[x.id]&&!(x.id in st.noms))p.nom=st.noms[x.id]=x.name}st.nomsLus=true;sauver()}
    // Sons refaits (trop faibles avant la 2.2.1) : l'ancien fichier gardé est oublié une fois
    const refaits=st.refaits?[]:['b-s-pieces','b-s-sabots'];if(!st.refaits){st.refaits=221;sauver()}
-   for(const i of cles){const p=pads.get(i);if(p&&!refaits.includes(i))p.la=true;else if(p||i.startsWith('b-')&&!utiles.has(i))perdus.push(i)}
-   for(const x of l.sort((a,b)=>a.id<b.id?-1:1))if(!x.id.startsWith('b-')&&!pads.has(x.id))pads.set(x.id,{id:x.id,nom0:x.name,nom:x.name,cat:'Mes sons',grp:'',def:'',qui:'',raw:x.raw,la:true,gros:x.big,dur:x.dur,g:st.gn[x.id]??(x.big?0:null)});
+   // Le début de certains mèmes est maintenant coupé dans le fichier : les découpes choisies avant la 2.5 suivent, une fois
+   if(PC&&st.refaits!==250){for(const [i,d] of Object.entries(DATA.decale)){const t=st.trim[i];if(t)st.trim[i]=[Math.max(0,t[0]-d),Math.max(.1,t[1]-d)]}st.refaits=250;sauver()}
+   for(const i of cles){const p=pads.get(i);if(PC&&i.startsWith('b-'))perdus.push(i);   // sur PC, tout le catalogue est dans l'application : les copies d'avant la 2.5 ne servent plus
+    else if(p&&!refaits.includes(i))p.la=true;else if(p||i.startsWith('b-')&&!utiles.has(i))perdus.push(i)}
+   for(const x of l.sort((a,b)=>a.id<b.id?-1:1))if(!x.id.startsWith('b-')&&!pads.has(x.id))pads.set(x.id,{id:x.id,nom0:x.name,nom:x.name,cat:'Mes sons',grp:x.de||(/^Extrait \d\d h \d\d/.test(x.name)?'Enregistrés':'Mes fichiers'),def:'',qui:'',raw:x.raw,la:true,gros:x.big,dur:x.dur,g:st.gn[x.id]??(x.big?0:null)});
    if(l.length){dessiner();PC?.touches()}lus=true;
    if(perdus.length)tx('readwrite',s=>{let r;for(const i of perdus)r=s.delete(i);return r}).catch(()=>{});
   }catch(e){}

@@ -1,4 +1,4 @@
-MA SOUNDBOARD 2.2.3
+MA SOUNDBOARD 2.5, version complète
 
 INSTALLER
 1. Fermez l'ancienne version si elle est ouverte.
@@ -7,17 +7,25 @@ INSTALLER
    C'est normal : l'application n'est pas signée.
    Si Windows parle du "Contrôle intelligent des applications" et ne laisse aucun choix, ne changez rien :
    envoyez une photo de l'écran dans la conversation avec Claude.
-3. Au premier lancement, restez connecté à Internet quelques minutes :
-   les répliques et les mèmes se téléchargent (environ 45 Mo). Les musiques et les bruitages sont déjà dedans.
+3. C'est tout : les 1640 sons, les 82 musiques et les 28 ambiances sont déjà dedans.
+   Ils restent sur votre PC et marchent sans Internet.
 4. Vos sons, vos favoris et vos touches des anciennes versions sont gardés.
    Vous pouvez supprimer les dossiers des anciennes versions.
 
+TROUVER UN SON
+- Les sons sont rangés en catégories (Kaamelott, Mèmes, Films français, Jeux vidéo...), puis par titres
+  (Les Visiteurs, OSS 117, Star Wars, Mario et Zelda...). Sur une grande fenêtre, les catégories sont à gauche.
+- "Chercher un son" trouve un nom, un film, un personnage ou une année, même avec une faute.
+- Vos propres sons sont dans "Mes sons", sous trois titres : Téléchargés, Mes fichiers, Enregistrés.
+
+AVOIR LES SONS EN FICHIERS
+Réglages > Copier tous les sons. L'application les met dans Téléchargements, dossier "Ma soundboard",
+rangés par catégorie et par titre. Elle n'en a pas besoin pour marcher : c'est pour vous.
+
 LES MISES À JOUR
-- L'application les cherche toute seule à chaque ouverture. Elles sont légères : plus besoin de reprendre ce zip.
-- Quand le bouton "Mises à jour", en haut à gauche, devient vert : cliquez dessus, puis sur "Installer maintenant".
-- Vos sons, vos favoris et vos touches sont gardés.
-- Si une mise à jour ne marche pas, la version d'avant revient toute seule. Vous pouvez aussi y revenir
-  vous-même : "Mises à jour", puis "Revenir à la version d'avant".
+Cette version est complète : vous n'avez plus rien à télécharger.
+Le bouton "Mises à jour" reste là au cas où. S'il devient vert un jour, cliquez dessus,
+puis sur "Installer maintenant". Vos sons, vos favoris et vos touches sont gardés.
 
 CONNECTER À DISCORD (une seule fois)
 1. Dans l'application, cliquez sur "Connecter à Discord", en haut à gauche, puis sur "Installer VB-CABLE".
@@ -39,7 +47,7 @@ officiel : https://vb-audio.com/Cable/ (VB-CABLE est gratuit, financé par les d
 
 VÉRIFIER QUE TOUT MARCHE
 1. Réglages > Tout vérifier > Commencer. Faites-le en dehors d'un appel.
-2. Un robot appuie sur chaque bouton à votre place, en une minute environ, puis remet tout comme avant.
+2. Un robot essaie chaque bouton et chaque son à votre place, en une à deux minutes, puis remet tout comme avant.
 3. À la fin, trois notes se jouent : dites si vous les avez entendues.
 4. S'il trouve un problème, cliquez sur "Copier le rapport" et envoyez-le dans la conversation avec Claude.
 Le robot contrôle l'application, votre micro, votre casque et VB-CABLE. Il ne peut pas entrer dans Discord :

@@ -16,7 +16,7 @@
 <main>
 <section id="m-sons" role="tabpanel" aria-labelledby="t-sons">
  <div class="ligne"><input id="q" type="search" placeholder="Chercher un son" aria-label="Chercher un son" autocomplete="off" enterkeyhint="search"><button id="b-has" class="rond" data-i="des" aria-label="Un son au hasard" title="Un son au hasard"></button><button class="or" id="aj">Ajouter un son</button></div>
- <div id="filtres"><div id="cats" class="puces" role="group" aria-label="Catégories"></div><div id="grps" class="puces fines" role="group" aria-label="Moments"></div></div>
+ <div id="filtres"><div id="cats" class="puces" role="group" aria-label="Catégories"></div><div id="grps" class="puces fines" role="group" aria-label="Titres"></div></div>
  <div id="pads"></div>
 </section>
 <section id="m-fond" role="tabpanel" aria-labelledby="t-fond" hidden>
@@ -66,11 +66,12 @@
  <div id="r-op"></div>
  <div id="r-tou"><h3>Touches</h3><ul class="lignes" id="r-keys"></ul></div>
  <h3>Télécommande sur le téléphone</h3><p class="note">Votre téléphone lance les sons et la musique de ce PC. Il doit être sur le même Wi-Fi.</p><div class="btns"><button id="tele">Activer la télécommande</button></div><div id="tele-z" hidden></div>
+ <h3>Tous les sons en fichiers</h3><p class="note">Copie chaque son dans votre dossier Téléchargements, rangé par titre. L'application n'en a pas besoin pour marcher.</p><div class="btns"><button id="co">Copier tous les sons</button></div>
  <h3>Vérification</h3><p class="note">Un robot appuie sur chaque bouton à votre place et vous dit si tout marche.</p><div class="btns"><button id="r-ver">Tout vérifier</button></div>
  <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos listes, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
  <div class="btns"><button id="c-out">Copier mon code</button><button id="c-in">Coller un code</button></div>
  <form id="c-z" hidden><textarea id="c-t" rows="3" aria-label="Code des réglages" spellcheck="false"></textarea><button class="or" id="c-ok">Utiliser ce code</button></form>
- <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.2.3</p></dialog>
+ <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.5</p></dialog>
 
 <dialog id="d-cred" aria-labelledby="cr-t"><div class="hd"><h2 id="cr-t">Auteurs et licences</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><ul class="lignes" id="cred"></ul><h3>Morceaux</h3><ul class="lignes" id="cred-m"></ul></dialog>
 
@@ -90,7 +91,7 @@
  <p class="note" id="dc-n">Gardez cette application ouverte pendant vos appels : votre voix passe par elle. VB-CABLE est un logiciel gratuit de VB-Audio, financé par les dons (vb-audio.com/Cable).</p></dialog>
 
 <dialog id="d-maj" aria-labelledby="mj-t"><div class="hd"><h2 id="mj-t">Mises à jour</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
- <p id="mj-e" role="status">Vous avez la version 2.2.3.</p><div id="mj-b" hidden><i></i></div>
+ <p id="mj-e" role="status">Vous avez la version 2.5.</p><div id="mj-b" hidden><i></i></div>
  <div class="btns"><button id="mj-re" class="or" hidden>Installer maintenant</button><button id="mj-ch" class="or">Chercher une mise à jour</button></div>
  <div id="mj-op"><button class="op" role="switch" id="mj-au" aria-checked="true">Chercher à chaque ouverture</button></div>
  <h3 id="mj-nt"></h3><ul id="mj-l"></ul>

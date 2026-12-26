@@ -72,8 +72,8 @@ async 'Boutons de la Soundboard'(){
  await appui('Onglet Musique de fond','t-fond',()=>st.mode==='fond'&&!$('m-fond').hidden&&$('m-sons').hidden);await appui('Onglet Soundboard','t-sons',()=>st.mode==='sons'&&$('m-fond').hidden);
  for(const n of CATS()){
   await appui('Catégorie '+n,puceDe('cats',n),()=>st.cat===n&&puceDe('cats',n).getAttribute('aria-pressed')==='true'&&entier(),4000);
-  if(GRP[n])for(const g of [...GRP[n],'Tout'])await appui(n+', '+g,puceDe('grps',g),()=>st.grp[n]===g&&entier()&&choix().length>0,3000);
-  if(n==='Kaamelott')await appui('Voir les autres répliques',[...$('pads').querySelectorAll('.btns button')].find(b=>/^Voir les/.test(b.textContent)),()=>toutArch&&choix().length>600&&entier(),9000)
+  if(titres(n).length)for(const g of [...titres(n),'Tout'])await appui(n+', '+g,puceDe('grps',g),()=>titre()===g&&entier()&&choix().length>0,3000);
+  if(n==='Kaamelott')await appui('Voir les autres répliques',[...$('pads').querySelectorAll('.btns button')].find(b=>/^Voir les/.test(b.textContent)),()=>toutArch&&choix().some(p=>p.arch)&&entier(),9000)
  }
  toutArch=false;await appui('Catégorie Tout',puceDe('cats','Tout'),()=>st.cat==='Tout'&&entier(),3000);
  await regle1('Chercher « trône »','q','trone',()=>q==='trone'&&vue==='?trone'&&choix().length>0&&entier());
@@ -86,7 +86,7 @@ async 'Boutons de la Soundboard'(){
 async 'Pads'(){
  st.cat='Tout';q='';dessiner();await jusqua(entier,4000);
  for(const p of choix()){
-  if(R.hors&&!p.raw&&!p.la&&!p.buf&&(!PC||/^https/.test(p.src))){R.sautes++;continue}
+  if(!PC&&R.hors&&!p.raw&&!p.la&&!p.buf){R.sautes++;continue}
   if(!await appui('« '+p.nom+' » joue',p.cel.pad,()=>voix.some(v=>v.p===p)&&p.cel.pad.classList.contains('on'),12000)){voix.slice().forEach(finir);continue}
   noter('« '+p.nom+' » contient du son',plein(p)?'':'le fichier est vide');
   await appui('« '+p.nom+' » s\'arrête',p.cel.pad,()=>!voix.some(v=>v.p===p)&&!p.cel.pad.classList.contains('on'),600);
@@ -242,10 +242,10 @@ function rapport(){
  $('ve-l').replaceChildren(...Object.entries(R.g).sort((a,b)=>!!b[1].ko.length-!!a[1].ko.length).map(([n,g])=>el('li',{class:g.ko.length?'ko':'ok'},el('span',{},n,el('small',{txt:g.ko.length?g.ko.slice(0,6).join(' ; ')+(g.ko.length>6?' ; et '+(g.ko.length-6)+' autres':''):g.n+(g.n>1?' points vérifiés':' point vérifié')})))));
  $('ve-i').textContent=[(R.hors?'La connexion Internet a manqué : '+(R.sautes?R.sautes+' sons pas encore téléchargés n\'ont pas été essayés. ':'une partie n\'a pas pu être essayée. '):'')+'Durée : '+Math.round(mn)+' s.','Réponse habituelle d\'un bouton : '+Math.max(1,Math.round(med))+' ms.',...R.infos].join(' ');ouvrir('d-ver')
 }
-const texteRapport=()=>['Ma soundboard 2.2.3 '+(PC?'pour Windows':'(version lien)')+', vérification',$('ve-h').textContent,...Object.entries(R.g).map(([n,g])=>(g.ko.length?'✗ ':'✓ ')+n+' : '+g.n+' points'+g.ko.map(k=>'\n   - '+k).join('')),$('ve-i').textContent,R.oreille?'Notes entendues : '+R.oreille+'.':'',navigator.userAgent].filter(Boolean).join('\n');
+const texteRapport=()=>['Ma soundboard 2.5 '+(PC?'pour Windows':'(version lien)')+', vérification',$('ve-h').textContent,...Object.entries(R.g).map(([n,g])=>(g.ko.length?'✗ ':'✓ ')+n+' : '+g.n+' points'+g.ko.map(k=>'\n   - '+k).join('')),$('ve-i').textContent,R.oreille?'Notes entendues : '+R.oreille+'.':'',navigator.userAgent].filter(Boolean).join('\n');
 $('r-ver').onclick=()=>{
  $('d-reg').close();$('ve-a').hidden=false;$('ve-r').hidden=true;const reste=[...pads.values()].filter(p=>!p.arch&&!p.raw&&!p.la&&p.src?.includes('#')).reduce((s,p)=>{const [a,z]=bouts(p.src);return s+z-a},0);
- $('ve-d').textContent=PC?'Environ une minute. Vous n\'entendrez presque rien : une note pour essayer l\'enregistrement, puis trois notes à la fin. Faites-le en dehors d\'un appel.':'Une à deux minutes, et environ '+Math.round(reste/1e6+14)+' Mo de données : plutôt en Wi-Fi. Restez sur cette page. Vous n\'entendrez rien pendant l\'essai, sauf trois notes à la fin.';ouvrir('d-ver')
+ $('ve-d').textContent=PC?'Une à deux minutes : tous les sons sont essayés un par un. Vous n\'entendrez presque rien : une note pour essayer l\'enregistrement, puis trois notes à la fin. Faites-le en dehors d\'un appel.':'Deux à trois minutes, et environ '+Math.round(reste/1e6+14)+' Mo de données : plutôt en Wi-Fi. Restez sur cette page. Vous n\'entendrez rien pendant l\'essai, sauf trois notes à la fin.';ouvrir('d-ver')
 };
 $('ve-ok').onclick=()=>lancer();$('ro-s').onclick=()=>{if(R)R.stop=true};$('ve-re').onclick=notes;
 $('ve-oui').onclick=()=>{R.oreille='oui';$('ve-q').hidden=true;$('ve-c').hidden=false;$('ve-c').textContent='Parfait : le son arrive bien jusqu\'à vous.'};

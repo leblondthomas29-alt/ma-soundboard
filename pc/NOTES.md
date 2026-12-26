@@ -1,4 +1,4 @@
-# Ma soundboard : notes de travail (version 2.2.3)
+# Ma soundboard : notes de travail (version 2.5)
 
 ## Demande de l'utilisateur (24/12/2026)
 - Deux modes SÉPARÉS : « Soundboard » et « Musique de fond » (musique arrière-fond), utilisables ensemble.
@@ -11,13 +11,25 @@
 - localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
 - Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
 
+## 2.5 (26/12/2026) : version complète, tous les sons dedans, rangés par titres
+- Demande : « une dernière version », « un fichier zip entier avec plein de sons dedans », « garder sur le PC », « des titres précis », « plus besoin de mise à jour », « la version 2.5, la dernière, pour l'instant ».
+- **1640 sons dans `app/sons`** (1158 dans la liste, 482 autres répliques de Kaamelott trouvées par la recherche), 82 musiques, 28 ambiances. Plus rien ne se télécharge : `telecharger()` a disparu de src/pc.js. Au premier lancement, les sons que les versions d'avant gardaient dans IndexedDB (`b-…`) sont effacés ; ceux de l'utilisateur (`u…`) ne bougent pas.
+- **Sons cultes** : `outils/cultes.txt` (902 lignes, 62 titres `@Catégorie/Titre`), puis `outils/memes.py [--garder] [--seulement=nom,nom]`. Le PC reçoit le fichier d'origine quand il convient (stéréo), sinon le bout utile réencodé ; la page reçoit une voie, coupée. Une source enregistrée beaucoup trop fort (pointe au-dessus de 1,6) est remise à une force normale, sinon elle sature. `MEMES_TMP` = fichiers d'origine déjà pris (scratchpad/mem/tmp).
+- `outils/locaux.py` : a copié les 684 autres sons pris sur Internet (Kaamelott, banquet) dans `app/sons`, une fois.
+- **Titres** : 14 catégories (`COUL` dans src/app.js), chacune avec ses titres (`titres()`, `titre()`). « Mes sons » a trois titres selon l'origine, gardée dans `de` : Téléchargés, Mes fichiers, Enregistrés (`ORIGINES`). À partir de 1000 px de large, les catégories sont dans une colonne à gauche, avec le nombre de sons.
+- **« Copier tous les sons »** (Réglages) : `copierTout` (src/pc.js) et `copier` (src/pc/main.js) écrivent un fichier par son dans `Téléchargements/Ma soundboard/<catégorie>/<titre>/`, avec des noms que Windows accepte (`joli`, `chemin`).
+- `decale` (donnees_pc.js) : 26 mèmes de la 2.2.3 ont maintenant un fichier coupé au début ; les découpes choisies avant suivent, une fois (`st.refaits=250`).
+- Doublons cherchés par empreinte sonore sur toute la liste, puis en comparant les ondes. Écartés exprès : insultes, sons sexuels, voix d'enfants ou de particuliers, extraits politiques haineux.
+- Mise à jour depuis la 2.2.3 : impossible toute seule (il faudrait mettre les sons dans l'espace public). L'application 2.2.3 dit de reprendre le zip complet (`base` = 2.5.0).
+- Essais ajoutés : `app_complet.js` (I, N : chaque son lu dans l'application, sans Internet, force et début contrôlés), `app_copie.js`, et dans `ancien20.js`/`app_de20.js` le passage depuis la 2.2.3 (`VIEUX=v223/app`, copie du commit 18dcfdb). `app_reprise.js` (reprises de téléchargement) n'a plus de raison d'être.
+
 ## 2.2.3 (26/12/2026) : mises à jour automatiques et mèmes
 - Demandes : « à chaque fois c'est compliqué de télécharger une version », « un bouton pour qu'il vérifie à chaque fois si on met une mise à jour », « tous les meilleurs mèmes des 5 dernières années et jusqu'à 2000 ».
 - **Mises à jour** : `src/pc/lanceur.js` (démarre l'application, toujours celui de l'installation, à garder simple) ouvre la version la plus récente entre l'installation et `%APPDATA%/Ma soundboard/maj/<version>/`. Une nouvelle version a 40 s pour envoyer « pret », sinon elle est écartée et celle d'avant revient. `src/pc/maj.js` cherche `maj.json` dans l'espace GitHub PUBLIC `leblondthomas29-alt/ma-soundboard-maj` (à l'ouverture, toutes les 4 h, et avec le bouton « Mises à jour »). Tant que cet espace n'existe pas : « Vous avez la dernière version ».
 - Colis (`src/pc/colis.js`, environ 0,6 Mo) : tout le programme, sans les sons déjà installés (`outils/base.json`). Il est fermé avec un mot de passe qui est dans l'application : ce n'est pas un secret, juste de quoi ne pas montrer le contenu dans un espace public. La sécurité vient de l'adresse, où seul le propriétaire peut écrire. Pas de clé de signature : il n'y a pas d'endroit sûr pour la garder d'une session à l'autre, et une clé secrète ne se range pas dans un dépôt.
 - **Livrer une mise à jour** : 1) nouvelle version dans `app/package.json` et 3 lignes simples dans `src/pc/nouveautes.json` ; 2) `construire.py`, essais, envoi sur `main` et résultats du vrai Windows ; 3) `bash outils/publier_maj.sh`, puis `bash essais/maj_vraie.sh` ; 4) publier aussi la page. Refaire l'installateur complet seulement si `lanceur.js`, Electron, `audio.ps1` à côté de l'archive ou les sons livrés changent : dans ce cas `node outils/colis.js app liste outils/base.json`, et augmenter `BASE` dans `publier_maj.sh`.
 - Sans espace public : donner le fichier `.maj` dans la conversation ; l'utilisateur le dépose sur l'application ou passe par « Mises à jour », « J'ai un fichier de mise à jour ».
-- Essais : `essais/maj_colis.sh app <sortie>` (fausses versions 2.2.94 à 2.2.97), `essais/maj.sh` (40 points, 30 s), étape « Se mettre à jour » de `essais/windows/essai.js`.
+- Essais : `essais/maj_colis.sh app <sortie>` (fausses versions 2.5.94 à 2.5.97), `essais/maj.sh` (40 points, 30 s), étape « Se mettre à jour » de `essais/windows/essai.js`.
 - **Mèmes** : `outils/memes.py` contient la liste (nom, origine, logo, fichier MyInstants, bout à garder). Sur le PC, seules les adresses MyInstants sont livrées et l'application télécharge les sons elle-même ; la page reçoit des extraits coupés. 12e champ d'un son = durée de la fin adoucie (`fondu`, `adoucir()` dans src/audio.js). Écartés exprès : insultes racistes, sons sexuels, chansons de mineurs ou de particuliers. Chaque fichier a été passé à la reconnaissance vocale avant d'être gardé.
 - Une simple nouvelle (`signaler`) ne remplace plus un message qui a un bouton (« Annuler », « Voir »).
 - « Tout vérifier » contrôle maintenant 499 pads : environ 55 s sur PC.
@@ -48,7 +60,7 @@
 
 ## 2.2.1 (25/12/2026, après-midi UTC) : ce que le vrai Windows a montré
 - **VB-CABLE peut s'appeler « Speakers / Haut-parleurs (VB-Audio Virtual Cable) »** au lieu de « CABLE Input » : la 2.2 disait « il manque VB-CABLE ». Voir `VB`, `entreeFil`, `sortieFil` dans src/pc.js ; `node essais/noms_cable.js` vérifie 9 cas. Le câble n'est plus proposé comme micro ni comme casque (boucle).
-- Téléchargement des répliques : reprises à 4 s, 15 s et 45 s, puis au retour d'Internet (`telecharger`, `essais/app_reprise.js`). C'est une sécurité : sur le vrai Windows, aucun refus constaté (les « 27 manquants » du premier essai étaient des bruitages déjà dans l'application).
+- Téléchargement des répliques : reprises à 4 s, 15 s et 45 s, puis au retour d'Internet (supprimé en 2.5, il n'y a plus rien à télécharger). C'est une sécurité : sur le vrai Windows, aucun refus constaté (les « 27 manquants » du premier essai étaient des bruitages déjà dans l'application).
 - Page : `icones.js` = logos du premier écran, `icones2.js` = la suite, lue après la première image (`SUITE`, `tardifs`, `logosArrives` dans src/app.js). Pads à 0,95 s au lieu de 1,95 s à 1,6 Mbit/s. `essais/web_ouverture.js`.
 - Pièces d'or et Sabots refaits à -14 LUFS ; l'ancien fichier gardé sur l'appareil est oublié une fois (`st.refaits`).
 - `construire.py` lit tous les scripts d'une page bout à bout : un nom déclaré deux fois arrête la fabrication (c'est arrivé avec `FIL`).

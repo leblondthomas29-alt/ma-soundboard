@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ma soundboard</title>
-<meta name="claude:search" content="Soundboard en français pour maître du jeu et soirées entre amis. On touche un pad pour jouer un bruitage de banquet royal, une réplique de Kaamelott ou un mème, et un deuxième mode lance une musique de fond avec des ambiances : banquet, taverne, forêt, combat. On ajoute aussi ses propres sons, avec un logo et une couleur au choix. Gros pads colorés sur fond jaune et noir, un logo sur chaque pad, favoris, volumes, effets. Boîte à sons, table de sons, sound board, musique d'ambiance pour jeu de rôle.">
+<meta name="claude:search" content="Soundboard en français pour maître du jeu et soirées entre amis. On touche un pad pour jouer un bruitage de banquet royal, une réplique de Kaamelott, un mème, un extrait de film, de série, de dessin animé ou de jeu vidéo, et un deuxième mode lance une musique de fond avec des ambiances : banquet, taverne, forêt, combat. On ajoute aussi ses propres sons, avec un logo et une couleur au choix. Gros pads colorés sur fond jaune et noir, un logo sur chaque pad, favoris, volumes, effets. Boîte à sons, table de sons, sound board, musique d'ambiance pour jeu de rôle.">
 <link rel="stylesheet" href="style.css"></head>
 <body data-mode="sons">
 <header id="tete">
@@ -15,7 +15,7 @@
 <main>
 <section id="m-sons" role="tabpanel" aria-labelledby="t-sons">
  <div class="ligne"><input id="q" type="search" placeholder="Chercher un son" aria-label="Chercher un son" autocomplete="off" enterkeyhint="search"><button id="b-has" class="rond" data-i="des" aria-label="Un son au hasard" title="Un son au hasard"></button><label class="or bouton" id="aj"><span>Ajouter<i> un son</i></span><input id="file" type="file" accept="audio/*,video/*" multiple></label></div>
- <div id="filtres"><div id="cats" class="puces" role="group" aria-label="Catégories"></div><div id="grps" class="puces fines" role="group" aria-label="Moments"></div></div>
+ <div id="filtres"><div id="cats" class="puces" role="group" aria-label="Catégories"></div><div id="grps" class="puces fines" role="group" aria-label="Titres"></div></div>
  <div id="pads"></div>
 </section>
 <section id="m-fond" role="tabpanel" aria-labelledby="t-fond" hidden>
@@ -61,11 +61,11 @@
  <h3>Quand je retouche un son qui joue</h3><div class="btns" id="r-rep" role="group" aria-label="Quand je retouche un son qui joue"></div>
  <div id="r-op"></div>
  <div id="r-tou"><h3>Touches</h3><ul class="lignes" id="r-keys"></ul></div>
-  <h3>Vérification</h3><p class="note">Un robot appuie sur chaque bouton à votre place et vous dit si tout marche.</p><div class="btns"><button id="r-ver">Tout vérifier</button></div>
+   <h3>Vérification</h3><p class="note">Un robot appuie sur chaque bouton à votre place et vous dit si tout marche.</p><div class="btns"><button id="r-ver">Tout vérifier</button></div>
  <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos listes, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
  <div class="btns"><button id="c-out">Copier mon code</button><button id="c-in">Coller un code</button></div>
  <form id="c-z" hidden><textarea id="c-t" rows="3" aria-label="Code des réglages" spellcheck="false"></textarea><button class="or" id="c-ok">Utiliser ce code</button></form>
- <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.2.3</p></dialog>
+ <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.5</p></dialog>
 
 <dialog id="d-cred" aria-labelledby="cr-t"><div class="hd"><h2 id="cr-t">Auteurs et licences</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><ul class="lignes" id="cred"></ul><h3>Morceaux</h3><ul class="lignes" id="cred-m"></ul></dialog>
 

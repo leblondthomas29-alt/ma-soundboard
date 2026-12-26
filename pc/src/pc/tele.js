@@ -11,8 +11,9 @@ const refus=()=>{$('ft1').textContent='Code refusé';$('ft2').textContent='Scann
 function pads(){
  if(!L)return;if(!L.cats.some(c=>c.n===cat))cat=L.cats[0]?.n||'';
  $('cats').replaceChildren(...L.cats.map(c=>el('button',{txt:c.n,'aria-pressed':c.n===cat,onclick:e=>{cat=c.n;pads();scrollTo(0,0);const r=$('cats'),b=[...r.children].find(x=>x.textContent===cat);b.focus({preventScroll:true});r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}})));
- const l=(L.cats.find(c=>c.n===cat)||{l:[]}).l,g=(x,c)=>x.length?el('div',{class:'sec'},el('div',{class:'grille '+c},...x.map(([i,n,co,ic,qui])=>el('div',{class:'cell'},el('button',{class:'pad','data-i':i,style:'--c:'+co,onclick:()=>faire('son',i)},svg(ic),el('b',{txt:n}),qui?el('small',{txt:qui}):null))))):null;
- $('pads').replaceChildren(...[g(l,l.some(p=>p[5])?'phrases':'')].filter(Boolean));etat()
+ const l=(L.cats.find(c=>c.n===cat)||{l:[]}).l,g=(x,c,t)=>el('section',{class:'sec',style:'--c:'+x[0][2]},t&&el('h2',{txt:t}),el('div',{class:'grille '+c},...x.map(([i,n,co,ic,qui])=>el('div',{class:'cell'},el('button',{class:'pad','data-i':i,style:'--c:'+co,onclick:()=>faire('son',i)},svg(ic),el('b',{txt:n}),qui?el('small',{txt:qui}):null)))));
+ const t=new Map();for(const p of l)t.has(p[6])?t.get(p[6]).push(p):t.set(p[6],[p]);   // un titre au-dessus de chaque groupe
+ $('pads').replaceChildren(...[...t].map(([n,x])=>g(x,x.some(p=>p[5])?'phrases':'',n)));etat()
 }
 function fond(){if(!L)return;const b=(t,l,c='')=>el('section',{class:'sec',style:'--c:var(--or)'},el('h2',{txt:t}),el('div',{class:'grille '+c},...l.map(([i,n,co,ic])=>el('button',{class:'tuile','data-i':i,style:'--c:'+co,onclick:()=>faire('fond',i)},svg(ic),el('span',{class:'eq'},el('i'),el('i'),el('i')),el('span',{txt:n})))));$('f-vue').replaceChildren(b('Scènes',L.scenes),...(L.mus?.length?[b('Mes musiques',L.mus,'hum')]:[]),b('Musiques',L.hum,'hum'),b('Ambiances',L.amb,'hum'));etat()}
 let der='';

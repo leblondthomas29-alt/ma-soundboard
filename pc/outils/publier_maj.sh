@@ -4,7 +4,7 @@
 # Les applications installées la trouvent à leur prochaine recherche (GitHub peut servir l'ancienne réponse pendant 5 minutes).
 # BASE : la plus vieille installation qui sait lire cette mise à jour. À augmenter seulement si le lanceur, Electron ou les sons livrés changent : l'application demande alors de reprendre le zip complet
 set -e
-BASE=${BASE:-2.2.3};A=leblondthomas29-alt/ma-soundboard-maj
+BASE=${BASE:-2.5.0};A=leblondthomas29-alt/ma-soundboard-maj
 cd "$(dirname "$0")/..";R=$PWD;P="${1:-/home/user/ma-soundboard-maj}";V=$(node -p "require('./app/package.json').version")
 [ -d "$P/.git" ]||git clone -q "https://github.com/$A" "$P"
 cd "$P";git fetch -q origin main 2>/dev/null&&git checkout -q -B main origin/main||git checkout -q -B main

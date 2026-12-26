@@ -3,15 +3,16 @@ const {app,BrowserWindow,session}=require('electron'),fs=require('fs'),vm=requir
 const S=(process.platform==='win32'?'Z:':'')+'/tmp/claude-0/s/030500048425/scratchpad/',lire=f=>vm.runInNewContext(fs.readFileSync(f,'utf8')+';DATA');
 exports.S=S;exports.z=t=>new Promise(r=>setTimeout(r,t));
 exports.PCD=lire('/home/user/soundboard-pc/app/donnees.js');exports.WEBD=lire('/home/user/soundboard-pc/src/donnees_web.js');
-// Les mèmes sont coupés dans la page mais entiers sur le PC : ici, on rend les fichiers entiers gardés par outils/memes.py
-const entier=id=>{const f=S+'mem/tmp/'+id.slice(2)+'.mp3';return /^b-m-/.test(id)&&fs.existsSync(f)&&f};
-const parId=new Map(exports.WEBD.sons.map(e=>[e[0],e[4]])),URLS=new Map(exports.PCD.sons.filter(e=>/^https/.test(e[4])).map(e=>[new URL(e[4]).href,entier(e[0])||'/home/user/soundboard/'+parId.get(e[0])]));
+// Depuis la 2.5, l'application a tous ses sons. Les versions d'avant les téléchargeaient : pour les essais qui en partent, voici chaque adresse et son fichier d'origine
+const URLS=new Map();try{for(const [i,[,u]] of Object.entries(JSON.parse(fs.readFileSync(S+'v25/orig.json'))))URLS.set(new URL(u).href,S+'v25/orig/'+i.replace(/[^\w-]/g,'_')+'.mp3');
+ for(const l of fs.readFileSync('/home/user/soundboard-pc/outils/cultes.txt','utf8').split('\n')){const x=l.split('|');if(x.length>4)URLS.set(new URL('https://www.myinstants.com/media/sounds/'+x[4]+'.mp3').href,S+'mem/tmp/m-'+x[0]+'.mp3')}}catch{}
+const demandes=exports.demandes=[];   // tout ce que l'application a demandé à Internet
 exports.URLS=URLS;
 exports.lancer=(nom,f,{sansNet=false,cable=true,defaut='',max=75000,dossier,autres=()=>null,moteur=false}={})=>{
  const U=dossier||S+'u-'+nom+'-'+process.pid+'-'+Date.now();app.commandLine.appendSwitch('use-fake-device-for-media-stream');app.setPath('userData',path.normalize(U));
  const fin=c=>{try{if(!dossier)fs.rmSync(U,{recursive:true,force:true})}catch{}app.exit(c)};
  process.on('unhandledRejection',e=>{console.log('REJET',e);fin(1)});setTimeout(()=>{console.log('TROP LONG');fin(1)},max);
- app.whenReady().then(()=>session.defaultSession.protocol.handle('https',async r=>{const h=new URL(r.url).href,a=await autres(h);if(a)return a;if(sansNet)return Response.error();const l=URLS.get(h);return l?new Response(fs.readFileSync(l)):new Response('',{status:404})}));
+ app.whenReady().then(()=>session.defaultSession.protocol.handle('https',async r=>{const h=new URL(r.url).href;demandes.push(h);const a=await autres(h);if(a)return a;if(sansNet)return Response.error();const l=URLS.get(h);return l?new Response(fs.readFileSync(l)):new Response('',{status:404})}));
  require(process.env.APP||'/home/user/soundboard-pc/app/main.js');
  app.whenReady().then(async()=>{const w=BrowserWindow.getAllWindows()[0],c=w.webContents,J=s=>c.executeJavaScript(s,true),D=(m,p)=>c.debugger.sendCommand(m,p);
   c.on('console-message',e=>{if(!/Autofill|GPU|gpu|content-visibility/.test(e.message)&&!(moteur&&/AudioContext encountered an error/.test(e.message)))console.log('CONSOLE',e.message,e.sourceId?.split('/').pop(),e.lineNumber)});c.on('render-process-gone',(e,d)=>{console.log('PLANTAGE',d.reason);fin(1)});

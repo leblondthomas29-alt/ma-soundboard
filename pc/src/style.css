@@ -68,7 +68,7 @@ main{max-width:1320px;margin:auto;padding:0 16px 30px}
 /* Le mode caché garde sa mise en page : on y revient sans rien recalculer */
 @supports(content-visibility:hidden){#m-sons[hidden],#m-fond[hidden]{display:block!important;content-visibility:hidden;height:0;padding-block:0;overflow:hidden;box-shadow:none}#m-fond[hidden]{display:grid!important}}
 /* Avec une souris seulement : sur un téléphone, ces effets restaient collés après l'appui */
-@media(hover:hover){.pad:hover{background-image:linear-gradient(#ffffff2e 0 0)}.tuile:hover{background-image:linear-gradient(#ffffff1f 0 0)}.lo:hover:not([aria-pressed=true]),.pi:hover{background:var(--box2)}.cur-p .pi:hover{background:var(--lcd)}.danger:hover{background:var(--rouge);color:#1d0a05;font-weight:700}}
+@media(hover:hover){@media(min-width:1000px){#cats button:hover:not([aria-pressed=true]){background:var(--box2)}}.pad:hover{background-image:linear-gradient(#ffffff2e 0 0)}.tuile:hover{background-image:linear-gradient(#ffffff1f 0 0)}.lo:hover:not([aria-pressed=true]),.pi:hover{background:var(--box2)}.cur-p .pi:hover{background:var(--lcd)}.danger:hover{background:var(--rouge);color:#1d0a05;font-weight:700}}
 
 /* Pads */
 .sec{margin-top:16px}.sec:first-child{margin-top:4px}
@@ -226,6 +226,21 @@ body.drop main{outline:5px dashed var(--ink);outline-offset:-2px;border-radius:2
 
 @media(hover:none){.pad kbd,#r-tou{display:none}}
 @media(max-width:1060px){#m-fond{grid-template-columns:minmax(0,1fr)}#f-droite{display:none}}
+/* Fenêtre moyenne : trop de rangées de boutons pour les garder collées en haut */
+@media(min-width:621px) and (max-width:999px){#filtres{position:static}#cats,#grps{gap:6px}#cats button{min-height:38px;padding:5px 12px;font-size:15px}.fines button{min-height:36px;padding:5px 11px}}
+/* Grand écran : les catégories forment une colonne à gauche, et seuls les titres restent collés en haut */
+@media(min-width:1000px){
+ #m-sons{display:grid;grid-template-columns:206px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 20px;align-items:start}
+ @supports(content-visibility:hidden){#m-sons[hidden]{display:grid!important}}
+ #m-sons>.ligne,#grps,#pads{grid-column:2}#filtres{display:contents;position:static}
+ #cats{grid-column:1;grid-row:1/4;position:sticky;top:12px;display:grid;gap:2px;max-height:calc(100vh - 100px);overflow-y:auto;margin:0 -6px;padding:3px 6px;scrollbar-width:thin;scrollbar-color:var(--trait) transparent}
+ #cats button{display:flex;gap:10px;align-items:center;text-align:left;min-height:36px;padding:5px 10px;font-size:15px;line-height:1.15;background:none;overflow-wrap:anywhere}
+ #cats button::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c,var(--bord));flex:none}
+ #cats button::after{content:attr(data-n);margin-left:auto;font-size:13px;font-weight:500;opacity:.75}
+ #cats button[aria-pressed=true]{background:var(--txt);color:var(--box)}
+ #grps{position:sticky;top:0;z-index:3;background:var(--box);margin-top:8px;padding:6px 0 10px;gap:6px}#grps button{min-height:36px;padding:5px 11px}
+ #grps[hidden]+*{margin:0}#pads{margin-top:12px}#filtres:has(#grps:not([hidden]))+#pads{margin-top:0}
+}
 @media(max-width:900px){#outils button{width:44px;padding:0;border-radius:50%;justify-content:center}#outils span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#tete{grid-template-columns:minmax(0,1fr) auto}#modes{grid-row:2;grid-column:1/-1;max-width:none}}
 @media(max-width:620px){
  #tete{padding:14px 12px 10px;gap:10px 12px}h1{font-size:32px}

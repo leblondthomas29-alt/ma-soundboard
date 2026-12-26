@@ -86,8 +86,8 @@ function garder(p){
 const lireGarde=p=>tx('readonly',s=>s.get(p.id)).then(x=>x?.raw||null,()=>null);
 const brut=p=>p.raw?Promise.resolve(p.raw):p.rw||=(async()=>{
  let r=p.la?await lireGarde(p):null;if(r)return p.raw=r;p.la=false;
- try{r=await octets(p.src)}catch(e){p.rw=null;throw Error('« '+p.nom.slice(0,40)+' » n\'est pas encore téléchargé. '+(e.message||'Vérifiez votre connexion Internet.'))}
- p.raw=r;tx('readwrite',s=>s.put(fiche(p))).then(()=>p.la=true).catch(()=>{});return r})();
+ try{r=await octets(p.src)}catch(e){p.rw=null;throw Error(PC?'« '+p.nom.slice(0,40)+' » ne se lit pas. '+e.message:'« '+p.nom.slice(0,40)+' » n\'est pas encore téléchargé. '+(e.message||'Vérifiez votre connexion Internet.'))}
+ p.raw=r;if(!PC)tx('readwrite',s=>s.put(fiche(p))).then(()=>p.la=true).catch(()=>{});return r})();
 const charger=p=>p.gros?p.raw?Promise.resolve(Object.assign(p,{buf:{duration:p.dur,flux:true}})):brut(p).then(()=>charger(p)):p.att||=brut(p).then(r=>decoder(r)).then(async b=>{if(p.g==null){p.g=st.gn[p.id]??=await forcer(b);sauver()}p.buf=b;if(!p.a&&!p.z)p.z=b.duration;garder(p);return p}).catch(e=>{p.att=null;throw e});
 // Prépare un son avant qu'on ait fini d'appuyer dessus
 const chauffer=p=>{if(!p.buf&&!p.att&&!p.gros)charger(p).catch(()=>{})};

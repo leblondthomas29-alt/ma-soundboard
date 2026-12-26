@@ -12,4 +12,5 @@ fi
 [ "$1" = "dossier" ] && exit
 I="$R/dist/Installer Ma soundboard.exe"
 makensis -V2 -INPUTCHARSET UTF8 -DV="$V" -DRACINE="$R" -DPAQUET="$D" -DSORTIE="$I" outils/installateur.nsi
+python3 outils/guide.py 2>/dev/null||true   # le guide annonce la taille du zip (là où reportlab est installé)
 cd dist;Z="Ma-soundboard-Windows-v${V%.0}.zip";rm -f "$Z";cp "$D/LISEZ-MOI.txt" .;zip -q -0 "$Z" "Installer Ma soundboard.exe" LISEZ-MOI.txt;[ -f Guide-Ma-soundboard.pdf ] && zip -q -0 "$Z" Guide-Ma-soundboard.pdf;rm LISEZ-MOI.txt;ls -la "$Z" "$I"

@@ -66,6 +66,18 @@ const maj=creerMaj({L,dire:x=>win?.webContents.send('maj',x)});
 handle('maj',o=>{const n=o?.q;if(n==='chercher')return maj.chercher(o.auto);if(n==='fichier')return maj.fichier(o.b);if(['etat','ouvrir','revenir'].includes(n))return maj[n]();throw Error('inconnu')});
 handle('haut',v=>{win?.setAlwaysOnTop(!!v);return 1});
 
+// « Copier tous les sons » : de vrais fichiers, rangés par catégorie et par titre dans Téléchargements. La page donne les noms, et c'est ici qu'ils sont rendus acceptables pour Windows
+let copie=null;
+const joli=(t,max)=>{let s=String(t).normalize('NFC').replace(/[\u0000-\u001f\u007f<>|*?]/g,'').replace(/"/g,"'").replace(/\s*[:/\\]\s*/g,' - ').replace(/\s+/g,' ').trim();s=[...s].slice(0,max).join('').replace(/[. ]+$/,'').replace(/^[. ]+/,'');return !s||/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(s)?('Son '+s).trim():s};
+async function chemin(d,nom,x){const D=path.join(copie.d,...d.slice(0,2).map(t=>joli(t,60)));await fs.promises.mkdir(D,{recursive:true});const n=joli(nom,90);for(let i=1;;i++){const f=path.join(D,n+(i>1?' '+i:'')+'.'+x),k=f.toLowerCase();if(!copie.pris.has(k)){copie.pris.add(k);return f}}}
+handle('copier',async o=>{
+ if(o?.q==='debut'){copie={d:path.join(app.getPath('downloads'),'Ma soundboard'),pris:new Set(),f:''};return 1}
+ if(!copie)throw Error('refusé');
+ if(o.q==='fin'){const d=copie.d;copie=null;shell.openPath(d);return 1}
+ if(o.q==='bout'){if(!o.k)copie.f=await chemin(o.d,o.nom,/^(mp3|wav|ogg|flac|webm|m4a)$/.test(o.x)?o.x:'mp3');await fs.promises[o.k?'appendFile':'writeFile'](copie.f,o.b);return 1}
+ const l=[];for(const [d,nom,src] of o.l){if(!FICHIER.test(src))throw Error('introuvable');l.push([await chemin(d,nom,path.extname(src).slice(1)),src])}
+ await Promise.all(l.map(async([f,src])=>fs.promises.writeFile(f,await fournir(src))));return l.length});
+
 // Connexion à Discord
 const cable=creerCable({get,envoyer:(n,x)=>win?.webContents.send(n,x),fenetre(){try{const h=win.getNativeWindowHandle();return String(h.length>7?h.readBigUInt64LE(0):h.readUInt32LE(0))}catch{return'0'}}});
 handle('cable',o=>cable.installer(o));handle('ecoute',v=>cable.ecoute(!!v));handle('defaut',o=>cable.defaut(o));handle('discord',()=>cable.discord());

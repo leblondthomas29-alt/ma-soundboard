@@ -19,7 +19,9 @@ const pose=(e,a,v)=>{v=String(v);if(e.getAttribute(a)!==v)e.setAttribute(a,v)}; 
 const icone=(b,n)=>{if(b.dataset.vu!==n){b.dataset.vu=n;b.querySelector('svg')?.remove();b.prepend(svg(n))}};
 for(const b of document.querySelectorAll('[data-i]'))icone(b,b.dataset.i);
 
-const COUL={'Banquet du roi':'#c9a6ff','Kaamelott':'#5fc9f3','Christ cosmique':'#ffd84a','Mèmes':'#ff8a5c','Mes sons':'#ff9fc4'};
+// Les catégories, dans l'ordre, avec leur couleur
+const COUL={'Banquet du roi':'#c9a6ff','Kaamelott':'#5fc9f3','Christ cosmique':'#ffd84a','Mèmes':'#ff8a5c','Mèmes français':'#8fb8ff','Films français':'#ff9b9b','Télé et politique':'#f7b267','Films et séries':'#b8e06a','Dessins animés':'#7fe0d0','Jeux vidéo':'#8fdca0','Musiques':'#e29bff','Sport':'#d3e35f','Téléphone et PC':'#9fd0ff','Bruitages':'#ffcf8a','Mes sons':'#ff9fc4'};
+const ORIGINES=['Téléchargés','Mes fichiers','Enregistrés'];   // titres de « Mes sons » : d'où vient chaque son ajouté
 const CG={'Arrivée du roi':'#ffd84a','À table':'#ffa95c','Réactions':'#ff9fc4','Complot':'#c9a6ff','Combat':'#ff8d7d','Bêtes et magie':'#8fdca0'};
 const famille=p=>p.cat==='Banquet du roi'&&CG[p.grp]||COUL[p.cat]||'#ff9fc4',coul=p=>st.cols[p.id]||famille(p);
 
@@ -51,7 +53,7 @@ addEventListener('pagehide',ecrire);document.addEventListener('visibilitychange'
 // Fichiers ajoutés et sons téléchargés, gardés dans IndexedDB (s : sons, m : musiques)
 const base=new Promise((ok,no)=>{try{const r=indexedDB.open('soundboard',2);r.onupgradeneeded=()=>{for(const n of ['s','m'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=no}catch(e){no(e)}});base.catch(()=>{});
 const tx=async(m,f,S='s')=>{const d=await base;return new Promise((ok,no)=>{const t=d.transaction(S,m),r=f(t.objectStore(S));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
-const fiche=p=>({id:p.id,name:p.nom0||p.nom,raw:p.raw,big:!!p.gros,dur:p.dur||0});
+const fiche=p=>({id:p.id,name:p.nom0||p.nom,raw:p.raw,big:!!p.gros,dur:p.dur||0,de:p.grp});
 
 // Reçoit un fichier au fil de l'eau ; on abandonne après 30 secondes sans rien recevoir
 async function couler(u,recu,lien){
@@ -101,19 +103,24 @@ let archives=null;
 const lireArchives=()=>archives||=lireFichier('archives.json').then(b=>b.text()).then(t=>{for(const e of JSON.parse(t))if(!pads.has(e[0]))pads.set(e[0],{id:e[0],nom0:e[1],nom:st.noms[e[0]]||e[1],cat:'Kaamelott',grp:'Autres répliques',arch:true,src:e[3],def:'',qui:e[2],g:e[4],a:e[5],z:e[6],ico:e[7]});return true}).catch(()=>{archives=null;return false});
 const a_un=(l,i)=>st[l].includes(i),basculer=(l,i)=>{st[l]=a_un(l,i)?st[l].filter(x=>x!==i):[...st[l],i];sauver()};
 const toucheDe=(i,def='')=>i in st.keys?st.keys[i]:def;
-const visibles=()=>[...pads.values()].filter(p=>!st.hid.includes(p.id));
+const visibles=()=>{const h=new Set(st.hid);return[...pads.values()].filter(p=>!h.has(p.id))};
 const listeDe=n=>st.listes.find(l=>l.n===n);
 
 let q='',toutArch=false;
-const CATS=()=>['Tout','Favoris','Récents',...st.listes.map(l=>l.n),...Object.keys(COUL)];
+const CATS=()=>['Tout','Favoris','Récents','Mes sons',...st.listes.map(l=>l.n),...Object.keys(COUL).filter(c=>c!=='Mes sons')];
 const puce=(t,on,f,c)=>el('button',{txt:t,'aria-pressed':on,onclick:f,...(c?{style:'--c:'+c}:{})});
 // Une rangée de boutons n'est refaite que si ses noms changent ; sinon, on change seulement celui qui est enfoncé
 function rangee(o,l,cur,f,c=()=>''){const s=l.join('\n');if(o._s!==s){o._s=s;o.replaceChildren(...l.map(n=>puce(n,false,e=>f(n,e.currentTarget),c(n))))}l.forEach((n,i)=>pose(o.children[i],'aria-pressed',n===cur))}
 const GRP={};for(const e of DATA.sons)if(e[3]&&!(GRP[e[2]]||=[]).includes(e[3]))GRP[e[2]].push(e[3]);
+// Les titres d'une catégorie (ceux qui ont encore des sons, s'il y en a plusieurs), et celui qui est choisi
+const titres=c=>{const l=c==='Mes sons'?ORIGINES:GRP[c];if(!l)return[];const v=new Set();for(const p of visibles())if(p.cat===c)v.add(p.grp);const r=l.filter(t=>v.has(t));return r.length>1?r:[]};
+const titre=()=>titres(st.cat).includes(st.grp[st.cat])?st.grp[st.cat]:'Tout';
+// Nombre de sons de chaque catégorie, affiché dans la colonne de gauche sur grand écran
+function compter(){const n={Tout:0},la=l=>l.filter(i=>pads.has(i)&&!st.hid.includes(i)).length;for(const p of visibles())if(!p.arch){n.Tout++;n[p.cat]=(n[p.cat]||0)+1}n.Favoris=la(st.fav);for(const l of st.listes)n[l.n]=la(l.ids);for(const b of $('cats').children)pose(b,'data-n',n[b.textContent]||'')}
 function dessinerFiltres(){
- rangee($('cats'),CATS(),q?'':st.cat,(c,b)=>{montrer(b);st.cat=c;q=$('q').value='';toutArch=false;sauver();dessiner()});
- const G=GRP[st.cat]||[];$('grps').hidden=!!q||!G.length;if(!G.length||q)return;
- if($('grps')._c!==st.cat){$('grps')._c=st.cat;$('grps')._s=''}rangee($('grps'),['Tout',...G],st.grp[st.cat]||'Tout',(g,b)=>{montrer(b);st.grp[st.cat]=g;sauver();dessiner()},g=>CG[g]||COUL[st.cat])
+ rangee($('cats'),CATS(),q?'':st.cat,(c,b)=>{montrer(b);st.cat=c;q=$('q').value='';toutArch=false;sauver();dessiner()},n=>COUL[n]);compter();
+ const G=titres(st.cat);$('grps').hidden=!!q||!G.length;if(!G.length||q)return;
+ if($('grps')._c!==st.cat){$('grps')._c=st.cat;$('grps')._s=''}rangee($('grps'),['Tout',...G],titre(),(g,b)=>{montrer(b);st.grp[st.cat]=g;sauver();dessiner()},g=>CG[g]||COUL[st.cat])
 }
 // Fait défiler la rangée de boutons, sans bouger la page
 const montrer=b=>{const r=b?.parentNode;if(r&&r.scrollWidth>r.clientWidth)r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -136,18 +143,19 @@ function choix(){
  if(st.cat==='Favoris')return st.fav.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
  if(st.cat==='Récents')return st.rec.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
  const l=listeDe(st.cat);if(l)return l.ids.map(i=>pads.get(i)).filter(p=>p&&!st.hid.includes(p.id));
- const g=st.grp[st.cat]||'Tout';return v.filter(p=>(st.cat==='Tout'||p.cat===st.cat)&&(!p.arch||toutArch&&st.cat==='Kaamelott')&&(st.cat==='Tout'||g==='Tout'||p.grp===g))
+ const g=titre(),r=v.filter(p=>(st.cat==='Tout'||p.cat===st.cat)&&(!p.arch||toutArch&&st.cat==='Kaamelott')&&(st.cat==='Tout'||g==='Tout'||p.grp===g));
+ return st.cat==='Mes sons'?r.sort((a,b)=>ORIGINES.indexOf(a.grp)-ORIGINES.indexOf(b.grp)):r
 }
 // Un pad n'est fabriqué qu'une fois. Ensuite, on ne touche qu'à ce qui a changé
 let aff,favs,bcls;
 const MOULE=el('div',{class:'cell'},el('button',{class:'pad'},el('u')),el('button',{class:'ic ht'},svg('coeur')),el('button',{class:'ic dt','aria-haspopup':'menu'},svg('points')));
 function cellule(p){
- const k=toucheActive(p,aff),bcl=bcls.has(p.id),fav=favs.has(p.id),co=coul(p),lo=logoDe(p),s=p.nom+'\n'+co+lo+k+bcl;let c=p.cel;
+ const k=toucheActive(p,aff),bcl=bcls.has(p.id),fav=favs.has(p.id),co=coul(p),lo=logoDe(p),qui=p.qui===p.grp&&p.cat===st.cat&&!q?'':p.qui,s=p.nom+'\n'+co+lo+k+bcl+!qui;let c=p.cel;   // pas « Star Wars » sous chaque pad du titre « Star Wars »
  if(!c){const e=MOULE.cloneNode(true);e.dataset.id=p.id;c=p.cel={e,pad:e.children[0],u:e.children[0].firstChild,ht:e.children[1],dt:e.children[2],s:'',f:null};oeil.observe(e);if(p.pend)c.pad.classList.add('ld');if(voix.length)allumer1(p)}
  if(c.f!==fav)c.ht.setAttribute('aria-pressed',c.f=fav);
  if(c.s!==s){
   c.s=s;c.pad.style.setProperty('--c',co);c.pad.title=p.nom+(p.qui?' ('+p.qui+')':'');c.ht.setAttribute('aria-label','Favori : '+p.nom);c.dt.setAttribute('aria-label','Options : '+p.nom);
-  c.pad.replaceChildren(...[svg(lo),el('b',{txt:p.nom}),p.qui&&el('small',{txt:p.qui}),k&&el('kbd',{txt:nomTouche(k).replaceAll(' + ','+')}),bcl&&el('small',{txt:'En boucle'}),c.u].filter(Boolean))
+  c.pad.replaceChildren(...[svg(lo),el('b',{txt:p.nom}),qui&&el('small',{txt:qui}),k&&el('kbd',{txt:nomTouche(k).replaceAll(' + ','+')}),bcl&&el('small',{txt:'En boucle'}),c.u].filter(Boolean))
  }
  return c.e
 }
@@ -156,7 +164,7 @@ $('pads').addEventListener('click',e=>{
  const b=e.target.closest('button'),p=pads.get(b?.closest('.cell')?.dataset.id);if(!p)return;
  if(b===p.cel.pad)jouer(p);else if(b===p.cel.ht)aimer(p);else{e.stopPropagation();menuSon(p,b)}
 });
-const phrase=p=>p.cat!=='Banquet du roi'&&p.cat!=='Mes sons';   // une réplique demande un pad plus large
+const LARGES=new Set(['Kaamelott','Christ cosmique','Mèmes français','Films français','Télé et politique']),phrase=p=>LARGES.has(p.cat);   // une réplique demande un pad plus large
 // Met ces éléments dans cet ordre, en ne déplaçant que le nécessaire
 function ranger(o,l){const s=new Set(l);for(const e of [...o.children])if(!s.has(e))e.remove();let n=o.firstChild;for(const e of l)if(e===n)n=n.nextSibling;else o.insertBefore(e,n)}
 let plan=[],vue='',secs=new Map(),suitePose=0;
@@ -176,16 +184,18 @@ function dessiner(){
  etats();dessinerFiltres();const l=choix();plan=[];
  const rangees=!q&&(st.cat==='Favoris'||st.cat==='Récents'||listeDe(st.cat)),note=t=>el('p',{class:'note',txt:t}),net=()=>el('div',{class:'btns'},el('button',{class:'or',txt:'Chercher « '+q+' » sur Internet',onclick:()=>PC.chercher(q)}));
  if(flou&&l.length)plan.push({e:note('Aucun son avec « '+q+' ». Voici ce qui ressemble :')});
- const parT=new Map();for(const p of l){const t=rangees?'':q&&p.arch?'Autres répliques de Kaamelott':(st.cat==='Tout'||q)&&p.cat!=='Banquet du roi'?p.cat:p.grp||'';let b=parT.get(t);if(!b){b={t,l:[]};parT.set(t,b);plan.push(b)}b.l.push(p)}
- if(!q&&st.cat==='Kaamelott'&&!toutArch&&(st.grp.Kaamelott||'Tout')==='Tout')plan.push({e:el('div',{class:'sec'},note('Les répliques longues ou moins connues sont rangées à part. Elles restent dans la recherche.'),el('div',{class:'btns',style:'margin-top:10px'},el('button',{txt:'Voir les '+DATA.nbArchives+' autres répliques',onclick:async()=>{if(await lireArchives()){toutArch=true;dessiner()}else dire('Vérifiez votre connexion Internet.')}})))});
- if(!l.length)plan.push({e:el('div',{},el('p',{class:'vide',txt:q?'Aucun son ne correspond à « '+q+' ».':st.cat==='Favoris'?'Aucun favori. Touchez le cœur d\'un pad pour le retrouver ici.':st.cat==='Récents'?'Les derniers sons joués apparaîtront ici.':listeDe(st.cat)?'Cette liste est vide. Touchez ⋮ sur un pad, puis « Régler le son », pour l\'ajouter ici.':'Aucun son ajouté. Touchez « Ajouter un son » pour choisir un fichier.'}),q&&PC&&net())});
+ const parT=new Map(),miens=titres('Mes sons').length;for(const p of l){const t=rangees?'':q&&p.arch?'Autres répliques de Kaamelott':(st.cat==='Tout'||q)&&p.cat!=='Banquet du roi'?p.cat:p.cat==='Mes sons'&&!miens?'':p.grp||'';let b=parT.get(t);if(!b){b={t,l:[]};parT.set(t,b);plan.push(b)}b.l.push(p)}
+ if(!q&&st.cat==='Kaamelott'&&!toutArch&&titre()==='Tout')plan.push({e:el('div',{class:'sec'},note('Les répliques longues ou moins connues sont rangées à part. Elles restent dans la recherche.'),el('div',{class:'btns',style:'margin-top:10px'},el('button',{txt:'Voir les '+DATA.nbArchives+' autres répliques',onclick:async()=>{if(await lireArchives()){toutArch=true;dessiner()}else dire('Vérifiez votre connexion Internet.')}})))});
+ if(!l.length)plan.push({e:el('div',{},el('p',{class:'vide',txt:q?'Aucun son ne correspond à « '+q+' ».':st.cat==='Favoris'?'Aucun favori. Touchez le cœur d\'un pad pour le retrouver ici.':st.cat==='Récents'?'Les derniers sons joués apparaîtront ici.':listeDe(st.cat)?'Cette liste est vide. Touchez ⋮ sur un pad, puis « Régler le son », pour l\'ajouter ici.':st.cat!=='Mes sons'?'Vous avez supprimé tous ces sons. Pour les retrouver : Réglages, puis « Remettre les sons supprimés ».':'Aucun son ajouté. Touchez « Ajouter un son » pour choisir un fichier.'}),q&&PC&&net())});
  if(flou&&l.length&&PC)plan.push({e:net()});
  // Autre vue : on repart du haut de la liste. Même vue : on ne change que les différences
- const v=q?'?'+q:st.cat+'\n'+(st.grp[st.cat]||''),autre=v!==vue,n=$('pads').querySelectorAll('.cell').length;vue=v;
- if(autre){if($('pads').firstChild&&st.mode!=='sons'||$('pads').firstChild&&$('pads').getBoundingClientRect().top<$('filtres').getBoundingClientRect().bottom-1)remonter=true;$('pads').replaceChildren();secs=new Map()}
- poser(autre?premiers():Math.max(n+30,premiers()));if(remonter&&st.mode==='sons'){remonter=false;scrollBy(0,$('pads').getBoundingClientRect().top-$('filtres').getBoundingClientRect().bottom)}
+ const v=q?'?'+q:st.cat+'\n'+titre(),autre=v!==vue,n=$('pads').querySelectorAll('.cell').length;vue=v;
+ if(autre){if($('pads').firstChild&&st.mode!=='sons'||$('pads').firstChild&&$('pads').getBoundingClientRect().top<basFixe()-1)remonter=true;$('pads').replaceChildren();secs=new Map()}
+ poser(autre?premiers():Math.max(n+30,premiers()));if(remonter&&st.mode==='sons'){remonter=false;scrollBy(0,$('pads').getBoundingClientRect().top-basFixe())}
 }
 let remonter=false;
+// Bas de ce qui reste collé en haut de l'écran : les catégories et les titres sur téléphone, les titres seuls sur grand écran
+const basFixe=()=>Math.max(0,...['filtres','grps'].map($).filter(e=>getComputedStyle(e).position==='sticky').map(e=>e.getBoundingClientRect().bottom));
 function hasard(){const l=visibles().filter(p=>!p.arch&&!voix.some(v=>v.p===p)&&p.id!==st.rec[0]),p=l[Math.floor(Math.random()*l.length)];if(p){jouer(p);dire(p.nom)}}
 // Prépare à l'avance les sons affichés : d'abord le fichier, puis le décodage quand la liste ne bouge plus
 const aEcran=new Set();let enVol=0,tE;
@@ -194,7 +204,7 @@ function preparerEcran(){for(const p of aEcran){if(enVol>=3)return;if(p.buf||p.a
 // Dessin du son dans la fenêtre « Régler le son », tant qu'il joue
 let ro=0;function suivreOnde(){cancelAnimationFrame(ro);if(!$('d-son').open||!regle)return;const v=voix.findLast(v=>v.p===regle);onde(v&&ou(v));if(v)ro=requestAnimationFrame(suivreOnde)}
 function recent(p){st.rec=[p.id,...st.rec.filter(x=>x!==p.id)].slice(0,30);sauver()}
-function aimer(p){basculer('fav',p.id);PC?.liste();const on=a_un('fav',p.id);if(st.cat==='Favoris'&&!q)dessiner();else majPad(p);if(on&&p.cel)battre(p.cel.ht);dire(on?'Ajouté aux favoris.':'Retiré des favoris.')}
+function aimer(p){basculer('fav',p.id);PC?.liste();const on=a_un('fav',p.id);if(st.cat==='Favoris'&&!q)dessiner();else{majPad(p);compter()}if(on&&p.cel)battre(p.cel.ht);dire(on?'Ajouté aux favoris.':'Retiré des favoris.')}
 const battre=b=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)b.firstChild.animate([{transform:'scale(.7)'},{transform:'scale(1.35)',offset:.5},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})};
 
 // Menu ⋮
@@ -344,14 +354,14 @@ async function ajouter(files){
  let rate=[],garde=true;const neufs=[];lireLogos();
  for(const f of files){try{
   const dur=await mesurer(f);if(f.size>GROS&&!dur)throw Error('aucun son lisible');
-  const nom=f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Son',p={id:nouvelId('u'),nom0:nom,nom,cat:'Mes sons',grp:'',def:'',qui:''};let t;
+  const nom=f.name.replace(/\.[^.]+$/,'').slice(0,60)||'Son',p={id:nouvelId('u'),nom0:nom,nom,cat:'Mes sons',grp:f.de||'Mes fichiers',def:'',qui:''};let t;
   if(dur>LONG||f.size>GROS){Object.assign(p,{raw:f,gros:true,dur,g:0});t=[0,dur];forcerFlux(f,-14,dur).then(g=>{if(!pads.has(p.id))return;p.g=st.gn[p.id]=g;sauver()})}
   else{let raw=await f.arrayBuffer(),buf;try{buf=await decoder(raw)}catch(e){throw Error('aucun son lisible')}
    t=utile(buf);if(!t)throw Error('le son est vide');if(/^video/.test(f.type)||/\.(mp4|m4v|webm|mov|mkv)$/i.test(f.name))raw=wav(buf);
    Object.assign(p,{raw,buf,g:st.gn[p.id]=await forcer(buf)});p.att=Promise.resolve(p);garder(p)}
   st.trim[p.id]=t;pads.set(p.id,p);neufs.push(p);
   try{await tx('readwrite',s=>s.put(fiche(p)))}catch(e){garde=false}}catch(e){rate.push(f.name+' : '+e.message)}}
- const ok=neufs.length;if(ok){await habiller(neufs.map(cibleSon));st.cat='Mes sons';q=$('q').value='';sauver();mode('sons')}dessiner();PC?.touches();
+ const ok=neufs.length;if(ok){await habiller(neufs.map(cibleSon));st.cat='Mes sons';st.grp['Mes sons']='Tout';q=$('q').value='';sauver();mode('sons')}dessiner();PC?.touches();
  const m=[ok&&(ok>1?ok+' sons ajoutés.':'Son ajouté.'),!garde&&'Il ne pourra pas être gardé après fermeture (mémoire pleine ?).',rate.length&&'Impossible : '+rate.join(', ')+'.'].filter(Boolean).join(' ');
  if(ok)choisirLogo(neufs.map(cibleSon),true);if(m&&(!ok||!garde||rate.length))dire(m);return ok?'':m
 }

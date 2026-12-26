@@ -177,7 +177,7 @@ api.onKey(r=>{if(!essai)actionner(r)});
 
 // Recherche : Kaamelott, MyInstants, Openverse, Wikimedia, ou n'importe quel lien
 let avant;const chut=()=>{try{avant?.stop()}catch(e){}avant=null},info=t=>$('sm').textContent=t;
-const fichierDe=async s=>{const t=$('sm').textContent,b=await lirePC(s.url,(n,tot)=>info('Téléchargement : '+pourcent(n,tot)));info(t);const x=(/\.(\w{2,4})$/.exec(new URL(s.url).pathname)||[])[1]||'mp3';return new File([b],s.name.replaceAll('/','-').replace(/\.+$/,'')+'.'+x,{type:b.type})};
+const fichierDe=async s=>{const t=$('sm').textContent,b=await lirePC(s.url,(n,tot)=>info('Téléchargement : '+pourcent(n,tot)));info(t);const x=(/\.(\w{2,4})$/.exec(new URL(s.url).pathname)||[])[1]||'mp3';return Object.assign(new File([b],s.name.replaceAll('/','-').replace(/\.+$/,'')+'.'+x,{type:b.type}),{de:'Téléchargés'})};
 async function prendre(s){try{const f=await fichierDe(s),m=await ajouter([f]);if(m)throw Error(m);return true}catch(e){info(e.message);dire(e.message);return false}}
 async function ecouter(s){chut();try{const f=await fichierDe(s);demarrer();chut();
  if(f.size>2e7){const a=new Audio(URL.createObjectURL(f));const n=ac.createMediaElementSource(a);n.connect(B.casque);avant={n,stop(){a.pause();URL.revokeObjectURL(a.src);a.removeAttribute('src')}};return await a.play()}
@@ -219,14 +219,14 @@ $('rec').onclick=async()=>{
  mr=new MediaRecorder(new MediaStream(pistes),{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:192000});mr.ondataavailable=e=>c.push(e.data);
  const rec=mr;mr.onstop=async()=>{clearInterval(rt);mr=null;s.getTracks().forEach(t=>t.stop());$('rec').classList.remove('rouge');$('rec').textContent='Enregistrer le son du PC';
   if(rec.jeter)return api.rec(false);
-  const d=new Date(),m=await ajouter([new File(c,'Extrait '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ')+'.weba',{type:'audio/webm'})]);api.rec(false);if(m)dire(m)};
+  const d=new Date(),m=await ajouter([Object.assign(new File(c,'Extrait '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}).replace(':',' h ')+'.weba',{type:'audio/webm'}),{de:'Enregistrés'})]);api.rec(false);if(m)dire(m)};
  mr.start(500);$('rec').classList.add('rouge');api.rec(true);temps();rt=setInterval(temps,500)
 };
 
 // Télécommande sur le téléphone
 let tele=null,et=0,dern='';
 function listeTele(){const o={
- cats:[['Favoris',st.fav.map(i=>pads.get(i)).filter(Boolean)],...st.listes.map(l=>[l.n,l.ids.map(i=>pads.get(i)).filter(Boolean)]),...Object.keys(COUL).map(c=>[c,[...pads.values()].filter(p=>p.cat===c&&!p.arch)])].map(([n,l])=>({n,l:l.filter(p=>!st.hid.includes(p.id)).map(p=>[p.id,p.nom,coul(p),logoDe(p),p.qui||'',+phrase(p)])})).filter(c=>c.l.length),
+ cats:[['Favoris',st.fav.map(i=>pads.get(i)).filter(Boolean)],...st.listes.map(l=>[l.n,l.ids.map(i=>pads.get(i)).filter(Boolean)]),...Object.keys(COUL).map(c=>[c,[...pads.values()].filter(p=>p.cat===c&&!p.arch),titres(c)])].map(([n,l,t])=>({n,l:l.filter(p=>!st.hid.includes(p.id)).map(p=>[p.id,p.nom,coul(p),logoDe(p),p.qui||'',+phrase(p),t?.includes(p.grp)?p.grp:''])})).filter(c=>c.l.length),
  scenes:[...st.scenes,...SCENES.values()].map(s=>[s.id,s.n,coulScene(s),logoScene(s)]),mus:mus.map(t=>[t.id,t.name,coulMus(t),logo(t.id)]),
  hum:[...humeurs.values()].map(h=>['h-'+h.id,h.nom,CH[h.id],h.ico]),amb:[...ambs.values()].map(a=>[a.id,a.nom,'#4b3f52',a.ico])};
  // Le téléphone a déjà les logos du catalogue : on lui envoie seulement le dessin des autres
@@ -248,27 +248,31 @@ async function telecommande(on){
 }
 $('tele').onclick=()=>telecommande(!tele);
 
-// Au premier lancement, télécharge les répliques pour qu'elles marchent ensuite sans Internet. Un site peut en refuser quelques-unes quand on va vite : on les redemande plus doucement
-async function telecharger(){
- if(telecharger.va)return;let l=[...pads.values()].filter(p=>/^https/.test(p.src||'')&&!p.raw&&!p.la&&!p.arch&&!st.hid.includes(p.id));if(!l.length)return;telecharger.va=true;let n=0;const tot=l.length;
- for(const [pause,ensemble] of [[0,4],[4000,2],[15000,1],[45000,1]]){
-  if(pause)await new Promise(r=>setTimeout(r,pause));const rates=[];
-  await Promise.all(Array.from({length:ensemble},async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rates.push(p)}if(!pause&&n&&tot>20&&(n+rates.length)%15===0)signaler('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
-  l=rates;if(!l.length||!n)break}   // rien du tout : pas d'Internet, inutile d'insister
- telecharger.va=false;if(l.length)addEventListener('online',telecharger,{once:true});
- if(tot>20)signaler(l.length?l.length+' sons n\'ont pas pu être téléchargés. Ils le seront plus tard, avec Internet.':'Tous les sons sont prêts, même sans Internet.',true)
+// « Copier tous les sons » : un fichier par son, rangé par catégorie et par titre dans Téléchargements\\Ma soundboard. Les sons ajoutés en font partie
+const dossierDe=p=>p.cat==='Kaamelott'||p.grp?[p.cat,p.grp]:[p.cat];
+async function sorte(b){const u=new Uint8Array(await b.slice(0,12).arrayBuffer()),t=String.fromCharCode(...u);return t.startsWith('RIFF')?'wav':t.startsWith('OggS')?'ogg':t.startsWith('fLaC')?'flac':u[0]===0x1a&&u[1]===0x45?'webm':t.slice(4,8)==='ftyp'?'m4a':'mp3'}
+async function copierTout(){
+ if(copierTout.va)return;copierTout.va=true;const b=$('co'),dit=t=>b.textContent=t,oui=r=>{if(r.err)throw Error(r.err);return r.ok};b.disabled=true;let n=0;
+ try{
+  dit('Copie en cours…');await lireArchives();const l=[...pads.values()].filter(p=>!st.hid.includes(p.id)),tot=l.length;oui(await api.copier({q:'debut'}));
+  const cat=l.filter(p=>p.src);for(let i=0;i<cat.length;i+=40){n+=oui(await api.copier({q:'sons',l:cat.slice(i,i+40).map(p=>[dossierDe(p),p.nom,p.src])}));dit('Copie : '+n+' sur '+tot)}
+  for(const p of l.filter(p=>!p.src&&!(essai&&p.gros))){const r=p.raw||await lireGarde(p);if(!r)continue;const f=new Blob([r]);for(let i=0,k=0;i<f.size;i+=32e6)k=oui(await api.copier({q:'bout',k,d:dossierDe(p),nom:p.nom,x:await sorte(f),b:new Uint8Array(await f.slice(i,i+32e6).arrayBuffer())}));n++;dit('Copie : '+n+' sur '+tot)}
+  oui(await api.copier({q:'fin'}));dire(n+' sons copiés dans Téléchargements, dossier « Ma soundboard ».')
+ }catch(e){dire(/ENOSPC/.test(e.message)?'Il n\'y a plus assez de place sur le disque.':'La copie s\'est arrêtée après '+n+' sons : '+e.message+'.')}
+ copierTout.va=false;b.disabled=false;dit('Copier tous les sons')
 }
+$('co').onclick=copierTout;
 // Mises à jour : l'application cherche à l'ouverture, puis toutes les 4 heures. Elles s'installent d'un clic, ou toutes seules à l'ouverture suivante
-const MJ={e:'',ici:'@V@',v:'',pct:0,avant:false,notes:[],err:''};
+const MJ={e:'',ici:'@V@',v:'',pct:0,avant:false,notes:[],err:''},court=v=>v.replace(/^(\d+\.\d+)\.0$/,'$1');   // 2.5.0 s'écrit 2.5
 function montrerMaj(x){
- Object.assign(MJ,x);const p=MJ.e==='prete',occupe=MJ.e==='cherche'||MJ.e==='charge',v='version '+MJ.v,ici='la version '+MJ.ici;
+ Object.assign(MJ,x);const p=MJ.e==='prete',occupe=MJ.e==='cherche'||MJ.e==='charge',v='version '+court(MJ.v),ici='la version '+court(MJ.ici);
  $('b-maj').textContent=p?'Mise à jour prête':'Mises à jour';$('b-maj').classList.toggle('neuf',p);
- $('mj-e').textContent={cherche:'Recherche en cours…',charge:'Téléchargement de la '+v+' : '+(MJ.pct||0)+' %.',ajour:'Vous avez la dernière version : '+MJ.ici+'.',prete:'La '+v+' est prête. L\'application se ferme et se rouvre en quelques secondes. Pendant un appel, votre voix est coupée ce temps-là. Vous pouvez aussi attendre : elle s\'installera à la prochaine ouverture.',
+ $('mj-e').textContent={cherche:'Recherche en cours…',charge:'Téléchargement de la '+v+' : '+(MJ.pct||0)+' %.',ajour:'Vous avez la dernière version : '+court(MJ.ici)+'.',prete:'La '+v+' est prête. L\'application se ferme et se rouvre en quelques secondes. Pendant un appel, votre voix est coupée ce temps-là. Vous pouvez aussi attendre : elle s\'installera à la prochaine ouverture.',
   grande:'La '+v+' est trop différente pour s\'installer toute seule. Il faut télécharger l\'application en entier, une seule fois.',ecartee:'La '+v+' n\'a pas marché sur ce PC. Vous gardez '+ici+'.',err:MJ.err?'Impossible : '+MJ.err+'.':'La recherche n\'a pas marché. Vérifiez votre connexion Internet, puis réessayez.'}[MJ.e]||'Vous avez '+ici+'.';
  $('mj-b').hidden=MJ.e!=='charge';$('mj-b').firstChild.style.transform=`scaleX(${(MJ.pct||0)/100})`;$('mj-re').hidden=!p;$('mj-ch').hidden=p;$('mj-ch').disabled=occupe;$('mj-av').hidden=!MJ.avant;
  $('mj-nt').hidden=!MJ.notes.length;$('mj-nt').textContent=p?'Nouveau dans la '+v:'Nouveau dans votre version';$('mj-l').replaceChildren(...MJ.notes.map(t=>el('li',{txt:t})));$('mj-au').setAttribute('aria-checked',st.maj)
 }
-async function chercherMaj(auto){const r=await api.maj({q:'chercher',auto});montrerMaj(r.ok||{e:'err',err:''});if(auto&&MJ.e==='prete'&&!essai&&!$('d-maj').open)dire('La mise à jour '+MJ.v+' est prête.',installerMaj,'Installer')}
+async function chercherMaj(auto){const r=await api.maj({q:'chercher',auto});montrerMaj(r.ok||{e:'err',err:''});if(auto&&MJ.e==='prete'&&!essai&&!$('d-maj').open)dire('La mise à jour '+court(MJ.v)+' est prête.',installerMaj,'Installer')}
 async function installerMaj(){if(mr)return dire('Arrêtez d\'abord l\'enregistrement en cours.');ecrire();$('mj-re').disabled=true;const r=await api.maj({q:'ouvrir'});if(r.err){$('mj-re').disabled=false;montrerMaj({e:'err',err:r.err})}}
 async function colisMaj(f){ouvrir('d-maj');const r=await api.maj({q:'fichier',b:new Uint8Array(await f.arrayBuffer())});montrerMaj(r.ok||{e:'err',err:r.err});if(MJ.e==='ajour')dire('Vous avez déjà cette version, ou une plus récente.')}
 api.onMaj(montrerMaj);$('b-maj').onclick=()=>{montrerMaj();ouvrir('d-maj')};$('mj-ch').onclick=()=>chercherMaj();$('mj-re').onclick=installerMaj;
@@ -276,7 +280,7 @@ $('mj-au').onclick=()=>{st.maj=!st.maj;sauver();montrerMaj()};$('mj-f').onchange
 $('mj-av').onclick=async()=>{if(mr)return dire('Arrêtez d\'abord l\'enregistrement en cours.');ecrire();const r=await api.maj({q:'revenir'});if(r.err)montrerMaj({e:'err',err:r.err})};
 async function suiviMaj(){
  const r=(await api.maj({q:'etat'})).ok;if(!r)return;montrerMaj(r);const voir=()=>ouvrir('d-maj');
- if(r.retour)dire('La version '+r.retour+' n\'a pas marché sur ce PC. La version '+r.ici+' est de retour.',voir,'Voir');else if(st.vue&&st.vue!==r.ici)dire('Version '+r.ici+' installée.',voir,'Nouveautés');
+ if(r.retour)dire('La version '+court(r.retour)+' n\'a pas marché sur ce PC. La version '+court(r.ici)+' est de retour.',voir,'Voir');else if(st.vue&&st.vue!==r.ici)dire('Version '+court(r.ici)+' installée.',voir,'Nouveautés');
  if(st.vue!==r.ici){st.vue=r.ici;sauver()}if(st.maj)setTimeout(()=>{if(!essai)chercherMaj(true)},7000);setInterval(()=>{if(st.maj&&!essai)chercherMaj(true)},144e5)
 }
 // « Tout vérifier », partie Windows : appareils, câble de Discord, touches, recherche, enregistrement, télécommande
@@ -327,7 +331,9 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
    await appui('Chercher une mise à jour','mj-ch',()=>mj.includes('chercher')&&!$('mj-re').hidden&&/9\.9\.9/.test($('mj-e').textContent));await appui('Installer maintenant','mj-re',()=>mj.includes('ouvrir'));$('mj-re').disabled=false;
    await donner('Un fichier de mise à jour','mj-f',[new File(['x'],'essai.maj')],()=>mj.includes('fichier'));montrerMaj({avant:true});await appui('Revenir à la version d\'avant','mj-av',()=>mj.includes('revenir'))}finally{api.maj=maj0;montrerMaj({err:'',pct:0,...vu})}await ferme('d-maj');
   // Télécommande
-  R.groupe='Télécommande du téléphone';await appui('Réglages','b-reg',()=>$('d-reg').open);const active=!!tele;
+  R.groupe='Tous les sons en fichiers';await appui('Réglages','b-reg',()=>$('d-reg').open);const cop=[],copier0=api.copier;api.copier=async o=>{cop.push(o.q);return{ok:o.l?.length||1}};   // sans rien écrire
+  try{await appui('Copier tous les sons','co',()=>cop.at(-1)==='fin'&&!$('co').disabled,20000)}finally{api.copier=copier0}
+  R.groupe='Télécommande du téléphone';const active=!!tele;
   if(!active)await appui('Activer la télécommande','tele',()=>tele&&!$('tele-z').hidden&&$('tele-z').querySelector('svg path'),6000);else R.vus.add('tele');
   if(tele){const e=await api.teleEssai();noter('La page du téléphone répond',e.err||'')}
   if(!active&&tele)await appui('Désactiver la télécommande','tele',()=>!tele&&$('tele-z').hidden);await ferme('d-reg');
@@ -335,4 +341,4 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
 }
 const couper=x=>{if(D.fin)D.fin.gain.setValueAtTime(x?0:1,D.dc.currentTime+(x?0:.15));if(x)api.keys([]);else{niveaux();relire()}};
 api.ecoute(false);   // au cas où la fenêtre vient d'être rechargée
-Object.assign(PC,{verifier,couper,lire:lirePC,touches:()=>{touches();majListe()},etat,liste:majListe,colis:colisMaj,chercher,haut:v=>api.haut(v),micro:couperMicro,pret(){touches();relire();if(st.haut)api.haut(true);if(st.tele)telecommande(true);telecharger();api.pret();suiviMaj()}});
+Object.assign(PC,{verifier,couper,lire:lirePC,touches:()=>{touches();majListe()},etat,liste:majListe,colis:colisMaj,chercher,haut:v=>api.haut(v),micro:couperMicro,pret(){touches();relire();if(st.haut)api.haut(true);if(st.tele)telecommande(true);api.pret();suiviMaj()}});
