@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright'),srv=require('./serveur.js');const
  await p.goto(u);await p.waitForTimeout(2000);await p.evaluate(()=>{sauver();return new Promise(r=>setTimeout(r,700))});
  const etat=()=>p.evaluate(async()=>{ecrire();const o=JSON.parse(localStorage.sb1);delete o.nomsLus;return{st:JSON.stringify(o),cles:(await tx('readonly',s=>s.getAllKeys())).filter(k=>!k.startsWith('b-')),m:await tx('readonly',s=>s.getAllKeys(),'m'),b:(await tx('readonly',s=>s.getAllKeys())).includes('b-essai'),sb1v:localStorage.sb1v||null}});
  const avant=await etat();await tape('#b-reg');await tape('#r-ver');await p.waitForTimeout(300);console.log(await p.textContent('#ve-d'));const t=Date.now();if(SEUL)await p.evaluate(s=>{__verif.lancer(s.split(','))},SEUL);else await tape('#ve-ok');await p.waitForTimeout(6000);await p.screenshot({path:'/tmp/claude-0/s/030500048425/scratchpad/ver-'+QUI+'1.png'});
- while(Date.now()-t<(+process.env.MAX||100000)&&!await p.evaluate(()=>!!__verif.r?.fin))await p.waitForTimeout(500);
+ while(Date.now()-t<(+process.env.MAX||150000)&&!await p.evaluate(()=>!!__verif.r?.fin))await p.waitForTimeout(500);
  const r=await p.evaluate(()=>({fin:__verif.r.fin,g:__verif.r.g,vus:[...__verif.r.vus].filter(x=>typeof x==='string'),ici:__verif.r.groupe+' / '+__verif.r.ici,lent:__verif.r.lent}));
  v('la vérification va au bout',!!r.fin,r.fin||r.ici);for(const [n,g] of Object.entries(r.g)){v(n+' : '+g.n+' points',!g.ko.length);for(const k of g.ko.slice(0,14))console.log('        - '+k)}const tr=await p.evaluate(()=>__verif.r.trace&&JSON.stringify(__verif.r.trace));if(tr)console.log('        trace',tr);
  await p.waitForTimeout(600);await p.screenshot({path:'/tmp/claude-0/s/030500048425/scratchpad/ver-'+QUI+'2.png'});

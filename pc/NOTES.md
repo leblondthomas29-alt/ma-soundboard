@@ -1,4 +1,4 @@
-# Ma soundboard : notes de travail (version 2.2.2)
+# Ma soundboard : notes de travail (version 2.2.3)
 
 ## Demande de l'utilisateur (24/12/2026)
 - Deux modes SÉPARÉS : « Soundboard » et « Musique de fond » (musique arrière-fond), utilisables ensemble.
@@ -10,6 +10,17 @@
 ## À ne jamais casser
 - localStorage `sb1` (st) et IndexedDB `soundboard` v2 (magasins s et m) : ids `b-…` (catalogue), `u…` (sons ajoutés), `m…` (musiques).
 - Aucun identifiant de modèle dans les fichiers livrés. Artifact : slug 41e366a9-9bf5-48de-bc92-5b9e3f324122.
+
+## 2.2.3 (26/12/2026) : mises à jour automatiques et mèmes
+- Demandes : « à chaque fois c'est compliqué de télécharger une version », « un bouton pour qu'il vérifie à chaque fois si on met une mise à jour », « tous les meilleurs mèmes des 5 dernières années et jusqu'à 2000 ».
+- **Mises à jour** : `src/pc/lanceur.js` (démarre l'application, toujours celui de l'installation, à garder simple) ouvre la version la plus récente entre l'installation et `%APPDATA%/Ma soundboard/maj/<version>/`. Une nouvelle version a 40 s pour envoyer « pret », sinon elle est écartée et celle d'avant revient. `src/pc/maj.js` cherche `maj.json` dans l'espace GitHub PUBLIC `leblondthomas29-alt/ma-soundboard-maj` (à l'ouverture, toutes les 4 h, et avec le bouton « Mises à jour »). Tant que cet espace n'existe pas : « Vous avez la dernière version ».
+- Colis (`src/pc/colis.js`, environ 0,6 Mo) : tout le programme, sans les sons déjà installés (`outils/base.json`). Il est fermé avec un mot de passe qui est dans l'application : ce n'est pas un secret, juste de quoi ne pas montrer le contenu dans un espace public. La sécurité vient de l'adresse, où seul le propriétaire peut écrire. Pas de clé de signature : il n'y a pas d'endroit sûr pour la garder d'une session à l'autre, et une clé secrète ne se range pas dans un dépôt.
+- **Livrer une mise à jour** : 1) nouvelle version dans `app/package.json` et 3 lignes simples dans `src/pc/nouveautes.json` ; 2) `construire.py`, essais, envoi sur `main` et résultats du vrai Windows ; 3) `bash outils/publier_maj.sh` ; 4) publier aussi la page. Refaire l'installateur complet seulement si `lanceur.js`, Electron, `audio.ps1` à côté de l'archive ou les sons livrés changent : dans ce cas `node outils/colis.js app liste outils/base.json`, et augmenter `BASE` dans `publier_maj.sh`.
+- Sans espace public : donner le fichier `.maj` dans la conversation ; l'utilisateur le dépose sur l'application ou passe par « Mises à jour », « J'ai un fichier de mise à jour ».
+- Essais : `essais/maj_colis.sh app <sortie>` (fausses versions 2.2.94 à 2.2.97), `essais/maj.sh` (40 points, 30 s), étape « Se mettre à jour » de `essais/windows/essai.js`.
+- **Mèmes** : `outils/memes.py` contient la liste (nom, origine, logo, fichier MyInstants, bout à garder). Sur le PC, seules les adresses MyInstants sont livrées et l'application télécharge les sons elle-même ; la page reçoit des extraits coupés. 12e champ d'un son = durée de la fin adoucie (`fondu`, `adoucir()` dans src/audio.js). Écartés exprès : insultes racistes, sons sexuels, chansons de mineurs ou de particuliers. Chaque fichier a été passé à la reconnaissance vocale avant d'être gardé.
+- Une simple nouvelle (`signaler`) ne remplace plus un message qui a un bouton (« Annuler », « Voir »).
+- « Tout vérifier » contrôle maintenant 499 pads : environ 55 s sur PC.
 
 ## Livré le 26/12/2026 (0 h UTC) : 2.2.2, « Connecter à Discord »
 - Demande : « peux-tu connecter l'application à Discord ? ». Le PC de l'utilisateur n'est pas joignable d'ici, donc l'application se connecte elle-même : fenêtre `d-disc`, trois étapes qui se cochent (`etapes()` dans src/pc.js, état dans `BR` et `D`).
