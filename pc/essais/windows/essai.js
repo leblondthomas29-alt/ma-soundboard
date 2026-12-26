@@ -162,7 +162,7 @@ await etape('Se mettre à jour',async()=>{
 await etape('La vraie mise à jour, par Internet',async()=>{
  const m=await(await fetch('https://raw.githubusercontent.com/leblondthomas29-alt/ma-soundboard-maj/main/maj.json')).json(),ici=await A.J('MJ.ici'),asar=path.join(path.dirname(EXE),'resources','app.asar');dire('       espace public : '+JSON.stringify(m)+', installée : '+ici);
  if(m.base===m.v||m.base.length!==ici.length)return dire('       pas d\'essai possible avec cette version');
- const change=(a,b)=>{const d=fs.readFileSync(asar),k=Buffer.from(`"version":"${a}"`),i=d.indexOf(k);if(i<0||d.indexOf(k,i+1)>0)throw Error('version introuvable dans app.asar');const f=fs.openSync(asar,'r+');fs.writeSync(f,Buffer.from(`"version":"${b}"`),0,k.length,i);fs.closeSync(f)};
+ const change=(a,b)=>{const d=fs.readFileSync(asar),k=Buffer.from(`"version": "${a}"`),i=d.indexOf(k);if(i<0||d.indexOf(k,i+1)>0)throw Error('version introuvable dans app.asar');const f=fs.openSync(asar,'r+');fs.writeSync(f,Buffer.from(`"version": "${b}"`),0,k.length,i);fs.closeSync(f)};
  await fermerApp();await z(1000);fs.rmSync(path.join(DON,'maj'),{recursive:true,force:true});change(ici,m.base);
  try{await lancerApp();v('elle se croit plus ancienne',await A.J('MJ.ici')===m.base,await A.J('MJ.ici'));const t=Date.now();
   v('elle trouve et télécharge la mise à jour toute seule',await jusqua(`MJ.e==='prete'`,40000,200)&&await A.J('MJ.v')===m.v,((Date.now()-t)/1000).toFixed(1)+' s, '+await A.J(`$('mt').textContent`));await z(300);await A.image('maj-internet');
