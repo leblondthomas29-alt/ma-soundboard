@@ -7,7 +7,7 @@ set -e
 BASE=${BASE:-2.5.0};A=leblondthomas29-alt/ma-soundboard-maj
 cd "$(dirname "$0")/..";R=$PWD;P="${1:-/home/user/ma-soundboard-maj}";V=$(node -p "require('./app/package.json').version")
 [ -d "$P/.git" ]||git clone -q "https://github.com/$A" "$P"
-cd "$P";git fetch -q origin main 2>/dev/null&&git checkout -q -B main origin/main||git checkout -q -B main
+cd "$P";git fetch -q origin main 2>/dev/null&&git checkout -q -B main FETCH_HEAD||git checkout -q -B main
 D=$(node -p "try{JSON.parse(require('fs').readFileSync('maj.json')).v}catch{''}")
 node -e "const [a,b]=process.argv.slice(1).map(x=>x.split('.').map(Number)),i=[0,1,2].find(i=>a[i]!==(b[i]||0));if(b[1]!==undefined&&(i===undefined||a[i]<b[i])){console.error('La version '+a.join('.')+' n\'est pas plus récente que celle déjà publiée ('+b.join('.')+').');process.exit(1)}" "$V" "$D"
 node "$R/outils/colis.js" "$R/app" "$P/$V.maj" "$R/outils/base.json"
