@@ -1,0 +1,170 @@
+
+== La machine (à 0 s)
+Microsoft Windows Server 2025 Datacenter 10.0.26100
+processeurs 2, mémoire 9 Go
+écran {Width=1920, Height=1080}
+son au départ : aucun appareil
+
+== Installer, comme une personne (à 8 s)
+OK    la fenêtre d'installation s'ouvre  Installation de Ma soundboard
+OK    le programme est installé  12 s
+       empreinte de app.asar : 80f51bb98054a585da729f36cbbef5d037f8a391c93e53b5ebd117159bdee598
+OK    icône sur le Bureau et dans le menu Démarrer
+OK    « Terminer » ouvre l'application
+OK    elle se ferme proprement  250 ms
+
+== Ouvrir l'application (à 35 s)
+OK    ouverte et prête  2161 ms (première fois)
+       message : Connecter à Discord | fenêtre ouverte : d-disc
+OK    tous les sons sont dans l'application, et chacun se lit  {"n":1640,"sur":1640,"net":0,"s":13,"r":[]}
+OK    réouverture  846 ms
+
+== Brancher un casque, puis VB-CABLE (à 55 s)
+scream.cat : Valid
+Updating drivers for *Scream from D:\a\ma-soundboard\ma-soundboard\scream\Install\driver\x64\Scream.inf.
+Drivers installed successfully.
+AudioEndpointBuilder Running
+audiosrv Running
+appareils : OK Speakers (Scream (WDM))
+       avec le casque seul : Connecter à Discord | casque choisi : Speakers (Scream (WDM)) | horloge du son running 44100
+OK    la fenêtre « Connecter à Discord » propose d'installer le câble
+OK    audio.ps1 est livré avec l'application
+       sortie par défaut avant : Default - Speakers (Scream (WDM))
+       pendant : Installation… | Windows demande votre accord : cliquez sur « Oui », puis sur « Installer » si une autre fenêtre s'ouvre. Rien ne s'affiche ? Regardez dans la barre des tâches, en bas de l'écran.
+OK    « Installer VB-CABLE » : l'application installe le câble toute seule  17 s, VB-CABLE est installé.
+appareils : OK CABLE Output (VB-Audio Virtual Cable) | OK CABLE In 16 Ch (VB-Audio Virtual Cable) | OK Speakers (VB-Audio Virtual Cable) | OK Speakers (Scream (WDM))
+OK    le casque reste la sortie de Windows  Default - Speakers (Scream (WDM))
+       Discord : aucun micro trouvé | casque : Speakers (Scream (WDM)) | câble : CABLE Input (VB-Audio Virtual Cable) | micro : aucun | sorties proposées : Speakers (Scream (WDM)) | entrées : Aucun
+OK    le casque choisi n'est pas le câble  Speakers (Scream (WDM))
+OK    les bons réglages sont écrits pour Discord  CABLE Output / Speakers (Scream (WDM))
+OK    le son de l'application tourne après l'installation  602 ms, running running 1 relance(s)
+OK    après l'installation : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (5020 ms, 2 moteur(s) neuf(s), câble bon)
+       câble mis par défaut, sous le nom « CABLE Input (VB-Audio Virtual Cable) » : {"ok":true}
+OK    Windows envoie tout dans le câble : l'application prévient  Default - CABLE Input (VB-Audio Virtual Cable)
+OK    Windows envoie tout dans le câble : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4480 ms, 3 moteur(s) neuf(s), câble bon)
+OK    « Corriger » remet le casque  Default - Speakers (Scream (WDM))
+OK    le son tourne encore après « Corriger »  601 ms, running running 1 relance(s)
+OK    après « Corriger » : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.305 (4397 ms, 4 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 2 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4411 ms, 5 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 2 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4413 ms, 6 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 3 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4407 ms, 7 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 3 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.305 (4412 ms, 8 moteur(s) neuf(s), câble bon)
+
+== Ouvrir Discord depuis l'application (à 126 s)
+OK    Discord absent : l'application le dit  Discord n'est pas installé sur ce PC. Si vous l'utilisez dans un navigateur, faites ces réglages dans sa page.
+OK    « Ouvrir les réglages de Discord » ouvre la bonne page  C:\faux\Discord.exe --url -- discord://-/settings/voice
+OK    l'application voit que Discord écoute le câble  Discord écoute bien le câble.
+OK    Discord fermé : elle le voit aussi
+OK    fenêtre fermée : plus rien ne tourne pour surveiller
+
+== Ce que Discord entend (à 134 s)
+OK    un autre programme écoute « CABLE Output », comme Discord  CABLE Output (VB-Audio Virtual Cable)
+OK    silence quand rien ne joue  0.0000
+OK    4 pads touchés avec la vraie souris : Discord les reçoit  0.31 en 341 ms, 0.20 en 329 ms, 0.57 en 314 ms, 0.58 en 330 ms
+OK    le bouton rouge coupe tout
+OK    la scène « Banquet du roi » arrive sur Discord  0.144 Banquet du roi / Danse angevine
+OK    « Pour moi seul » : Discord n'entend plus rien  0.0000
+OK    et de nouveau tout
+
+== Les touches pendant un autre programme (à 163 s)
+OK    Ctrl + F1 avec « Untitled - Notepad » devant  0.76 en 245 ms (touche comprise)
+OK    Ctrl + F2 avec « Untitled - Notepad » devant  0.60 en 252 ms (touche comprise)
+OK    Ctrl + F12 arrête tout
+OK    Ctrl + F3 avec un programme en plein écran  Discord simulÃ© - [InPrivate] - Microsoft​ Edge
+OK    Ctrl + Alt + P : pause, puis reprise  false puis true
+
+== Enregistrer le son du PC (à 182 s)
+OK    l'enregistrement démarre  Arrêter (0:01) | Les sons et la musique vont de nouveau sur Discord.
+OK    le son d'un autre programme est bien dans l'enregistrement  {"nom":"Extrait 18 h 15","duree":6,"force":0.31,"gain":4.4}
+
+== Copier tous les sons en fichiers (à 190 s)
+OK    un fichier par son, dans Téléchargements  1641 fichiers sur 1641 en 10.1 s ; 1641 sons copiés dans Téléchargements, dossier « Ma soundboard ».
+OK    rangés par catégorie et par titre  Banquet du roi, Bruitages, Christ cosmique, Dessins animés, Films et séries, Films français, Jeux vidéo, Kaamelott, Mes sons, Musiques, Mèmes, Mèmes français, Sport, Télé et politique, Téléphone et PC
+OK    aucun fichier vide
+OK    le dossier s'ouvre  Ma soundboard
+
+== Importer un dossier et un zip (à 205 s)
+OK    un dossier glissé dans la fenêtre est lu  229 sons (16 Mo) dans 21 catégories et 31 sous-catégories.
+OK    importé  229 sons importés dans 21 catégories. en 10.7 s
+OK    les dossiers sont devenus des catégories  ["Entrée",3,21]
+OK    un son importé va dans le casque et vers Discord  [0.5415,0.4046]
+OK    zip fait par Windows  229 sons (16 Mo) dans 21 catégories.
+OK    le zip contient les mêmes sons : rien en double  Aucun nouveau son. 229 étaient déjà là.
+
+== Chercher des sons sur les vrais sites (à 225 s)
+OK    « applaudissements »  24 sons trouvés. {"Openverse":20,"MyInstants":4}
+OK    « sword »  76 sons trouvés. {"Wikimedia":20,"Openverse":20,"MyInstants":36}
+OK    « perceval »  70 sons trouvés. {"Kaamelott":60,"Wikimedia":2,"MyInstants":7,"Openverse":1}
+OK    ajouter le premier résultat  1641 sons copiés dans Téléchargements, dossier « Ma soundboard ».
+
+== « Tout vérifier », le robot de l'application (à 227 s)
+OK    il va au bout  {"n":9254,"ko":1,"med":0.6999999999534339,"s":101.52500000000006}
+       1 point à voir sur 9254. Durée : 102 s. Réponse habituelle d'un bouton : 1 ms. Sons gardés sur l'appareil : 3. Retard du son : 61 ms.
+OK    Moteur du son : 3 points
+OK    Boutons de la Soundboard : 120 points
+OK    Pads : 8120 points
+OK    Ajouter et régler un son : 96 points
+OK    Vos catégories : 58 points
+OK    Scènes : 117 points
+OK    Musiques : 375 points
+OK    Ambiances : 169 points
+OK    Lecteur de musique : 74 points
+OK    Volumes et effets : 28 points
+OK    Réglages : 32 points
+OK    Cet appareil : 2 points
+OK    Discord et votre casque : 16 points
+       normal sur cette machine (pas de micro) : Micro trouvé : aucun micro : branchez votre casque, puis recommencez
+OK    Touches : 1 points
+OK    Trouver des sons : 24 points
+OK    Enregistrer le son du PC : 5 points
+OK    Mises à jour : 8 points
+OK    Tous les sons en fichiers : 2 points
+OK    Télécommande du téléphone : 4 points
+       ["Sons gardés sur l'appareil : 3.","Retard du son : 61 ms."]
+
+== Le son de Windows tombe en panne (à 336 s)
+       casque débranché : OK CABLE Output (VB-Audio Virtual Cable) | OK CABLE In 16 Ch (VB-Audio Virtual Cable) | OK Speakers (VB-Audio Virtual Cable) | OK Speakers (Scream (WDM)) | casque : Speakers (Scream (WDM))
+OK    casque débranché : l'application tient bon  602 ms, running running 1 relance(s)
+       casque rebranché : Speakers (Scream (WDM))
+OK    casque rebranché : le son tourne  602 ms, running running 1 relance(s)
+OK    le casque est repris
+OK    et Discord entend encore les sons  0.45
+OK    casque débranché puis rebranché : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4469 ms, 8 moteur(s) neuf(s), câble bon)
+OK    le service du son redémarre : l'application se relance  604 ms, running running 3 relance(s)
+       l'oreille qui remplace Discord est rouverte : CABLE Output (VB-Audio Virtual Cable)
+OK    après le redémarrage du son, Discord entend encore les sons  0.45
+OK    après le redémarrage du son : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4560 ms, 8 moteur(s) neuf(s), câble bon)
+       Discord : aucun micro trouvé | Speakers (Scream (WDM)) / CABLE Input (VB-Audio Virtual Cable)
+
+== Télécommande, consommation, mises à jour (à 363 s)
+OK    la télécommande répond sur le réseau  http://10.1.0.9:8765/#… 200
+       au repos : 3.1 % du processeur, 668 Mo de mémoire
+       avec une scène : 4.4 % du processeur, 710 Mo de mémoire
+
+== Se mettre à jour (à 382 s)
+OK    « Chercher une mise à jour » répond  Vous avez la dernière version : 2.5.1.
+OK    un fichier de mise à jour est accepté  La version 2.5.94 est prête. L'application se ferme et se rouvre en quelques secondes. Pendant un appel, votre voix est coupée ce temps-là. Vous pouvez aussi attendre : elle s'installera à la prochaine ouverture.
+OK    « Installer maintenant » : l'application se rouvre dans la nouvelle version  2.5.1 → 2.5.94 en 1.1 s, Version 2.5.94 installée.
+OK    favoris, volume, touche et sons gardés, nouveau son arrivé  [true,43,"Control+K",true,true]
+OK    après la mise à jour, le son tourne  602 ms, running running 0 relance(s)
+OK    après la mise à jour : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4427 ms, 0 moteur(s) neuf(s), câble bon)
+OK    le son apporté par la mise à jour arrive sur Discord  0.37
+OK    la surveillance de Windows marche aussi depuis la mise à jour  Discord : aucun micro trouvé
+OK    la mauvaise mise à jour est acceptée (elle est entière)
+OK    une mise à jour en panne : celle d'avant revient toute seule  43 s, La version 2.5.95 n'a pas marché sur ce PC. La version 2.5.94 est de retour.
+OK    « Revenir à la version d'avant »  2.5.1 en 6.4 s
+OK    tout est encore là
+
+== La vraie mise à jour, par Internet (à 443 s)
+       espace public : {"v":"2.5.0","f":"2.5.0.maj","n":611509,"base":"2.5.0"}, installée : 2.5.1
+       pas d'essai possible avec cette version : aucune plus ancienne ne peut la prendre toute seule
+
+== Réinstaller par-dessus, sans Internet, puis désinstaller (à 444 s)
+OK    réinstallation avec l'application ouverte  0 en 19 s
+OK    tout est gardé  1107 ms, [1,41,1160] au lieu de [1,41,1160]
+OK    sans Internet, un son part quand même
+OK    aucune erreur dans l'application
+OK    désinstallation : programme enlevé, vos sons gardés
+OK    aucun plantage noté par Windows
+
+TOUT EST BON en 483 s
