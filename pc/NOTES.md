@@ -30,7 +30,8 @@
 - **Résultats sur de vrais Windows** (Windows Server 2025, 26/12/2026 0 h UTC) : essai complet sans aucun échec ; en plus, sur deux autres machines, 23 changements de sortie chacune, et chaque son au bon endroit à chaque fois (casque seul, câble seul, les deux). Pour refaire ce test répété : variable `CYCLES=8` devant `node pc/essais/windows/essai.js` (seule la partie « câble » tourne alors).
 - Jamais essayé : un vrai appel Discord, le casque Logitech et son micro, la fenêtre « Oui » de Windows, exactement Windows 11 avec l'application entière.
 - `pc/app/audio.ps1` et `app.asar` livrés = ceux de l'essai Windows (même empreinte, écrite dans `resultat.txt`).
-- Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`).
+- Lien sans connexion : `outils/lien_direct.sh` (1 heure ; zip rangé avec Git LFS dans la branche `telechargement`). Si l'utilisateur écrit « nouveau lien » : lancer ce script et donner le lien avec l'heure de fin (heure de Paris).
+- Branches d'essai qui ne servent plus : `diag-son`, `resultats-diag*`, `resultats-windows11`. Les effacer a été refusé depuis cette session (403) ; elles ne gênent pas.
 
 ## 2.2.1 (25/12/2026, après-midi UTC) : ce que le vrai Windows a montré
 - **VB-CABLE peut s'appeler « Speakers / Haut-parleurs (VB-Audio Virtual Cable) »** au lieu de « CABLE Input » : la 2.2 disait « il manque VB-CABLE ». Voir `VB`, `entreeFil`, `sortieFil` dans src/pc.js ; `node essais/noms_cable.js` vérifie 9 cas. Le câble n'est plus proposé comme micro ni comme casque (boucle).
