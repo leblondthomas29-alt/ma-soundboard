@@ -1,0 +1,70 @@
+
+== La machine (à 0 s)
+Microsoft Windows Server 2025 Datacenter 10.0.26100
+processeurs 2, mémoire 9 Go
+écran {Width=1920, Height=1080}
+son au départ : aucun appareil
+
+== Installer, comme une personne (à 7 s)
+OK    la fenêtre d'installation s'ouvre  Installation de Ma soundboard
+OK    le programme est installé  16 s
+       empreinte de app.asar : 93ed129070229c00b94d83225809f03bc2e9328f260288498a4a61132b1427b8
+OK    icône sur le Bureau et dans le menu Démarrer
+OK    « Terminer » ouvre l'application
+OK    elle se ferme proprement  250 ms
+
+== Ouvrir l'application (à 37 s)
+OK    ouverte et prête  2334 ms (première fois)
+       message : Connecter à Discord | fenêtre ouverte : d-disc
+       refus : aucun
+OK    toutes les répliques téléchargées, par le vrai Internet  202 sur 202 en 3 s après l'ouverture
+OK    réouverture  1023 ms
+
+== Brancher un casque, puis VB-CABLE (à 44 s)
+scream.cat : Valid
+Updating drivers for *Scream from D:\a\ma-soundboard\ma-soundboard\scream\Install\driver\x64\Scream.inf.
+Drivers installed successfully.
+AudioEndpointBuilder Running
+audiosrv Running
+appareils : OK Speakers (Scream (WDM))
+       avec le casque seul : Connecter à Discord | casque choisi : Speakers (Scream (WDM)) | horloge du son running 44100
+OK    la fenêtre « Connecter à Discord » propose d'installer le câble
+OK    audio.ps1 est livré avec l'application
+       sortie par défaut avant : Default - Speakers (Scream (WDM))
+       pendant : Installation… | Téléchargement depuis le site de VB-Audio…
+OK    « Installer VB-CABLE » : l'application installe le câble toute seule  20 s, VB-CABLE est installé.
+appareils : OK CABLE Output (VB-Audio Virtual Cable) | OK Speakers (Scream (WDM)) | OK CABLE In 16 Ch (VB-Audio Virtual Cable) | OK Speakers (VB-Audio Virtual Cable)
+OK    le casque reste la sortie de Windows  Default - Speakers (Scream (WDM))
+       Discord : aucun micro trouvé | casque : Speakers (Scream (WDM)) | câble : CABLE Input (VB-Audio Virtual Cable) | micro : aucun | sorties proposées : Speakers (Scream (WDM)) | entrées : Aucun
+OK    le casque choisi n'est pas le câble  Speakers (Scream (WDM))
+OK    les bons réglages sont écrits pour Discord  CABLE Output / Speakers (Scream (WDM))
+OK    le son de l'application tourne après l'installation  602 ms, running running 0 relance(s)
+OK    après l'installation : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4459 ms, 2 moteur(s) neuf(s), câble bon)
+       câble mis par défaut, sous le nom « CABLE Input (VB-Audio Virtual Cable) » : {"ok":true}
+OK    Windows envoie tout dans le câble : l'application prévient  Default - CABLE Input (VB-Audio Virtual Cable)
+OK    Windows envoie tout dans le câble : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.307 (4409 ms, 3 moteur(s) neuf(s), câble bon)
+OK    « Corriger » remet le casque  Default - Speakers (Scream (WDM))
+OK    le son tourne encore après « Corriger »  603 ms, running running 0 relance(s)
+OK    après « Corriger » : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4440 ms, 4 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 2 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4516 ms, 5 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 2 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4524 ms, 6 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 3 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4512 ms, 7 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 3 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.307 (4464 ms, 8 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 4 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4560 ms, 9 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 4 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4465 ms, 10 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 5 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4680 ms, 11 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 5 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4484 ms, 12 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 6 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.305 (4989 ms, 13 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 6 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.305 (4408 ms, 14 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 7 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4428 ms, 15 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 7 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.305 (4415 ms, 16 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 8 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4431 ms, 17 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 8 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4409 ms, 18 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 9 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.305 (4408 ms, 19 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 9 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4406 ms, 20 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 10 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.306 (4414 ms, 21 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 10 : chaque son va au bon endroit  pour moi seul : casque 0.410, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4580 ms, 22 moteur(s) neuf(s), câble bon)
+OK    câble par défaut, essai 11 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.410, câble 0.306 (4415 ms, 23 moteur(s) neuf(s), câble bon)
+OK    « Corriger », essai 11 : chaque son va au bon endroit  pour moi seul : casque 0.411, câble 0.000 ; pour Discord : câble 0.300, casque 0.000 ; un pad normal : casque 0.411, câble 0.305 (4410 ms, 24 moteur(s) neuf(s), câble bon)
+
+TOUT EST BON en 228 s
