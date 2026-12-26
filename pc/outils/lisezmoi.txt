@@ -1,4 +1,4 @@
-MA SOUNDBOARD 2.2.2
+MA SOUNDBOARD 2.2.3
 
 INSTALLER
 1. Fermez l'ancienne version si elle est ouverte.
@@ -8,9 +8,16 @@ INSTALLER
    Si Windows parle du "Contrôle intelligent des applications" et ne laisse aucun choix, ne changez rien :
    envoyez une photo de l'écran dans la conversation avec Claude.
 3. Au premier lancement, restez connecté à Internet quelques minutes :
-   les répliques se téléchargent (environ 15 Mo). Les musiques et les bruitages sont déjà dedans.
+   les répliques et les mèmes se téléchargent (environ 45 Mo). Les musiques et les bruitages sont déjà dedans.
 4. Vos sons, vos favoris et vos touches des anciennes versions sont gardés.
    Vous pouvez supprimer les dossiers des anciennes versions.
+
+LES MISES À JOUR
+- L'application les cherche toute seule à chaque ouverture. Elles sont légères : plus besoin de reprendre ce zip.
+- Quand le bouton "Mises à jour", en haut à gauche, devient vert : cliquez dessus, puis sur "Installer maintenant".
+- Vos sons, vos favoris et vos touches sont gardés.
+- Si une mise à jour ne marche pas, la version d'avant revient toute seule. Vous pouvez aussi y revenir
+  vous-même : "Mises à jour", puis "Revenir à la version d'avant".
 
 CONNECTER À DISCORD (une seule fois)
 1. Dans l'application, cliquez sur "Connecter à Discord", en haut à gauche, puis sur "Installer VB-CABLE".

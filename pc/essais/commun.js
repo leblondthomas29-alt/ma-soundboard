@@ -3,7 +3,9 @@ const {app,BrowserWindow,session}=require('electron'),fs=require('fs'),vm=requir
 const S=(process.platform==='win32'?'Z:':'')+'/tmp/claude-0/s/030500048425/scratchpad/',lire=f=>vm.runInNewContext(fs.readFileSync(f,'utf8')+';DATA');
 exports.S=S;exports.z=t=>new Promise(r=>setTimeout(r,t));
 exports.PCD=lire('/home/user/soundboard-pc/app/donnees.js');exports.WEBD=lire('/home/user/soundboard-pc/src/donnees_web.js');
-const parId=new Map(exports.WEBD.sons.map(e=>[e[0],e[4]])),URLS=new Map(exports.PCD.sons.filter(e=>/^https/.test(e[4])).map(e=>[new URL(e[4]).href,'/home/user/soundboard/'+parId.get(e[0])]));
+// Les mèmes sont coupés dans la page mais entiers sur le PC : ici, on rend les fichiers entiers gardés par outils/memes.py
+const entier=id=>{const f=S+'mem/tmp/'+id.slice(2)+'.mp3';return /^b-m-/.test(id)&&fs.existsSync(f)&&f};
+const parId=new Map(exports.WEBD.sons.map(e=>[e[0],e[4]])),URLS=new Map(exports.PCD.sons.filter(e=>/^https/.test(e[4])).map(e=>[new URL(e[4]).href,entier(e[0])||'/home/user/soundboard/'+parId.get(e[0])]));
 exports.URLS=URLS;
 exports.lancer=(nom,f,{sansNet=false,cable=true,defaut='',max=75000,dossier,autres=()=>null,moteur=false}={})=>{
  const U=dossier||S+'u-'+nom+'-'+process.pid+'-'+Date.now();app.commandLine.appendSwitch('use-fake-device-for-media-stream');app.setPath('userData',path.normalize(U));

@@ -89,7 +89,7 @@ tralalero|Tralalero Tralala|2025|shark-jaws|tralalero-tra-la-la
 ballerina|Ballerina Cappuccina|2025|coffee-cup|ballerina-cappuccina|0-4.75
 patapim|Brr Brr Patapim|2025|ent-mouth|brr-brr-patapim|0-2.95
 bananini|Chimpanzini Bananini|2025|monkey|chimpanzini-bananini_UIisnEp
-aura|Aura farming|2025|canoe|aura-farming|0-5.8
+aura|Aura farming|2025|canoe|aura-farming|0-7.6
 jet2|Nothing beats a Jet2 holiday|2025|commercial-airplane|nothing-beats-a-jet2-holiday_IeBO1Mr
 garmin|OK Garmin, video speichern|2025|watch|ok-garmin-video-speichern_2fPL6RS
 chicken-jockey|Chicken jockey !|Minecraft, 2025|chicken|chicken-jockey
@@ -194,7 +194,7 @@ quick-maths|Quick maths|Big Shaq, 2017|abacus|2plus2is4
 shooting-stars|Shooting Stars|2017|falling-star|untitled-1_qPskhfn
 nani|Nani ?!|2017|japan|nani_-meme-sound-effect-su0k4q3yrfw-mp3cut
 running|Why are you running?|2018|dodge|why-are-you-running-sound-effect-hd_2yraBjq
-gnomed|You've been gnomed|2018|bad-gnome|media_GsOvBYj
+gnomed|You've been gnomed|2018|bad-gnome|media_GsOvBYj|3.8-15.36
 crab-rave|Crab Rave|2018|crab|crab-rave_U13Q05e
 default-dance|Danse Fortnite|2018|acrobatic|fortnite-dance-moves-emote-music-tv9iv8cxmo0-1
 mission-failed|Mission failed|Call of Duty, 2018|broken-shield|mission-failed-well-get-em-next-time-sound-effect-zxhixnbk

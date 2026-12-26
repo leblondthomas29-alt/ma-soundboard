@@ -2,7 +2,7 @@ name: Essai sur un vrai Windows
 on:
   push:
     branches: [main]
-    paths: ['pc/app/**', 'pc/essais/windows/**', '!pc/essais/windows/cable.ps1', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', '.github/workflows/windows.yml']
+    paths: ['pc/app/**', 'pc/essais/windows/**', '!pc/essais/windows/cable.ps1', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', 'pc/outils/colis.js', 'pc/essais/maj_colis.sh', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
         with:
           sparse-checkout: pc
       - id: cle
-        run: echo "cle=paquet-${{ hashFiles('pc/app/**', 'pc/icon.ico', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', 'pc/package-lock.json') }}" >> "$GITHUB_OUTPUT"
+        run: echo "cle=paquet-${{ hashFiles('pc/app/**', 'pc/icon.ico', 'pc/outils/paquet.sh', 'pc/outils/installateur.nsi', 'pc/outils/lisezmoi.txt', 'pc/outils/colis.js', 'pc/outils/base.json', 'pc/essais/maj_colis.sh', 'pc/package-lock.json') }}" >> "$GITHUB_OUTPUT"
       - id: deja
         uses: actions/cache@v6
         with:
@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q nsis zip >/dev/null
           cd pc && npm ci --no-audit --no-fund --silent && bash outils/paquet.sh
-          mkdir -p ../paquet && cp "dist/Installer Ma soundboard.exe" ../paquet/ && ls -la ../paquet
+          mkdir -p ../paquet && cp "dist/Installer Ma soundboard.exe" ../paquet/ && bash essais/maj_colis.sh "$PWD/app" "$PWD/../paquet/maj" && ls -la ../paquet ../paquet/maj
   essayer:
     needs: fabriquer
     runs-on: windows-2025

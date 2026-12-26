@@ -1,0 +1,4 @@
+// Combien de temps prend chaque partie de « Tout vérifier » (application seule sur la machine)
+const {lancer,z}=require('./commun.js');
+lancer('duree',async({J})=>{await z(6000);await J(`$('b-reg').click();$('r-ver').click();1`);await z(300);await J(`window.__T=[];setInterval(()=>{const r=__verif.r;if(!r||r.fin)return;const l=__T.at(-1);if(!l||l[0]!==r.groupe)__T.push([r.groupe,Math.round(performance.now()),r.n]);l&&(l[3]=Math.round(performance.now()),l[4]=r.n)},50);$('ve-ok').click();1`);const t=Date.now();while(Date.now()-t<100000&&!await J(`!!__verif.r?.fin`))await z(300);
+ for(const l of JSON.parse(await J('JSON.stringify(__T)')))console.log(((l[3]-l[1])/1000).toFixed(1)+' s',l[0],(l[4]-l[2])+' points');console.log('total',((Date.now()-t)/1000).toFixed(1),'s',await J(`$('ve-h').textContent`))},{max:115000});

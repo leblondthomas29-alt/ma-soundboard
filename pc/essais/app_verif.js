@@ -11,11 +11,11 @@ lancer('verif-'+MODE,async({w,c,J})=>{
   st.fav=['b-bq-fanfare'];st.mvol=37;st.rep='plus';st.keys['b-s-trinque']='Control+K';PC.touches();sauver();if($('d-disc').open)$('d-disc').close();return 1})()`);await z(700);
  const etat=()=>J(`(async()=>{ecrire();const o=JSON.parse(localStorage.sb1);delete o.gn;return JSON.stringify([o,(await tx('readonly',s=>s.getAllKeys())).filter(k=>!k.startsWith('b-')),await tx('readonly',s=>s.getAllKeys(),'m'),localStorage.sb1v||null,D.fin.gain.value,B.fin.gain.value,tele,$('ds').textContent])})()`);
  const avant=await etat(),touches=await J(`JSON.stringify([...affectations().keys()])`);const t=Date.now();await J(`$('b-reg').click();$('r-ver').click();1`);await z(300);await image(w,'app-ver0');await J(`$('ve-ok').click();1`);await z(4000);await image(w,'app-ver1');
- while(Date.now()-t<(+process.env.MAX||70000)&&!await J(`!!__verif.r?.fin`))await z(400);
+ while(Date.now()-t<(+process.env.MAX||110000)&&!await J(`!!__verif.r?.fin`))await z(400);
  const r=JSON.parse(await J(`JSON.stringify({fin:__verif.r.fin,g:__verif.r.g,ici:__verif.r.groupe+' / '+__verif.r.ici,vus:[...__verif.r.vus].filter(x=>typeof x==='string'),trace:__verif.r.trace,infos:__verif.r.infos,h:$('ve-h').textContent,i:$('ve-i').textContent})`));
  v('la vérification va au bout',!!r.fin,r.fin||r.ici);console.log('      '+r.h+' '+r.i);for(const [n,g] of Object.entries(r.g)){(MODE==='ok'?v:(a,b)=>console.log(b?'      bon   ':'      à voir',a))(n+' : '+g.n+' points',!g.ko.length);for(const k of g.ko.slice(0,12))console.log('        - '+k)}if(r.trace&&MODE==='ok')console.log(JSON.stringify(r.trace));
  await z(1200);await image(w,'app-ver2');const apres=await etat();v('tout est remis comme avant',avant===apres,avant===apres?'':'\n   '+avant.slice(0,900)+'\n   '+apres.slice(0,900));v('les touches marchent de nouveau',JSON.parse(touches).every(k=>globalShortcut.isRegistered(k)),touches.slice(0,120));
  if(MODE==='detourne'){const l=Object.values(r.g).flatMap(g=>g.ko);v('une seule cause, un seul problème',l.length===1&&/Windows garde votre casque/.test(l[0]),l)}
  if(MODE==='ok'){const o=JSON.parse(await J(`JSON.stringify([...document.querySelectorAll('button[id],input[id],select[id],textarea[id]')].map(e=>e.id).filter(i=>!/^(ve-|ro-)/.test(i)))`)).filter(i=>!r.vus.includes(i));v('aucun bouton oublié',!o.length,o)}
  console.log(ko?ko+' ÉCHEC(S)':'TOUT EST BON','en',Math.round((Date.now()-t)/1000),'s')
-},{autres,cable:MODE!=='sanscable',defaut:MODE==='detourne'?'CABLE Input (VB-Audio Virtual Cable)':'',max:110000,moteur:MODE==='cablemuet'});
+},{autres,cable:MODE!=='sanscable',defaut:MODE==='detourne'?'CABLE Input (VB-Audio Virtual Cable)':'',max:150000,moteur:MODE==='cablemuet'});

@@ -213,6 +213,8 @@ function supprimer(p){
 let mt,defaire;
 function dire(t,f,l='Annuler'){$('undo').textContent=l;$('mt').textContent=t;defaire=f;$('undo').hidden=!f;const h=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if($('msg').parentNode!==h)h.append($('msg'));$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,f?8000:4000)}
 $('undo').onclick=()=>{$('msg').hidden=true;defaire?.()};
+// Une simple nouvelle ne chasse jamais un message qui a un bouton (« Annuler », « Voir ») : elle se tait, ou attend son tour
+function signaler(t,attendre){if($('msg').hidden||$('undo').hidden)dire(t);else if(attendre)setTimeout(signaler,700,t,true)}
 
 // Appuis : le bouton s'enfonce dès qu'on le touche, et ce qu'il va jouer se prépare avant même que le doigt se relève
 let dejaFait=null,avale=0;const doigts=new Map();   // dejaFait : cet appui a déjà agi (un objet neuf à chaque appui) ; avale : jusqu'à cette heure, le prochain vrai clic ne compte pas
@@ -284,7 +286,7 @@ function onde(x){
  g.fillStyle='#17352a';const [a,b]=partie(p).map(t=>t/D),pos=x===undefined?null:a+x*(b-a);crete.forEach((m,i)=>{const f=i/n;g.globalAlpha=f<a||f>b?.14:pos===null||f<=pos?1:.4;const h=Math.max(2,m*(H-8));g.fillRect(i*5,(H-h)/2,3,h)});g.globalAlpha=1
 }
 ['s-a','s-z'].forEach((i,n)=>$(i).oninput=e=>{const t=partie(regle);t[n]=+e.target.value;if(t[1]-t[0]<.1)t[n]=n?t[0]+.1:t[1]-.1;st.trim[regle.id]=t;sauver();majRegle()});
-$('s-v').oninput=e=>{st.pv[regle.id]=+e.target.value;voix.filter(v=>v.p===regle).forEach(v=>v.g.gain.value=dB(regle.g||0)*e.target.value/100);sauver();majRegle()};
+$('s-v').oninput=e=>{st.pv[regle.id]=+e.target.value;voix.filter(v=>v.p===regle).forEach(v=>{v.g.gain.value=dB(regle.g||0)*e.target.value/100;adoucir(v)});sauver();majRegle()};
 function nommer(p,v){v=v.trim();if(!v||v===p.nom)return;p.nom=v;if(p.src)st.noms[p.id]=v;else{p.nom0=v;tx('readwrite',s=>s.put(fiche(p))).catch(()=>{})}sauver();if(st.cat==='Tout'&&!q)majPad(p);else dessiner()}
 $('s-nom').onchange=()=>{nommer(regle,$('s-nom').value);$('s-nom').value=regle.nom};
 $('s-lo').onclick=()=>choisirLogo([cibleSon(regle)]);

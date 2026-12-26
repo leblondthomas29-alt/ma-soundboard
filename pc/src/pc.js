@@ -185,7 +185,7 @@ async function ecouter(s){chut();try{const f=await fichierDe(s);demarrer();chut(
 function resultats(l,ajoute){$('res')[ajoute?'append':'replaceChildren'](...l.map(s=>{
  const plus=el('button',{class:'or',txt:'Ajouter',onclick:async()=>{plus.disabled=true;plus.textContent='…';const ok=await prendre(s);plus.textContent=ok?'Ajouté':'Ajouter';plus.disabled=ok}});
  return el('li',{},el('span',{},s.name,el('small',{txt:[s.from,s.sec&&sec(s.sec)].filter(Boolean).join(', ')})),el('button',{txt:'Écouter',onclick:()=>ecouter(s)}),el('button',{txt:'Musique de fond',onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{const n=await ajouterMusiques([await fichierDe(s)]);if(n){info('« '+s.name+' » est dans Musique de fond, Mes musiques.')}}catch(x){info(x.message)}b.disabled=false}}),plus)}))}
-$('mm').append(...['Kaamelott','Christ cosmique','Vine boom','Bruh','Metal pipe','Among us','Emotional damage','Oh no','Windows XP','Wilhelm scream','Sad violin','Illuminati','Nani','FBI open up'].map(n=>el('button',{txt:n,onclick:()=>chercher(n)})));
+$('mm').append(...['Kaamelott','Christ cosmique','OSS 117','Star Wars','Lord of the rings','Harry Potter','Game of Thrones','Dragon Ball','Naruto','Pokémon','Mario','Minecraft','GTA','South Park'].map(n=>el('button',{txt:n,onclick:()=>chercher(n)})));
 function chercher(t){ouvrir('d-add');$('sq').value=t||'';if(t)$('sf').requestSubmit();else $('sq').focus()}
 // Noms souvent dictés ou écrits autrement
 const corriger=t=>t.replace(/\b(ch?ri(st|s|t|e)?|crise)\s+cosmique\b/i,'Sylvain Durif').replace(/\b[ck]a+m+elot+e?\b/gi,'Kaamelott');
@@ -253,10 +253,10 @@ async function telecharger(){
  if(telecharger.va)return;let l=[...pads.values()].filter(p=>/^https/.test(p.src||'')&&!p.raw&&!p.la&&!p.arch&&!st.hid.includes(p.id));if(!l.length)return;telecharger.va=true;let n=0;const tot=l.length;
  for(const [pause,ensemble] of [[0,4],[4000,2],[15000,1],[45000,1]]){
   if(pause)await new Promise(r=>setTimeout(r,pause));const rates=[];
-  await Promise.all(Array.from({length:ensemble},async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rates.push(p)}if(!pause&&tot>20&&(n+rates.length)%15===0)dire('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
+  await Promise.all(Array.from({length:ensemble},async()=>{for(let p;p=l.shift();){try{await brut(p);if(!p.buf)p.raw=p.rw=null;n++}catch(e){rates.push(p)}if(!pause&&n&&tot>20&&(n+rates.length)%15===0)signaler('Téléchargement des sons : '+n+' sur '+tot+'.')}}));
   l=rates;if(!l.length||!n)break}   // rien du tout : pas d'Internet, inutile d'insister
  telecharger.va=false;if(l.length)addEventListener('online',telecharger,{once:true});
- if(tot>20)dire(l.length?l.length+' sons n\'ont pas pu être téléchargés. Ils le seront plus tard, avec Internet.':'Tous les sons sont prêts, même sans Internet.')
+ if(tot>20)signaler(l.length?l.length+' sons n\'ont pas pu être téléchargés. Ils le seront plus tard, avec Internet.':'Tous les sons sont prêts, même sans Internet.',true)
 }
 // Mises à jour : l'application cherche à l'ouverture, puis toutes les 4 heures. Elles s'installent d'un clic, ou toutes seules à l'ouverture suivante
 const MJ={e:'',ici:'@V@',v:'',pct:0,avant:false,notes:[],err:''};
