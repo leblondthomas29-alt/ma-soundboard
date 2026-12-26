@@ -3,7 +3,7 @@
 const {app,shell}=require('electron'),cp=require('child_process'),fs=require('fs'),path=require('path');
 const PAGE='https://vb-audio.com/Cable/',PAQUET=/https:\/\/download\.vb-audio\.com\/Download_CABLE\/VBCABLE_Driver_Pack(\d+)\.zip/g,CONNU='https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip';
 const SYS=path.join(process.env.SystemRoot||'C:\\Windows','System32'),PS=path.join(SYS,'WindowsPowerShell','v1.0','powershell.exe');
-const script=()=>app.isPackaged?path.join(process.resourcesPath,'audio.ps1'):path.join(__dirname,'audio.ps1');
+const script=()=>__dirname.includes('app.asar')?path.join(process.resourcesPath,'audio.ps1'):path.join(__dirname,'audio.ps1');   // PowerShell ne sait pas lire dans l'archive de l'application
 // PowerShell 7 laisse derrière lui un réglage (PSModulePath) qui empêche celui de Windows de contrôler les signatures : on l'enlève
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath'));
 // Chaque réponse est une ligne JSON

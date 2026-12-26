@@ -258,6 +258,27 @@ async function telecharger(){
  telecharger.va=false;if(l.length)addEventListener('online',telecharger,{once:true});
  if(tot>20)dire(l.length?l.length+' sons n\'ont pas pu être téléchargés. Ils le seront plus tard, avec Internet.':'Tous les sons sont prêts, même sans Internet.')
 }
+// Mises à jour : l'application cherche à l'ouverture, puis toutes les 4 heures. Elles s'installent d'un clic, ou toutes seules à l'ouverture suivante
+const MJ={e:'',ici:'2.2.3',v:'',pct:0,avant:false,notes:[],err:''};
+function montrerMaj(x){
+ Object.assign(MJ,x);const p=MJ.e==='prete',occupe=MJ.e==='cherche'||MJ.e==='charge',v='version '+MJ.v,ici='la version '+MJ.ici;
+ $('b-maj').textContent=p?'Mise à jour prête':'Mises à jour';$('b-maj').classList.toggle('neuf',p);
+ $('mj-e').textContent={cherche:'Recherche en cours…',charge:'Téléchargement de la '+v+' : '+(MJ.pct||0)+' %.',ajour:'Vous avez la dernière version : '+MJ.ici+'.',prete:'La '+v+' est prête. L\'application se ferme et se rouvre en quelques secondes. Pendant un appel, votre voix est coupée ce temps-là. Vous pouvez aussi attendre : elle s\'installera à la prochaine ouverture.',
+  grande:'La '+v+' est trop différente pour s\'installer toute seule. Il faut télécharger l\'application en entier, une seule fois.',ecartee:'La '+v+' n\'a pas marché sur ce PC. Vous gardez '+ici+'.',err:MJ.err?'Impossible : '+MJ.err+'.':'La recherche n\'a pas marché. Vérifiez votre connexion Internet, puis réessayez.'}[MJ.e]||'Vous avez '+ici+'.';
+ $('mj-b').hidden=MJ.e!=='charge';$('mj-b').firstChild.style.transform=`scaleX(${(MJ.pct||0)/100})`;$('mj-re').hidden=!p;$('mj-ch').hidden=p;$('mj-ch').disabled=occupe;$('mj-av').hidden=!MJ.avant;
+ $('mj-nt').hidden=!MJ.notes.length;$('mj-nt').textContent=p?'Nouveau dans la '+v:'Nouveau dans votre version';$('mj-l').replaceChildren(...MJ.notes.map(t=>el('li',{txt:t})));$('mj-au').setAttribute('aria-checked',st.maj)
+}
+async function chercherMaj(auto){const r=await api.maj({q:'chercher',auto});montrerMaj(r.ok||{e:'err',err:''});if(auto&&MJ.e==='prete'&&!essai&&!$('d-maj').open)dire('La mise à jour '+MJ.v+' est prête.',installerMaj,'Installer')}
+async function installerMaj(){if(mr)return dire('Arrêtez d\'abord l\'enregistrement en cours.');ecrire();$('mj-re').disabled=true;const r=await api.maj({q:'ouvrir'});if(r.err){$('mj-re').disabled=false;montrerMaj({e:'err',err:r.err})}}
+async function colisMaj(f){ouvrir('d-maj');const r=await api.maj({q:'fichier',b:new Uint8Array(await f.arrayBuffer())});montrerMaj(r.ok||{e:'err',err:r.err});if(MJ.e==='ajour')dire('Vous avez déjà cette version, ou une plus récente.')}
+api.onMaj(montrerMaj);$('b-maj').onclick=()=>{montrerMaj();ouvrir('d-maj')};$('mj-ch').onclick=()=>chercherMaj();$('mj-re').onclick=installerMaj;
+$('mj-au').onclick=()=>{st.maj=!st.maj;sauver();montrerMaj()};$('mj-f').onchange=e=>{const f=e.target.files[0];if(f)colisMaj(f);e.target.value=''};
+$('mj-av').onclick=async()=>{if(mr)return dire('Arrêtez d\'abord l\'enregistrement en cours.');ecrire();const r=await api.maj({q:'revenir'});if(r.err)montrerMaj({e:'err',err:r.err})};
+async function suiviMaj(){
+ const r=(await api.maj({q:'etat'})).ok;if(!r)return;montrerMaj(r);const voir=()=>ouvrir('d-maj');
+ if(r.retour)dire('La version '+r.retour+' n\'a pas marché sur ce PC. La version '+r.ici+' est de retour.',voir,'Voir');else if(st.vue&&st.vue!==r.ici)dire('Version '+r.ici+' installée.',voir,'Nouveautés');
+ if(st.vue!==r.ici){st.vue=r.ici;sauver()}if(st.maj)setTimeout(()=>{if(!essai)chercherMaj(true)},7000);setInterval(()=>{if(st.maj&&!essai)chercherMaj(true)},144e5)
+}
 // « Tout vérifier », partie Windows : appareils, câble de Discord, touches, recherche, enregistrement, télécommande
 async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs}){
  const ouvert0=api.open,cherche0=api.search,lieu=[],cr=(a,ms,min)=>jusqua(()=>crete1(a)>min,ms);api.open=async w=>{lieu.push(w);return{ok:1}};
@@ -299,6 +320,12 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
   if(await appui('Démarrer','rec',()=>mr?.state==='recording',9000)){B.fin.gain.setValueAtTime(1,ac.currentTime);o.start(ac.currentTime+.2);o.stop(ac.currentTime+1.5);await dodo(1900);B.fin.gain.setValueAtTime(0,ac.currentTime);R.dit='';
    await appui('Arrêter et garder l\'extrait','rec',()=>!mr&&(pads.size>k&&$('d-logo').open||R.dit),9000);const p=[...pads.keys()].slice(k);essai.marquer(p);oui('L\'extrait contient le son du PC',p.length||!$('dc-d').hidden,R.dit||'il est vide');if($('d-logo').open)await ferme('d-logo')}
   if($('d-add').open)await ferme('d-add');
+  // Mises à jour, sans rien installer
+  R.groupe='Mises à jour';const maj0=api.maj,mj=[],vu={...MJ};await appui('Mises à jour','b-maj',()=>$('d-maj').open&&/version/.test($('mj-e').textContent));
+  api.maj=async o=>{mj.push(o.q);return{ok:o.q==='chercher'?{e:'prete',v:'9.9.9',notes:['Essai']}:o.q==='fichier'?{e:'ajour'}:1}};
+  try{const o=st.maj;await appui('Chercher à chaque ouverture','mj-au',()=>st.maj===!o);await appui('Chercher à chaque ouverture (remettre)','mj-au',()=>st.maj===o);montrerMaj({e:'',v:'',notes:[]});
+   await appui('Chercher une mise à jour','mj-ch',()=>mj.includes('chercher')&&!$('mj-re').hidden&&/9\.9\.9/.test($('mj-e').textContent));await appui('Installer maintenant','mj-re',()=>mj.includes('ouvrir'));$('mj-re').disabled=false;
+   await donner('Un fichier de mise à jour','mj-f',[new File(['x'],'essai.maj')],()=>mj.includes('fichier'));montrerMaj({avant:true});await appui('Revenir à la version d\'avant','mj-av',()=>mj.includes('revenir'))}finally{api.maj=maj0;montrerMaj({err:'',pct:0,...vu})}await ferme('d-maj');
   // Télécommande
   R.groupe='Télécommande du téléphone';await appui('Réglages','b-reg',()=>$('d-reg').open);const active=!!tele;
   if(!active)await appui('Activer la télécommande','tele',()=>tele&&!$('tele-z').hidden&&$('tele-z').querySelector('svg path'),6000);else R.vus.add('tele');
@@ -308,4 +335,4 @@ async function verifier({noter,appui,regle1,donner,ferme,jusqua,dodo,R,bip,neufs
 }
 const couper=x=>{if(D.fin)D.fin.gain.setValueAtTime(x?0:1,D.dc.currentTime+(x?0:.15));if(x)api.keys([]);else{niveaux();relire()}};
 api.ecoute(false);   // au cas où la fenêtre vient d'être rechargée
-Object.assign(PC,{verifier,couper,lire:lirePC,touches:()=>{touches();majListe()},etat,liste:majListe,chercher,haut:v=>api.haut(v),micro:couperMicro,pret(){touches();relire();if(st.haut)api.haut(true);if(st.tele)telecommande(true);telecharger()}});
+Object.assign(PC,{verifier,couper,lire:lirePC,touches:()=>{touches();majListe()},etat,liste:majListe,colis:colisMaj,chercher,haut:v=>api.haut(v),micro:couperMicro,pret(){touches();relire();if(st.haut)api.haut(true);if(st.tele)telecommande(true);telecharger();api.pret();suiviMaj()}});

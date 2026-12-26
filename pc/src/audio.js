@@ -113,11 +113,13 @@ async function jouer(p){
  const h0=arret;
  if(!p.buf){p.pend=true;p.cel?.pad.classList.add('ld');try{await charger(p)}catch(e){return dire(e.message||'Impossible de lire ce son.')}finally{p.pend=false;p.cel?.pad.classList.remove('ld')}if(h0!==arret)return}
  if(st.solo)voix.slice().forEach(finir);else if(st.rep==='debut')deja.forEach(finir);
- const s=p.gros?flux(p):ac.createBufferSource(),g=gain(),v={p,s,g,pos:0,der:ac.currentTime};if(!p.gros)s.buffer=p.buf;
+ const s=p.gros?flux(p):ac.createBufferSource(),g=gain(),v={p,s,g,pos:0,der:ac.currentTime,f:0};if(!p.gros)s.buffer=p.buf;
  const [ta,tb]=partie(p);s.loop=bcl;s.loopStart=ta;s.loopEnd=tb;s.playbackRate.value=st.rate/100;g.gain.value=dB(p.g||0)*(st.pv[p.id]??100)/100;
- s.connect(g).connect(effet(st.fx));s.onended=()=>sortir(v);bcl?s.start(0,ta):s.start(0,ta,tb-ta);
+ s.connect(g).connect(effet(st.fx));s.onended=()=>sortir(v);bcl?s.start(0,ta):s.start(0,ta,tb-ta);if(p.fondu&&!bcl&&!st.trim[p.id])v.f=p.fondu;adoucir(v);
  voix.push(v);allumer1(p);baisser();recent(p);PC?.etat?.();suivreOnde()
 }
+// Un son dont on ne garde qu'un bout s'éteint en douceur, quelle que soit la vitesse
+function adoucir(v){if(!v.f)return;const [a,b]=partie(v.p),r=v.s.playbackRate.value,t=ac.currentTime,fin=t+(b-a)*(1-ou(v))/r,g=v.g.gain,x=g.value;g.cancelScheduledValues(t);g.setValueAtTime(x,Math.max(t,fin-v.f/r));g.linearRampToValueAtTime(0,Math.max(t+.01,fin))}
 // Où en est un son, entre 0 et 1
 function ou(v){const [a,b]=partie(v.p);v.pos=v.s.a?Math.max(0,v.s.a.currentTime-a):v.pos+(ac.currentTime-v.der)*v.s.playbackRate.value;v.der=ac.currentTime;return v.pos%(b-a)/(b-a)}
 // Pad enfoncé et barre d'avancement. La barre est animée par le navigateur : plus rien à calculer pendant que le son joue
@@ -125,6 +127,6 @@ function allumer1(p){
  const c=p.cel,v=voix.findLast(v=>v.p===p);if(!c)return;c.pad.classList.toggle('on',!!v);for(const x of voix)if(x.p===p&&x!==v){x.anim?.cancel();x.anim=null}
  if(!v||v.anim)return;const [a,b]=partie(p),D=(b-a)*1000,x=ou(v);v.anim=c.u.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:D,iterations:v.s.loop?Infinity:1,fill:'forwards'});v.anim.playbackRate=v.s.playbackRate.value;v.anim.currentTime=x*D
 }
-function vitesse(){for(const v of voix){ou(v);v.s.playbackRate.value=st.rate/100;if(v.anim)v.anim.playbackRate=st.rate/100}}
+function vitesse(){for(const v of voix){ou(v);v.s.playbackRate.value=st.rate/100;adoucir(v);if(v.anim)v.anim.playbackRate=st.rate/100}}
 // Recale les barres si le son a été suspendu (appel, veille) ou si un gros fichier a attendu
 setInterval(()=>{for(const v of voix)if(v.anim){const [a,b]=partie(v.p),D=(b-a)*1000,x=ou(v)*D;if(Math.abs((v.anim.currentTime||0)%D-x)>120)v.anim.currentTime=x}},700);

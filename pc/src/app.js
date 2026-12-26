@@ -24,7 +24,7 @@ const CG={'Arrivée du roi':'#ffd84a','À table':'#ffa95c','Réactions':'#ff9fc4
 const famille=p=>p.cat==='Banquet du roi'&&CG[p.grp]||COUL[p.cat]||'#ff9fc4',coul=p=>st.cols[p.id]||famille(p);
 
 // Réglages gardés sur l'appareil. Les noms d'avant la version 2 sont conservés.
-const DEF={v:0,mode:'sons',cat:'Tout',grp:{},vol:100,svol:100,mvol:60,avol:80,rate:100,fx:'Normal',solo:false,rep:'stop',fav:[],loop:[],keys:{},pv:{},trim:{},gn:{},noms:{},hid:[],rec:[],listes:[],scenes:[],duck:true,dukv:false,viv:true,mdis:true,mloop:false,icos:{},cols:{},mpos:{},mcut:{},mcur:'',ong:'Scènes',hum:'banquet',fond:{},stop:PC?'Control+F12':'Escape',mkey:PC?'Control+Alt+P':'m',nkey:'',mukey:'',nomsLus:false,mic:'',head:'',cable:'',mv:100,cv:80,mute:false,haut:false,tele:false,vuDisc:false};
+const DEF={v:0,mode:'sons',cat:'Tout',grp:{},vol:100,svol:100,mvol:60,avol:80,rate:100,fx:'Normal',solo:false,rep:'stop',fav:[],loop:[],keys:{},pv:{},trim:{},gn:{},noms:{},hid:[],rec:[],listes:[],scenes:[],duck:true,dukv:false,viv:true,mdis:true,mloop:false,icos:{},cols:{},mpos:{},mcut:{},mcur:'',ong:'Scènes',hum:'banquet',fond:{},stop:PC?'Control+F12':'Escape',mkey:PC?'Control+Alt+P':'m',nkey:'',mukey:'',nomsLus:false,mic:'',head:'',cable:'',mv:100,cv:80,mute:false,haut:false,tele:false,vuDisc:false,maj:true,vue:''};
 let st={...DEF};
 try{const l=JSON.parse(localStorage.getItem('sb1')||'null');if(l){st={...DEF,...l};if(!l.v)migrer(l)}}catch(e){}
 st.v=2;
@@ -95,7 +95,7 @@ function garderLogos(){const o={};for(const n of Object.values(st.icos))if(!DEPA
 // Pads : ceux du catalogue, puis ceux de l'utilisateur
 const LET='azertyqsdfghwxcvbnuiopjk';
 const pads=new Map();
-DATA.sons.forEach(e=>pads.set(e[0],{id:e[0],nom0:e[1],nom:st.noms[e[0]]||e[1],cat:e[2],grp:e[3],src:e[4],def:PC?(e[5]?'Control+F'+e[5]:''):(e[5]?LET[e[5]-1]:''),qui:e[6],g:e[7],a:e[8],z:e[9],ico:e[10]}));
+DATA.sons.forEach(e=>pads.set(e[0],{id:e[0],nom0:e[1],nom:st.noms[e[0]]||e[1],cat:e[2],grp:e[3],src:e[4],def:PC?(e[5]?'Control+F'+e[5]:''):(e[5]?LET[e[5]-1]:''),qui:e[6],g:e[7],a:e[8],z:e[9],ico:e[10],fondu:e[11]||0}));
 if(!PC)for(const p of pads.values()){const f=p.src.split('#')[0];if(!parLot.has(f))parLot.set(f,[]);parLot.get(f).push(p)}
 let archives=null;
 const lireArchives=()=>archives||=lireFichier('archives.json').then(b=>b.text()).then(t=>{for(const e of JSON.parse(t))if(!pads.has(e[0]))pads.set(e[0],{id:e[0],nom0:e[1],nom:st.noms[e[0]]||e[1],cat:'Kaamelott',grp:'Autres répliques',arch:true,src:e[3],def:'',qui:e[2],g:e[4],a:e[5],z:e[6],ico:e[7]});return true}).catch(()=>{archives=null;return false});
@@ -218,7 +218,7 @@ $('undo').onclick=()=>{$('msg').hidden=true;defaire?.()};
 let dejaFait=null,avale=0;const doigts=new Map();   // dejaFait : cet appui a déjà agi (un objet neuf à chaque appui) ; avale : jusqu'à cette heure, le prochain vrai clic ne compte pas
 // Au doigt, ces boutons agissent dès que le doigt se pose : on ne fait pas défiler la page depuis eux (même liste dans style.css). Les autres attendent que le doigt se relève.
 // À la souris, tous agissent à l'appui, sauf ceux qui effacent quelque chose (on peut encore s'écarter) et ceux pour lesquels le navigateur exige un clic entier
-const VIFS='#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,[data-ferme]',AU_CLIC='.danger,#e-x,#s-o,.bouton,#c-out,#ve-ok,#ve-cp,#rec,#os,#ow,#gc,#dc-w';
+const VIFS='#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#b-maj,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,[data-ferme]',AU_CLIC='.danger,#e-x,#s-o,.bouton,#c-out,#ve-ok,#ve-cp,#rec,#os,#ow,#gc,#dc-w,#mj-re,#mj-av';
 let focusPose=false;
 function agir(b){
  const f=document.activeElement;if(f!==b&&f?.matches?.('input:not([type=range]),textarea'))f.blur();   // un nom qu'on vient d'écrire est d'abord gardé
@@ -356,7 +356,7 @@ async function ajouter(files){
 $('file').onchange=e=>{ajouter([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
-addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const l=[...e.dataTransfer.files];if(l.length)(st.mode==='fond'?ajouterMusiques:ajouter)(l)});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const l=[...e.dataTransfer.files],m=PC&&l.find(f=>/\.maj$/i.test(f.name));if(m)PC.colis(m);else if(l.length)(st.mode==='fond'?ajouterMusiques:ajouter)(l)});
 
 // Recherche, modes, volumes et réglages
 let tq;$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(async()=>{q=$('q').value.trim();if(q&&!archives)lireArchives().then(ok=>ok&&q&&dessiner());dessiner()},45)};

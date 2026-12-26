@@ -47,6 +47,7 @@ body[data-mode=fond] #modes [aria-selected=true]{background:#43239a;color:#fff}
 body[data-mode=fond] #outils button{background:#fff;color:#43239a}
 #pcbar{max-width:1320px;margin:-4px auto 12px;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px}
 #pcbar button{background:var(--box);min-height:40px;padding:6px 14px;display:flex;gap:10px;align-items:center;font-size:15px}
+#pcbar .neuf{background:var(--vert);color:var(--noir);font-weight:700}
 #pcbar [aria-pressed=true]{background:var(--rouge);color:#1d0a05;font-weight:700}
 .led{width:13px;height:13px;border-radius:50%;background:var(--rouge);flex:none}.ok .led{background:var(--vert)}
 
@@ -181,6 +182,7 @@ dialog ol{padding-left:22px;margin:10px 0 0;max-width:66ch}dialog li+li{margin-t
 .etapes .fait dl,.etapes .fait .note{opacity:.75}#dc-n{margin-top:18px}
 .alerte{background:#ffd9cf;color:#3b0f05;border-radius:14px;padding:14px 16px;margin-top:14px}.alerte p{margin:0 0 10px;max-width:62ch}.alerte button{background:#3b0f05;color:#fff}
 .note{color:var(--dim);font-size:15px;max-width:62ch}
+#mj-b{height:8px;border-radius:4px;background:var(--creux);overflow:hidden;margin-top:12px}#mj-b i{display:block;height:100%;background:var(--or);transform-origin:0 50%;transform:scaleX(0)}#mj-op{margin-top:18px}#mj-l{margin:0;padding-left:20px;max-width:62ch}#mj-l li{margin:4px 0}#mj-l+.note{margin-top:18px}
 .fin{margin-top:20px!important;padding-top:14px;border-top:1px solid var(--trait)}
 .danger{color:#ff9d8c}
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
@@ -259,7 +261,7 @@ body.drop main{outline:5px dashed var(--ink);outline-offset:-2px;border-radius:2
 @media(max-width:379px){h1{font-size:28px}#modes button{font-size:16px;padding:6px}.grille:not(.phrases) .pad{font-size:14px}}
 @media(max-width:345px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Ces boutons agissent dès que le doigt se pose (VIFS dans app.js) : la page ne défile pas depuis eux */
-:is(#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,#v-x,[data-ferme]){touch-action:none}
+:is(#t-sons,#t-fond,#b-vol,#b-reg,#b-has,#b-disc,#seul,#mute,#b-maj,#f-pp,#f-sv,#stop,#e-pp,#e-sv,#e-re,#e-m,#e-p,#e-a,#e-z,#menu button:not(.danger),#s-j,#l-vue,#l-ok,#l-fin,#undo,#v-x,[data-ferme]){touch-action:none}
 #d-reg .fin+.note{margin-top:16px}
 @media(prefers-reduced-motion:no-preference){
  .pad,.tuile{transition:transform .06s}

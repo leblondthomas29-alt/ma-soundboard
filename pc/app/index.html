@@ -12,7 +12,7 @@
  </div>
  <div id="outils"><button id="b-vol" data-i="volume"><span>Volumes</span></button><button id="b-reg" data-i="reglages"><span>Réglages</span></button></div>
 </header>
-<div id="pcbar"><button id="b-disc"><i class="led"></i><span id="ds">Recherche des appareils…</span></button><button id="seul" aria-pressed="false">Pour moi seul</button><button id="mute" aria-pressed="false">Couper mon micro</button></div>
+<div id="pcbar"><button id="b-disc"><i class="led"></i><span id="ds">Recherche des appareils…</span></button><button id="seul" aria-pressed="false">Pour moi seul</button><button id="mute" aria-pressed="false">Couper mon micro</button><button id="b-maj">Mises à jour</button></div>
 <main>
 <section id="m-sons" role="tabpanel" aria-labelledby="t-sons">
  <div class="ligne"><input id="q" type="search" placeholder="Chercher un son" aria-label="Chercher un son" autocomplete="off" enterkeyhint="search"><button id="b-has" class="rond" data-i="des" aria-label="Un son au hasard" title="Un son au hasard"></button><button class="or" id="aj">Ajouter un son</button></div>
@@ -70,7 +70,7 @@
  <h3>Copier mes réglages sur un autre appareil</h3><p class="note">Le code contient vos favoris, vos listes, vos scènes, vos logos, vos touches et vos volumes. Il ne contient pas les fichiers que vous avez ajoutés.</p>
  <div class="btns"><button id="c-out">Copier mon code</button><button id="c-in">Coller un code</button></div>
  <form id="c-z" hidden><textarea id="c-t" rows="3" aria-label="Code des réglages" spellcheck="false"></textarea><button class="or" id="c-ok">Utiliser ce code</button></form>
- <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.2.2</p></dialog>
+ <div class="btns fin"><button id="r-back">Remettre les sons supprimés</button><button id="r-cred">Auteurs et licences</button></div><p class="note">Ma soundboard, version 2.2.3</p></dialog>
 
 <dialog id="d-cred" aria-labelledby="cr-t"><div class="hd"><h2 id="cr-t">Auteurs et licences</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div><ul class="lignes" id="cred"></ul><h3>Morceaux</h3><ul class="lignes" id="cred-m"></ul></dialog>
 
@@ -88,6 +88,14 @@
  <h3>Vos appareils</h3>
  <div class="trois"><label for="dm">Mon micro<select id="dm"></select><span class="niv" id="lv"><i></i></span></label><label for="dh">Mon casque<select id="dh"></select></label><label for="dk">Câble vers Discord<select id="dk"></select><span class="niv" id="lk"><i></i></span></label></div>
  <p class="note" id="dc-n">Gardez cette application ouverte pendant vos appels : votre voix passe par elle. VB-CABLE est un logiciel gratuit de VB-Audio, financé par les dons (vb-audio.com/Cable).</p></dialog>
+
+<dialog id="d-maj" aria-labelledby="mj-t"><div class="hd"><h2 id="mj-t">Mises à jour</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
+ <p id="mj-e" role="status">Vous avez la version 2.2.3.</p><div id="mj-b" hidden><i></i></div>
+ <div class="btns"><button id="mj-re" class="or" hidden>Installer maintenant</button><button id="mj-ch" class="or">Chercher une mise à jour</button></div>
+ <div id="mj-op"><button class="op" role="switch" id="mj-au" aria-checked="true">Chercher à chaque ouverture</button></div>
+ <h3 id="mj-nt"></h3><ul id="mj-l"></ul>
+ <p class="note">Une mise à jour est légère, et elle garde vos sons, vos favoris et vos touches.</p>
+ <div class="btns fin"><label class="bouton">J'ai un fichier de mise à jour<input id="mj-f" type="file" accept=".maj"></label><button id="mj-av" hidden>Revenir à la version d'avant</button></div></dialog>
 
 <dialog id="d-add" aria-labelledby="a-t"><div class="hd"><h2 id="a-t">Ajouter un son</h2><button class="rond" data-i="fermer" data-ferme aria-label="Fermer"></button></div>
  <form class="ligne" id="sf"><input id="sq" placeholder="Nom du son, ou lien de n'importe quel site" aria-label="Nom du son ou lien"><button class="or" id="go">Chercher</button></form>

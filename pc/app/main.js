@@ -1,7 +1,9 @@
 // Processus principal de l'application Windows
 const {app,BrowserWindow,globalShortcut,ipcMain,Menu,desktopCapturer,dialog,protocol,net,screen,session,shell}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url');
-const M=require('./myinstants'),S=require('./sources'),creerTele=require('./telecommande'),creerCable=require('./cable');
+const M=require('./myinstants'),S=require('./sources'),creerTele=require('./telecommande'),creerCable=require('./cable'),creerMaj=require('./maj');
+// Ouverte par lanceur.js, cette version est celle de l'installation, ou une mise à jour rangée dans les données de l'application
+const L=globalThis.lanceur||{base:__dirname,BASE:require('./package.json').version,v:require('./package.json').version,apres:()=>false,refuser(){},pardonner(){},etat:()=>({}),retour:()=>''};
 const PAGE=pathToFileURL(path.join(__dirname,'index.html')).href;
 let win,site,kaa;
 // son://… donne à la page les fichiers de l'application et les téléchargements, sans limite de taille
@@ -59,6 +61,9 @@ handle('open',w=>{
  site.webContents.on('before-input-event',(e,i)=>{if(i.type==='keyDown'&&i.alt&&i.key==='ArrowLeft'){e.preventDefault();site.webContents.navigationHistory.goBack()}});
  site.on('app-command',(e,c)=>{if(c==='browser-backward')site.webContents.navigationHistory.goBack()});
  site.on('closed',()=>site=null);site.loadURL(w).catch(()=>{});return 1});
+// Mises à jour
+const maj=creerMaj({L,dire:x=>win?.webContents.send('maj',x)});
+handle('maj',o=>{const n=o?.q;if(n==='chercher')return maj.chercher(o.auto);if(n==='fichier')return maj.fichier(o.b);if(['etat','ouvrir','revenir'].includes(n))return maj[n]();throw Error('inconnu')});
 handle('haut',v=>{win?.setAlwaysOnTop(!!v);return 1});
 
 // Connexion à Discord
@@ -82,6 +87,8 @@ handle('keys',l=>{globalShortcut.unregisterAll();const bad=[];
 
 // Fichiers fournis avec l'application que la page peut lire
 const FICHIER=/^((?:archives|logos)\.json|(sons|fond|ambiances)\/[\w-]+\.(mp3|opus))$/;
+// Une mise à jour n'apporte que ce qui est nouveau : les autres sons et musiques sont ceux de l'installation
+const fournir=f=>fs.promises.readFile(path.join(__dirname,f)).catch(e=>{if(L.base===__dirname)throw e;return fs.promises.readFile(path.join(L.base,f))});
 app.whenReady().then(()=>{
  Menu.setApplicationMenu(null);
  const mine=(wc,p)=>wc===win?.webContents&&['media','speaker-selection','display-capture'].includes(p);
@@ -91,7 +98,7 @@ app.whenReady().then(()=>{
  session.defaultSession.setDisplayMediaRequestHandler((r,cb)=>{if(r.frame!==win?.webContents.mainFrame)return cb({});desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}}).then(s=>cb({video:s[0],audio:'loopback'})).catch(()=>cb({}))});
  session.defaultSession.protocol.handle('son',async q=>{const H={'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'*'};
   try{const p=new URL(q.url).searchParams,f=p.get('f');
-   if(f!==null){if(!FICHIER.test(f))throw Error('introuvable');return new Response(await fs.promises.readFile(path.join(__dirname,f)),{headers:H})}
+   if(f!==null){if(!FICHIER.test(f))throw Error('introuvable');return new Response(await fournir(f),{headers:H})}
    const r=await ask(p.get('u'));return new Response(r.body,{headers:{...H,'x-size':r.headers.get('content-length')||'0'}})}
   catch(e){return new Response(String(e.message||e),{status:502,headers:H})}});
  // La fenêtre se rouvre à la même place, si cet écran existe toujours
