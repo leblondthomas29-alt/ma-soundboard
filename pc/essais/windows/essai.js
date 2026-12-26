@@ -141,10 +141,10 @@ await etape('Télécommande, consommation, mises à jour',async()=>{
  const mes=async()=>JSON.parse(await ps(`Get-Process 'Ma soundboard'|ForEach-Object{$c=0;$m=0;$w=0}{$c+=$_.CPU;$m+=$_.PrivateMemorySize64;$w+=$_.WorkingSet64}{ConvertTo-Json -Compress @{c=$c;m=$m;w=$w}}`)),conso=async n=>{const a=await mes(),t=Date.now();await z(6000);const b=await mes();dire(`       ${n} : ${(100*(b.c-a.c)/((Date.now()-t)/1000)/os.cpus().length).toFixed(1)} % du processeur, ${Math.round(b.m/1e6)} Mo de mémoire`)};await z(2000);await conso('au repos');await A.J(`mode('fond');document.querySelector('#f-vue .tuile').click();1`);await z(3000);await conso('avec une scène');await A.J(`$('stop').click();1`)},70000);
 
 // Les fausses mises à jour viennent de essais/maj_colis.sh : 2.2.94 bonne, avec un son en plus ; 2.2.95 dont la page ne s'affiche pas
+// L'application se ferme et se rouvre toute seule : on retrouve sa nouvelle fenêtre
+const rouverte=async(max=30000)=>{const t=Date.now(),vieux=A;while(!vieux.mort&&Date.now()-t<max)await z(50);A=await Onglet.ouvrir(9333,p=>/index\.html/.test(p.url),max);await jusqua(`typeof pads!=='undefined'&&document.querySelectorAll('#pads .pad').length>0`,20000,60);return Date.now()-t};
 await etape('Se mettre à jour',async()=>{
  const M=path.join(RAC,'paquet','maj'),ici=await A.J('MJ.ici'),donner=async n=>{const o=(await A.cmd('Runtime.evaluate',{expression:`$('mj-f')`})).result.objectId;await A.cmd('DOM.setFileInputFiles',{objectId:o,files:[path.join(M,n+'.maj')]});return jusqua(`MJ.e==='prete'&&MJ.v==='${n}'||(MJ.e==='err'&&'raté')||''`,20000,150)};
- // L'application se ferme et se rouvre toute seule : on retrouve sa nouvelle fenêtre
- const rouverte=async(max=30000)=>{const t=Date.now(),vieux=A;while(!vieux.mort&&Date.now()-t<max)await z(50);A=await Onglet.ouvrir(9333,p=>/index\.html/.test(p.url),max);await jusqua(`typeof pads!=='undefined'&&document.querySelectorAll('#pads .pad').length>0`,20000,60);return Date.now()-t};
  await A.J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());mode('sons');st.fav=['b-bq-fanfare'];st.mvol=43;st.keys['b-s-trinque']='Control+K';sauver();ecrire();1`);await A.clic('#b-maj');await z(500);await A.clic('#mj-ch');await jusqua(`!['cherche','charge'].includes(MJ.e)`,30000,200);
  v('« Chercher une mise à jour » répond',await A.J(`MJ.e==='ajour'`),await A.J(`$('mj-e').textContent`));await A.image('maj');
  let r=await donner('2.2.94');v('un fichier de mise à jour est accepté',r===true,await A.J(`$('mj-e').textContent`));await z(400);await A.image('maj-prete');await A.clic('#mj-re');let t=await rouverte();
@@ -157,6 +157,17 @@ await etape('Se mettre à jour',async()=>{
  v('une mise à jour en panne : celle d\'avant revient toute seule',await A.J('MJ.ici').catch(()=>'')==='2.2.94',((Date.now()-t)/1000).toFixed(0)+' s, '+await A.J(`$('mt').textContent`).catch(()=>''));await ecran('maj-sauvee');
  await A.J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);await A.clic('#b-maj');await z(400);await A.clic('#mj-av');t=await rouverte();v('« Revenir à la version d\'avant »',await A.J('MJ.ici')===ici,await A.J('MJ.ici')+' en '+(t/1000).toFixed(1)+' s');
  v('tout est encore là',await A.J(`st.fav.includes('b-bq-fanfare')&&st.mvol===43&&!pads.has('b-essai-neuf')`));await A.J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());delete st.keys['b-s-trinque'];sauver();ecrire();1`)},200000);
+
+// La vraie mise à jour : l'application installée se fait passer pour une version plus ancienne (un chiffre changé dans app.asar), et doit prendre celle de l'espace public par le vrai Internet
+await etape('La vraie mise à jour, par Internet',async()=>{
+ const m=await(await fetch('https://raw.githubusercontent.com/leblondthomas29-alt/ma-soundboard-maj/main/maj.json')).json(),ici=await A.J('MJ.ici'),asar=path.join(path.dirname(EXE),'resources','app.asar');dire('       espace public : '+JSON.stringify(m)+', installée : '+ici);
+ if(m.base===m.v||m.base.length!==ici.length)return dire('       pas d\'essai possible avec cette version');
+ const change=(a,b)=>{const d=fs.readFileSync(asar),k=Buffer.from(`"version":"${a}"`),i=d.indexOf(k);if(i<0||d.indexOf(k,i+1)>0)throw Error('version introuvable dans app.asar');const f=fs.openSync(asar,'r+');fs.writeSync(f,Buffer.from(`"version":"${b}"`),0,k.length,i);fs.closeSync(f)};
+ await fermerApp();await z(1000);fs.rmSync(path.join(DON,'maj'),{recursive:true,force:true});change(ici,m.base);
+ try{await lancerApp();v('elle se croit plus ancienne',await A.J('MJ.ici')===m.base,await A.J('MJ.ici'));const t=Date.now();
+  v('elle trouve et télécharge la mise à jour toute seule',await jusqua(`MJ.e==='prete'`,40000,200)&&await A.J('MJ.v')===m.v,((Date.now()-t)/1000).toFixed(1)+' s, '+await A.J(`$('mt').textContent`));await z(300);await A.image('maj-internet');
+  await A.J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);await A.clic('#b-maj');await z(400);await A.clic('#mj-re');const o=await rouverte();v('elle se rouvre dans la version de l\'espace public',await A.J('MJ.ici')===m.v,m.base+' → '+await A.J('MJ.ici')+' en '+(o/1000).toFixed(1)+' s, '+await A.J(`$('mt').textContent`));
+ }finally{await fermerApp();await z(1000);change(m.base,ici);fs.rmSync(path.join(DON,'maj'),{recursive:true,force:true});await lancerApp()}},120000);
 
 await etape('Réinstaller par-dessus, sans Internet, puis désinstaller',async()=>{
  await A.J(`mode('sons');st.cat='Tout';dessiner();const p0=[...pads.values()][0];st.fav=[p0.id];st.mvol=41;sauver();ecrire();1`);await z(400);const err=A.err.slice();const n=await A.J(`[...pads.values()].filter(p=>!p.arch).length`);
